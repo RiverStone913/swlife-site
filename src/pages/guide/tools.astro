@@ -93,15 +93,42 @@ const img = (f) => u(`images/tools/${f}`);
     <img src={img('vpython-1-home.jpg')} alt="glowscript.org 첫 화면, 오른쪽 위 Sign in과 Example programs 링크" loading="lazy" />
     <figcaption>glowscript.org 첫 화면. 오른쪽 위 [Sign in]으로 학교 구글 계정에 로그인해요. 로그인하지 않아도 [Example programs]의 예제는 실행해 볼 수 있어요.</figcaption>
   </figure>
-  <ol>
-    <li><strong>로그인</strong>: [Sign in] → 학교 구글 계정을 골라요.</li>
-    <li><strong>내 프로그램 폴더</strong>: 로그인 뒤 첫 화면 가운데의 <strong>"your programs are here"</strong> 링크를 누르면 내 프로그램 목록이 나와요.</li>
-    <li><strong>새 프로그램</strong>: [Create New Program]을 누르고 이름을 영어로 적어요(예: <code>fall</code>). 빈칸이나 한글은 피해요.</li>
-    <li><strong>코드 쓰기</strong>: 편집 화면 첫 줄에 <code>Web VPython 3.2</code>가 이미 있어요. 그 아래에 수업 쪽의 코드를 붙여 넣어요(첫 줄을 두 번 쓰지 않아요). 입력하는 대로 자동 저장돼요.</li>
-    <li><strong>실행</strong>: 위쪽 [Run this program]을 누르면 3D 화면이 나와요. 고치려면 [Edit this program]으로 돌아가요.</li>
-    <li><strong>화면 조작</strong>: 마우스 오른쪽 단추로 끌면 보는 방향이 돌고, 휠로 확대·축소해요.</li>
-    <li><strong>오류가 나면</strong>: 실행 화면에 빨간 글씨로 줄 번호와 오류가 나와요. 그 줄의 들여쓰기(4칸), 괄호, 따옴표를 확인해요.</li>
-    <li><strong>공유</strong>: [Share or export this program]에서 주소를 복사해 활동 기록에 붙여 넣을 수 있어요.</li>
+  <p>처음 쓸 때는 아래 순서대로 "움직이는 구" 프로그램을 하나 만들어 보면 메뉴를 모두 익힐 수 있어요.</p>
+  <ol class="steps">
+    <li>
+      <p><strong>로그인</strong>: 첫 화면 오른쪽 위 [Sign in]을 누르고 학교 구글 계정을 골라요. 로그인되면 오른쪽 위에 <strong>Signed in as (내 이름)</strong>이 보여요. 처음 로그인하면 사용자 이름을 정하라는 창이 나올 수 있어요. 영어와 숫자로 정해요.</p>
+      <figure class="shot"><img src={img('vpy-1-signed.jpg')} alt="로그인한 뒤의 첫 화면, 오른쪽 위 내 이름과 가운데 here 링크" loading="lazy" /><figcaption>로그인한 뒤 첫 화면. 가운데 "your programs are <strong>here</strong>"를 눌러요.</figcaption></figure>
+    </li>
+    <li>
+      <p><strong>내 프로그램 목록</strong>: 첫 화면 가운데 문장 끝의 파란 <strong>here</strong>를 누르면 내 프로그램 목록(MyPrograms 폴더)이 나와요. 다음에 들어올 때도 여기서 지난 프로그램을 찾아요. 각 프로그램 아래의 <strong>Run</strong>은 실행, <strong>Edit</strong>는 코드 고치기, <strong>Copy</strong>는 복사, <strong>Rename</strong>은 이름 바꾸기예요.</p>
+      <figure class="shot"><img src={img('vpy-2-list.jpg')} alt="내 프로그램 목록 화면, Create New Program과 Run, Edit 링크" loading="lazy" /><figcaption>내 프로그램 목록. MyPrograms는 공개(PUBLIC) 폴더예요.</figcaption></figure>
+    </li>
+    <li>
+      <p><strong>새 프로그램 만들기</strong>: [Create New Program]을 누르면 이름 창이 떠요. 이름을 <strong>영어</strong>로 적고(예: <code>move</code>, <code>fall</code>) [Create]를 눌러요. 빈칸, 한글, 기호는 피해요.</p>
+      <figure class="shot"><img src={img('vpy-3-create.jpg')} alt="Create New Program 창에서 이름을 입력하고 Create를 누르는 모습" loading="lazy" /><figcaption>이름을 영어로 적고 [Create]</figcaption></figure>
+    </li>
+    <li>
+      <p><strong>코드 쓰기</strong>: 편집 화면이 열리고 1번 줄에 <code>Web VPython 3.2</code>가 이미 적혀 있어요. 이 줄은 <strong>지우지 않고</strong>, 2번 줄부터 수업 쪽의 코드를 붙여 넣어요. 수업 쪽 코드에도 첫 줄이 있다면 두 번 쓰지 않도록 한 줄만 남겨요. 쓰는 대로 <strong>자동 저장</strong>되니 저장 단추는 없어요.</p>
+      <figure class="shot"><img src={img('vpy-4-editor.jpg')} alt="편집 화면, 첫 줄 Web VPython 3.2 아래에 코드를 입력한 모습" loading="lazy" /><figcaption>편집 화면. 위쪽 [Run this program]으로 실행해요.</figcaption></figure>
+      <p>연습용 코드(초록 구가 오른쪽으로 움직여요):</p>
+      <pre class="algo">my_sphere = sphere(pos=vector(0, 0, 0), radius=0.25, color=color.green)
+dx = 0.01
+while True:
+    rate(10)
+    my_sphere.pos.x = my_sphere.pos.x + dx</pre>
+    </li>
+    <li>
+      <p><strong>실행</strong>: 위쪽 왼쪽의 <strong>[Run this program]</strong>을 누르면 검은 3D 화면에서 프로그램이 돌아가요. 마우스 <strong>오른쪽 단추로 끌면</strong> 보는 방향이 돌고, <strong>휠</strong>로 확대·축소해요. 코드를 고치려면 왼쪽 위 <strong>[Edit this program]</strong>을 눌러 편집 화면으로 돌아가요.</p>
+      <figure class="shot"><img src={img('vpy-5-run.jpg')} alt="실행 화면, 검은 배경의 초록 구와 왼쪽 위 Edit this program" loading="lazy" /><figcaption>실행 화면. [Edit this program]으로 돌아가 고치고 다시 [Run this program]</figcaption></figure>
+    </li>
+    <li>
+      <p><strong>오류가 나면</strong>: "Error in program" 창에 오류 종류와 <strong>몇 번째 줄(line)</strong>인지가 나와요. 창을 닫고 [Edit this program]으로 가서 그 줄과 바로 윗줄을 살펴요. 자주 나는 오류는 오타(이름이 다름), 들여쓰기(4칸), 괄호·따옴표 짝, 콜론(:) 빠짐이에요.</p>
+      <figure class="shot"><img src={img('vpy-6-error.jpg')} alt="Error in program 창에 ReferenceError와 줄 번호가 나온 모습" loading="lazy" /><figcaption>예: <code>dx</code>를 <code>dz</code>로 잘못 써서 6번 줄에서 "dz가 정의되지 않았다"는 오류</figcaption></figure>
+    </li>
+    <li>
+      <p><strong>공유</strong>: 편집 화면의 [Share or export this program]을 누르면 맨 위에 내 프로그램 주소가 나와요. 이 주소를 복사해 활동 기록이나 패들렛에 붙이면 친구와 선생님이 로그인 없이 실행해 볼 수 있어요(공개 폴더인 MyPrograms에 있을 때만).</p>
+      <figure class="shot"><img src={img('vpy-7-share.jpg')} alt="공유 화면 맨 위의 프로그램 주소" loading="lazy" /><figcaption>공유 화면 맨 위의 주소를 복사해요.</figcaption></figure>
+    </li>
   </ol>
   <Callout title="V파이썬은 파이썬과 조금 달라요">
     <p>문법은 파이썬과 거의 같지만 <code>import</code> 없이 <code>sphere</code>, <code>box</code>, <code>vector</code>, <code>rate</code>, <code>random</code>을 바로 써요. 반복문 안에는 꼭 <code>rate()</code>를 넣어야 화면이 멈추지 않아요.</p>

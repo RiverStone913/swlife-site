@@ -1,0 +1,122 @@
+---
+import Lesson from '../../../layouts/Lesson.astro';
+import Callout from '../../../components/Callout.astro';
+import Quiz from '../../../components/Quiz.astro';
+import Fill from '../../../components/Fill.astro';
+import Blank from '../../../components/Blank.astro';
+import Memo from '../../../components/Memo.astro';
+import Order from '../../../components/Order.astro';
+import Activity from '../../../components/Activity.astro';
+import CodeBox from '../../../components/CodeBox.astro';
+
+const goals = [
+  '시뮬레이션과 시뮬레이션 프로그램의 뜻과 필요성을 설명할 수 있다.',
+  '시뮬레이션 모델과 시뮬레이션 프로그램의 구성 요소(모델, 화면 구성, 구현 기능)를 설명할 수 있다.',
+  '시뮬레이션 프로그램 제작의 네 단계를 사례에 맞게 정리할 수 있다.',
+];
+
+const g1 = `Web VPython 3.2
+my_sphere = sphere(pos=vector(0, 0, 0), radius=0.25, color=color.green)   # 초록 구를 (0, 0, 0)에 만들기
+dx = «0.01»                                   # 한 번 반복할 때마다 움직일 거리
+while True:                                 # 계속 되풀이
+    «rate»(10)                                # 1초에 많아야 10번만 반복(너무 빠르지 않게)
+    my_sphere.pos.x = my_sphere.pos.x + dx    # 구의 x 위치를 dx 만큼 오른쪽으로`;
+---
+<Lesson day={22} period={1} goals={goals}>
+  <h2 id="unit">Ⅳ단원을 시작하며: 모의 실험하는 소프트웨어</h2>
+  <p>Ⅲ단원에서는 이미 일어난 일의 데이터를 분석했어요. 이번 단원에서는 소프트웨어 안에 작은 세상을 만들어, 직접 하기 어렵거나 위험하거나 오래 걸리는 일을 <strong>미리 실험</strong>해 봐요.</p>
+
+  <h2 id="open">생각 열기: 영화 속 바다는 진짜일까?</h2>
+  <p>예전에는 괴물이 도시를 부수는 장면을 찍으려고 도시 모형(미니어처)을 만들었어요. 요즘 영화의 거대한 바다 전투 장면은 실제 바다가 아니라 물결, 거품, 파도를 컴퓨터로 계산해 만든 <strong>바다 시뮬레이션</strong>인 경우가 많아요.</p>
+  <Memo id="d22p1-movie" label="영화에서 시뮬레이션을 쓰면 어떤 점이 좋을지 두 가지 적어 보세요." rows={2} placeholder="예: 위험한 장면을 안전하게, 비용을 줄여서" />
+
+  <h2 id="concept">시뮬레이션과 시뮬레이션 프로그램</h2>
+  <p><strong>시뮬레이션</strong>은 현실 세계의 일이나 시스템을 <strong>모의로 실행</strong>해 보는 것이에요. 과학 실험, 소방 훈련, 운전 연습도 넓게 보면 시뮬레이션이에요. <strong>시뮬레이션 프로그램</strong>은 이것을 컴퓨터에서 할 수 있게 만든 프로그램이에요. 조건을 간단히 바꾸고, 결과를 바로 화면에서 볼 수 있어요.</p>
+  <p>예를 들어 "기온이 오르면 해수면이 얼마나 오를까?"는 실제로 실험할 수 없어요. 해수의 흐름, 지형, 온도 같은 요인을 넣은 시뮬레이션 프로그램이라면 몇십 년 뒤의 모습을 화면에서 미리 볼 수 있어요.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>초보 운전자의 주차 연습</th><th>직접 차로 연습</th><th>시뮬레이션 프로그램으로 연습</th></tr></thead>
+      <tbody>
+        <tr><th>안전</th><td>다른 차와 부딪칠 위험</td><td>부딪쳐도 다치지 않음</td></tr>
+        <tr><th>다양한 상황</th><td>비·눈 오는 날을 기다려야 함</td><td>날씨를 골라 바로 연습</td></tr>
+        <tr><th>분석</th><td>실수를 스스로 기록</td><td>잘못한 점을 프로그램이 기록·분석</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <Quiz q="시뮬레이션 프로그램의 역할로 알맞지 않은 것은?" options={['위험한 문제 상황을 안전하게 확인하고 해결해 본다', '여러 대안을 쉽게 적용해 결과를 바로 견준다', '현실과 똑같은 결과를 언제나 보장한다', '시간의 흐름을 빠르게 돌려 미래를 예측한다']} answer={2}>
+    시뮬레이션은 현실을 <strong>단순하게 만든 모델</strong>로 계산하므로 현실과 똑같지는 않아요. 그래서 마지막에 "현실을 잘 반영하는지" 평가하는 단계가 꼭 있어요.
+  </Quiz>
+
+  <h2 id="model">시뮬레이션 모델</h2>
+  <p><strong>시뮬레이션 모델</strong>은 실험하려는 현실의 일을 목적에 맞게 <strong>단순하게 만든 것</strong>이에요. 모델을 정할 때는 <strong>객체</strong>(무엇이 등장하나)와 <strong>규칙</strong>(어떻게 움직이고 서로 어떤 관계인가)을 분명히 정해요.</p>
+  <ul>
+    <li><strong>추상화</strong>: 컴퓨터가 다룰 수 있게 복잡한 현상을 단순하게</li>
+    <li><strong>계산 가능성</strong>: 수학과 알고리즘으로 계산할 수 있게</li>
+    <li><strong>가변성</strong>: 변수와 조건을 바꿔 가며 실험할 수 있게</li>
+  </ul>
+  <Activity title="점심시간 급식실 모델 만들기" time="약 8분" kind="짝 활동">
+    <p>"점심시간에 급식 줄이 왜 길까?"를 시뮬레이션하려고 해요. 모델에 넣을 객체와 규칙을 정해요. 빼도 되는 것도 생각해요.</p>
+    <Memo id="d22p1-lunch" label="객체, 규칙, 일부러 뺀 것(단순화)을 적어요." rows={4} placeholder={`객체: 학생, 배식대, 좌석, 퇴식구
+규칙: 학생은 1분마다 ○명씩 도착한다, 배식에 한 명당 ○초 …
+뺀 것: 메뉴 종류, 학생의 키 …`} />
+  </Activity>
+
+  <h2 id="parts">시뮬레이션 프로그램의 구성 요소</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>구성 요소</th><th>뜻</th><th>급식실의 예</th></tr></thead>
+      <tbody>
+        <tr><th>시뮬레이션 모델</th><td>객체와 규칙</td><td>학생, 배식대, 도착·배식 규칙</td></tr>
+        <tr><th>화면 구성</th><td>모델을 눈으로 어떻게 보여 줄지</td><td>위에서 본 급식실 그림, 줄의 길이 그래프</td></tr>
+        <tr><th>구현 기능</th><td>규칙을 실행하는 알고리즘과 코드</td><td>"1초마다 줄 맨 앞 학생을 배식대로" 같은 반복</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2 id="tools">이번 단원에서 쓸 도구</h2>
+  <ul>
+    <li><strong>알지오매스</strong>(algeomath.kr): 한국과학창의재단이 만든 수학 소프트웨어. 도형을 그리고 <strong>블록 코딩</strong>으로 움직여요. Ⅳ-03에서 프랙탈과 원주율을 탐구해요.</li>
+    <li><strong>V파이썬</strong>(glowscript.org): 파이썬으로 3D 물체를 만들고 움직이는 도구. 설치 없이 웹 브라우저에서 돌아가요. Ⅳ-04에서 중력과 입자의 운동을 확인해요.</li>
+    <li>이 사이트의 <strong>시뮬레이션 상자</strong>: 같은 규칙을 수업 쪽에서 바로 돌려 볼 수 있게 만들어 두었어요.</li>
+  </ul>
+  <Activity title="V파이썬 맛보기: 움직이는 구" time="약 10분" kind="실습">
+    <ol>
+      <li>glowscript.org에 들어가 [Sign in]으로 학교 구글 계정에 로그인해요.</li>
+      <li>화면 가운데의 "your programs are here" 링크 → [Create New Program]을 눌러 이름(예: <code>move</code>)을 정해요.</li>
+      <li>아래 코드를 붙여 넣고(첫 줄 <code>Web VPython 3.2</code>는 이미 있으면 두 번 쓰지 않아요) [Run this program]을 눌러요.</li>
+    </ol>
+    <CodeBox blanks title="움직이는 구" code={g1} />
+    <p><strong>기대하는 동작</strong>: 초록 구가 천천히 오른쪽으로 움직여요. 마우스 오른쪽 단추로 끌면 보는 방향이, 휠로 크기가 바뀌어요.</p>
+    <Memo id="d22p1-try" label="rate(10)을 rate(100)으로, dx를 0.05로 바꿔 보고 달라진 점을 적어요." rows={2} />
+  </Activity>
+
+  <h2 id="steps">시뮬레이션 프로그램 제작 네 단계</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>단계</th><th>하는 일</th><th>운전 연습 프로그램의 예</th></tr></thead>
+      <tbody>
+        <tr><th>1 문제 정의하기</th><td>현실의 문제를 파악하고 시뮬레이션의 목표를 정한다</td><td>여러 운전 상황을 겪어 보며 연습한다</td></tr>
+        <tr><th>2 모델 설계하기</th><td>핵심 요소(객체)와 관계·규칙을 순서도, 그림 등으로 정리한다(자료 수집)</td><td>차선, 운전대, 브레이크 / 운전대를 돌리면 차의 방향이 바뀐다</td></tr>
+        <tr><th>3 모델 구현하기</th><td>소프트웨어로 실행할 수 있는 프로그램을 만든다</td><td>객체와 움직임을 코드로 구현</td></tr>
+        <tr><th>4 모델 평가하기</th><td>현실을 알맞게 반영하는지 실행하며 확인하고 고친다</td><td>실제 운전과 비슷한지 확인</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <Order q="드론 비행 연습 프로그램을 만드는 과정을 차례대로 놓아 보세요." items={[
+    '"바람이 부는 날에도 안정적으로 비행하는 연습"을 목표로 정한다',
+    '드론, 바람, 장애물을 객체로 정하고 "바람이 세면 옆으로 밀린다" 같은 규칙을 정리한다',
+    '정리한 객체와 규칙을 V파이썬 코드로 만든다',
+    '실제 드론 조종 경험이 있는 사람이 써 보고 현실과 다른 점을 고친다',
+  ]}>
+    문제 정의 → 모델 설계 → 모델 구현 → 모델 평가예요. 자료 수집은 모든 단계에서 하지만 주로 앞의 두 단계에서 많이 해요.
+  </Order>
+  <Callout title="평가에서 끝나지 않아요">
+    <p>평가하다가 현실과 다른 점을 찾으면 모델 설계로 돌아가 규칙을 고치고 다시 구현해요. 시뮬레이션 프로그램은 이렇게 되풀이하며 점점 현실에 가까워져요.</p>
+  </Callout>
+
+  <h2 id="wrap">정리</h2>
+  <Fill q="빈칸을 채워 오늘 배운 것을 정리해 보세요.">
+    <p>현실 세계의 일을 모의로 실행해 보는 것을 <Blank answer="시뮬레이션" label="첫째 빈칸" hint="'모의 실험'을 영어로 부르는 말이에요." />이라고 해요. 현실을 목적에 맞게 단순하게 만든 것을 시뮬레이션 <Blank answer="모델" label="둘째 빈칸" hint="객체와 규칙으로 이루어져요." />이라고 해요. 시뮬레이션 프로그램은 문제 정의 → 모델 설계 → 모델 구현 → 모델 <Blank answer="평가" label="셋째 빈칸" hint="현실을 잘 반영하는지 확인하는 단계예요." />의 네 단계로 만들어요.</p>
+  </Fill>
+  <p>다음 차시에는 시뮬레이션 프로그램이 실제로 어디에 쓰이는지 살펴봐요.</p>
+</Lesson>

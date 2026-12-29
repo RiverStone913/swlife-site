@@ -1,0 +1,101 @@
+---
+import Lesson from '../../../layouts/Lesson.astro';
+import Callout from '../../../components/Callout.astro';
+import Quiz from '../../../components/Quiz.astro';
+import Fill from '../../../components/Fill.astro';
+import Blank from '../../../components/Blank.astro';
+import Memo from '../../../components/Memo.astro';
+import Activity from '../../../components/Activity.astro';
+import Checklist from '../../../components/Checklist.astro';
+import CodeBox from '../../../components/CodeBox.astro';
+
+const goals = [
+  '계획서에 따라 시뮬레이션 프로그램을 구현할 수 있다.',
+  '구현한 시뮬레이션이 현실을 알맞게 반영하는지 평가하고 고칠 수 있다.',
+  '시뮬레이션 결과를 근거로 문제 해결 방안을 제안하고 공유할 수 있다.',
+];
+
+const g1 = `Web VPython 3.2
+# 예시: 비 오는 날 슬리퍼와 운동화, 얼마나 미끄러질까?
+scene.background = color.white
+floor = box(pos=vector(0, -0.6, 0), size=vector(24, 0.2, 4), color=color.cyan)     # 젖은 바닥
+slipper = box(pos=vector(-10, 0, -1), size=vector(1, 0.6, 0.6), color=color.orange)   # 슬리퍼
+sneaker = box(pos=vector(-10, 0, 1), size=vector(1, 0.6, 0.6), color=color.blue)      # 운동화
+
+g = 9.8
+v0 = «5»                 # 미끄러지기 시작할 때의 빠르기(m/s)
+mu_slipper = «0.2»       # 마찰 계수(작을수록 잘 미끄러짐) - 가정한 값
+mu_sneaker = «0.6»
+v1 = v0
+v2 = v0
+dt = 0.01
+t = 0
+while v1 > 0 or v2 > 0:
+    rate(100)
+    v1 = max(0, v1 - mu_slipper * g * dt)    # 마찰 때문에 빠르기가 줄어요
+    v2 = max(0, v2 - mu_sneaker * g * dt)
+    slipper.pos.x += v1 * dt
+    sneaker.pos.x += v2 * dt
+    t += dt
+print('슬리퍼가 미끄러진 거리:', round(slipper.pos.x + 10, 2), 'm')
+print('운동화가 미끄러진 거리:', round(sneaker.pos.x + 10, 2), 'm')`;
+---
+<Lesson day={28} period={2} goals={goals}>
+  <h2 id="open">생각 열기: 만들고, 확인하고, 고치기</h2>
+  <p>지난 차시에 세운 계획서를 다시 읽어 봐요. 오늘은 3단계 <strong>모델 구현</strong>과 4단계 <strong>모델 평가</strong>를 하고, 결과를 친구들과 나눠요. 처음부터 완벽하게 만들려 하지 말고, <strong>가장 핵심 규칙 하나</strong>가 동작하는 것부터 만들어요.</p>
+
+  <h2 id="build">3단계 모델 구현</h2>
+  <Activity title="시뮬레이션 만들기" time="약 25분" kind="개인 또는 짝">
+    <ol>
+      <li>계획서의 객체를 화면에 만들어요(V파이썬이면 sphere, box 등).</li>
+      <li>핵심 규칙을 반복문 안에 코드로 써요. 앞에서 쓴 코드(낙하, 랜덤 워크, 횡단보도)를 출발점으로 삼아도 좋아요.</li>
+      <li>결과를 숫자로 보여 주는 <code>print()</code>를 넣어요.</li>
+      <li>조건(변수)을 바꿔 두세 번 실행해 결과를 기록해요.</li>
+    </ol>
+    <p>아래는 교과서의 "슬리퍼와 운동화" 주제를 구현한 예시예요. 마찰 계수는 실제로 잰 값이 아니라 <strong>가정한 값</strong>이에요.</p>
+    <CodeBox blanks title="예시: 슬리퍼와 운동화의 미끄러짐" code={g1} />
+    <Memo id="d28p2-build" label="내 프로젝트에서 구현한 규칙과 실행 결과(바꾼 조건별로)를 적어요. 코드는 glowscript.org의 [Share or export this program]으로 주소를 복사해 붙여 넣어도 돼요." rows={6} />
+  </Activity>
+  <Quiz q="슬리퍼 예시에서 mu_slipper 를 0.2에서 0.1로 바꾸면 미끄러진 거리는 어떻게 될까요?" options={['절반으로 준다', '약 두 배로 는다', '그대로다']} answer={1}>
+    마찰이 절반이 되면 빠르기가 절반 속도로 줄어, 멈출 때까지 약 두 배를 미끄러져요(약 6.4m → 12.8m). 이렇게 변수를 바꿔 결과를 견주는 것이 시뮬레이션의 힘이에요.
+  </Quiz>
+
+  <h2 id="eval">4단계 모델 평가</h2>
+  <p><strong>내 시뮬레이션 점검</strong></p>
+  <Checklist id="d28p2-check" items={[
+    '처음 정한 목표(확인하고 싶은 것)를 화면이나 숫자로 보여 준다',
+    '객체와 규칙이 계획서와 맞게 구현되었다',
+    '조건을 바꾸면 결과도 그럴듯하게 바뀐다',
+    '현실의 자료(잰 값, 공식, 경험)와 견주어 보았다',
+    '무시한 것(가정)을 말할 수 있다',
+  ]} />
+  <Memo id="d28p2-eval" label="평가 결과: 현실과 비슷한 점, 다른 점과 그 까닭(가정), 고친 점이나 고치고 싶은 점을 적어요." rows={4} />
+
+  <h2 id="share">결과 공유와 문제 해결 방안</h2>
+  <Activity title="짝 발표와 피드백" time="약 10분" kind="모둠 활동">
+    <p>2분 동안 <strong>문제 → 모델(객체·규칙·가정) → 결과 → 제안</strong> 순서로 소개하고, 듣는 사람은 "좋은 점 하나, 더하면 좋을 점 하나"를 말해요.</p>
+    <Memo id="d28p2-share" label="시뮬레이션 결과를 근거로 한 나의 문제 해결 제안과, 받은 피드백을 적어요." rows={4} placeholder={`제안: (예) 비 오는 날에는 현관에 미끄럼 방지 매트를 깔자. 시뮬레이션에서 슬리퍼는 운동화보다 약 3배 멀리 미끄러졌다(가정한 마찰 계수 기준).
+받은 피드백: `} />
+  </Activity>
+
+  <h2 id="review">Ⅳ단원 돌아보기</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>소단원</th><th>모델(객체 / 규칙)</th><th>도구</th></tr></thead>
+      <tbody>
+        <tr><th>프랙탈</th><td>선분 / 삼등분해 정삼각형을 되풀이(재귀)</td><td>알지오매스</td></tr>
+        <tr><th>원주율</th><td>정사각형·원·점 / 무작위 점, 원 안 비율 × 4(몬테카를로)</td><td>알지오매스, 파이썬</td></tr>
+        <tr><th>중력</th><td>공·바닥 / dt마다 속도와 위치 바꾸기, 바닥에서 튀기</td><td>V파이썬</td></tr>
+        <tr><th>브라운 운동</th><td>입자 / 매번 무작위로 움직이기(랜덤 워크)</td><td>V파이썬</td></tr>
+        <tr><th>프로젝트</th><td>내가 정한 객체와 규칙</td><td>내가 고른 도구</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <Memo id="d28p2-review" label="Ⅳ단원에서 시뮬레이션이 '현실을 단순하게 만든 모델'이라는 점이 가장 잘 드러난 활동을 하나 골라, 무엇을 단순화했고 그래도 무엇을 알 수 있었는지 적어 보세요." rows={4} />
+
+  <h2 id="wrap">정리</h2>
+  <Fill q="빈칸을 채워 오늘 배운 것을 정리해 보세요.">
+    <p>시뮬레이션 프로젝트는 문제 정의 → 모델 설계 → 모델 <Blank answer="구현" label="첫째 빈칸" hint="프로그램으로 만드는 단계예요." /> → 모델 평가 순서로 해요. 결과를 발표할 때는 모델이 무엇을 단순화했는지, 곧 <Blank answer="가정" label="둘째 빈칸" hint="무시한 조건이에요." />을 함께 밝혀요.</p>
+  </Fill>
+  <p>다음 차시부터 Ⅴ단원에서는 소프트웨어로 새로운 가치를 만드는 스타트업을 구상해요.</p>
+</Lesson>

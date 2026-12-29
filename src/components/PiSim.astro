@@ -1,0 +1,64 @@
+---
+// 몬테카를로 방법으로 원주율 어림하기: 한 변이 1인 정사각형에 무작위 점을 찍고, 반지름 1인 사분원 안의 비율 × 4.
+const { id = 'pi', title = '시뮬레이션: 무작위 점으로 원주율 구하기' } = Astro.props;
+---
+<div class="widget pisim" data-pi={id}>
+  <p class="widget__q">{title}</p>
+  <div class="pisim__btns">
+    <button type="button" class="btn" data-add="10">점 10개</button>
+    <button type="button" class="btn" data-add="100">점 100개</button>
+    <button type="button" class="btn" data-add="1000">점 1,000개</button>
+    <button type="button" class="btn" data-add="10000">점 10,000개</button>
+    <button type="button" class="btn btn--ghost" data-reset>처음부터</button>
+  </div>
+  <canvas width="360" height="360" data-cv aria-label="정사각형과 사분원에 찍힌 점"></canvas>
+  <div class="table-wrap">
+    <table><tbody>
+      <tr><th>전체 점의 수 k</th><td data-k></td></tr>
+      <tr><th>원 안의 점</th><td data-in></td></tr>
+      <tr><th>어림한 원주율 = 4 × 원 안 ÷ 전체</th><td data-est></td></tr>
+      <tr><th>실제 원주율과의 차이</th><td data-err></td></tr>
+    </tbody></table>
+  </div>
+  <p class="fb" data-say aria-live="polite"></p>
+</div>
+
+<style is:global>
+  .pisim__btns { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+  .pisim canvas { width: 100%; max-width: 360px; height: auto; display: block; margin: 6px auto 10px; background: #fff; border: 1px solid var(--line); border-radius: 6px; }
+  .pisim td { font-variant-numeric: tabular-nums; text-align: right; }
+</style>
+
+<script>
+  function setup(root) {
+    const $ = (s) => root.querySelector(s), cv = $('[data-cv]'), g = cv.getContext('2d'), W = cv.width;
+    let k = 0, inside = 0;
+    function frame() {
+      g.clearRect(0, 0, W, W); g.fillStyle = '#fff'; g.fillRect(0, 0, W, W);
+      g.strokeStyle = '#3d121f'; g.lineWidth = 2; g.strokeRect(1, 1, W - 2, W - 2);
+      g.beginPath(); g.arc(0, W, W - 2, -Math.PI / 2, 0); g.stroke();
+    }
+    function show() {
+      const f = (v) => v.toLocaleString('ko-KR');
+      $('[data-k]').textContent = f(k); $('[data-in]').textContent = f(inside);
+      const est = k ? (4 * inside) / k : 0;
+      $('[data-est]').textContent = k ? est.toFixed(4) : '-';
+      $('[data-err]').textContent = k ? Math.abs(est - Math.PI).toFixed(4) : '-';
+      $('[data-say]').textContent = !k ? '버튼을 눌러 점을 찍어 보세요. 점은 정사각형 안 아무 곳에나 똑같은 확률로 찍혀요.'
+        : k < 500 ? '점이 적을 때는 누를 때마다 값이 크게 흔들려요. 점을 더 찍어 보세요.'
+        : '점이 많아질수록 어림한 값이 3.14159…에 가까워지는 경향이 있어요. 그래도 무작위라서 할 때마다 조금씩 달라요.';
+    }
+    function add(n) {
+      for (let i = 0; i < n; i++) {
+        const x = Math.random(), y = Math.random(), hit = x * x + y * y <= 1;
+        k += 1; if (hit) inside += 1;
+        if (k <= 20000) { g.fillStyle = hit ? '#2e7d32' : '#c0392b'; g.fillRect(x * W - 1, (1 - y) * W - 1, k < 300 ? 4 : 2, k < 300 ? 4 : 2); }
+      }
+      show();
+    }
+    root.querySelectorAll('[data-add]').forEach((b) => b.addEventListener('click', () => add(Number(b.dataset.add))));
+    $('[data-reset]').addEventListener('click', () => { k = 0; inside = 0; frame(); show(); });
+    frame(); show();
+  }
+  document.querySelectorAll('[data-pi]').forEach(setup);
+</script>

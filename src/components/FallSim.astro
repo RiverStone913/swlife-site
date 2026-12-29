@@ -1,0 +1,92 @@
+---
+// 공의 낙하와 튀어 오르기: 교과서 V파이썬 코드와 같은 규칙(속도 += g·dt, 위치 += 속도·dt, 바닥에서 속도 × −e)을 브라우저에서 돌린다.
+const { id = 'fall', title = '시뮬레이션: 중력이 작용하는 공' } = Astro.props;
+---
+<div class="widget fallsim" data-fall={id}>
+  <p class="widget__q">{title}</p>
+  <div class="fallsim__ctl">
+    <label>처음 높이 h₀(m): <b data-o="h"></b><input type="range" data-k="h" min="1" max="20" value="15" step="1" /></label>
+    <label>중력 가속도 g(m/s²): <b data-o="g"></b>
+      <select data-k="g"><option value="9.8" selected>지구 9.8</option><option value="1.62">달 1.62</option><option value="3.7">화성 3.7</option><option value="24.8">목성 24.8</option></select></label>
+    <label>튀어 오르는 정도 e: <b data-o="e"></b><input type="range" data-k="e" min="0" max="1" value="0.8" step="0.05" /></label>
+    <label>시간 간격 dt(초): <b data-o="dt"></b>
+      <select data-k="dt"><option value="0.001">0.001</option><option value="0.01" selected>0.01</option><option value="0.1">0.1</option><option value="0.3">0.3</option></select></label>
+  </div>
+  <div class="fallsim__btns">
+    <button type="button" class="btn" data-go>떨어뜨리기</button>
+    <button type="button" class="btn btn--ghost" data-stop>멈춤</button>
+  </div>
+  <div class="fallsim__views">
+    <canvas width="120" height="300" data-scene aria-label="공이 떨어지는 모습"></canvas>
+    <canvas width="420" height="300" data-plot aria-label="시간에 따른 높이 그래프"></canvas>
+  </div>
+  <div class="table-wrap">
+    <table><tbody>
+      <tr><th>시간 t</th><td data-t></td></tr>
+      <tr><th>높이(시뮬레이션)</th><td data-y></td></tr>
+      <tr><th>처음 바닥에 닿은 시각: 시뮬레이션 / 공식 √(2h₀/g)</th><td data-hit></td></tr>
+    </tbody></table>
+  </div>
+  <p class="fb" data-say aria-live="polite"></p>
+</div>
+
+<style is:global>
+  .fallsim__ctl label { display: block; font-size: 0.92rem; margin-bottom: 6px; }
+  .fallsim__ctl input[type='range'] { width: 100%; }
+  .fallsim__btns { display: flex; gap: 6px; margin: 6px 0; }
+  .fallsim__views { display: flex; gap: 8px; align-items: stretch; }
+  .fallsim__views canvas { background: #fff; border: 1px solid var(--line); border-radius: 8px; height: auto; }
+  .fallsim__views canvas[data-scene] { width: 22%; } .fallsim__views canvas[data-plot] { width: 78%; }
+  .fallsim td { font-variant-numeric: tabular-nums; text-align: right; }
+</style>
+
+<script>
+  function setup(root) {
+    const $ = (s) => root.querySelector(s), sc = $('[data-scene]'), pl = $('[data-plot]'), gs = sc.getContext('2d'), gp = pl.getContext('2d');
+    const T = 10, YMAX = 20; let timer = null, st = null;
+    const val = (k) => Number($(`[data-k="${k}"]`).value);
+    function labels() { ['h', 'g', 'e', 'dt'].forEach((k) => ($(`[data-o="${k}"]`).textContent = $(`[data-k="${k}"]`).value)); }
+    function axes() {
+      const W = pl.width, H = pl.height; gp.clearRect(0, 0, W, H); gp.strokeStyle = '#e3d2d7'; gp.fillStyle = '#695259'; gp.font = '11px sans-serif';
+      for (let y = 0; y <= YMAX; y += 5) { const py = H - 20 - (y / YMAX) * (H - 30); gp.beginPath(); gp.moveTo(30, py); gp.lineTo(W, py); gp.stroke(); gp.fillText(`${y}m`, 2, py + 4); }
+      for (let t = 0; t <= T; t += 2) { const px = 30 + (t / T) * (W - 36); gp.fillText(`${t}초`, px - 8, H - 4); }
+    }
+    const X = (t) => 30 + (t / T) * (pl.width - 36), Y = (y) => pl.height - 20 - (y / YMAX) * (pl.height - 30);
+    function scene(y) {
+      const W = sc.width, H = sc.height; gs.clearRect(0, 0, W, H); gs.fillStyle = '#6b1d34'; gs.fillRect(0, H - 14, W, 14);
+      gs.fillStyle = '#c0392b'; gs.beginPath(); gs.arc(W / 2, Y(y) - 4, 8, 0, Math.PI * 2); gs.fill();
+    }
+    function reset() {
+      const h = val('h'), g = val('g'); st = { t: 0, y: h, v: 0, h, g, e: val('e'), dt: val('dt'), hit: null, prev: [0, h] };
+      axes(); scene(h); gp.strokeStyle = '#c6993f'; gp.setLineDash([4, 3]); gp.beginPath(); const tf = Math.sqrt((2 * h) / g);
+      for (let t = 0; t <= tf; t += tf / 60) gp.lineTo(X(t), Y(h - 0.5 * g * t * t)); gp.stroke(); gp.setLineDash([]);
+      show();
+    }
+    function show() {
+      $('[data-t]').textContent = `${st.t.toFixed(2)}초`; $('[data-y]').textContent = `${Math.max(0, st.y).toFixed(2)}m`;
+      const tf = Math.sqrt((2 * st.h) / st.g);
+      $('[data-hit]').textContent = `${st.hit === null ? '-' : st.hit.toFixed(2) + '초'} / ${tf.toFixed(2)}초`;
+    }
+    function step() {
+      // 화면 1프레임에 시뮬레이션 시간 약 0.05초씩
+      let n = Math.max(1, Math.round(0.05 / st.dt));
+      while (n-- > 0 && st.t < T) {
+        st.v += st.g * -1 * st.dt; st.y += st.v * st.dt;
+        if (st.y < 0) { if (st.hit === null) st.hit = st.t + st.dt; st.v = -st.v * st.e; st.y = 0; }
+        st.t += st.dt;
+        gp.strokeStyle = '#3d121f'; gp.lineWidth = 2; gp.beginPath(); gp.moveTo(X(st.prev[0]), Y(st.prev[1])); gp.lineTo(X(st.t), Y(st.y)); gp.stroke(); st.prev = [st.t, st.y];
+      }
+      scene(st.y); show();
+      if (st.t >= T) { stop(); $('[data-say]').textContent = say(); }
+    }
+    function say() {
+      return '노란 점선은 공식(h₀ − ½gt²)으로 계산한 첫 낙하, 진한 선은 시뮬레이션이에요. dt를 0.3처럼 크게 하면 두 값이 어긋나요. 시간 간격이 작을수록 시뮬레이션이 정확해져요.';
+    }
+    function stop() { if (timer) cancelAnimationFrame(timer); timer = null; }
+    function go() { stop(); reset(); const loop = () => { step(); if (st.t < T) timer = requestAnimationFrame(loop); }; timer = requestAnimationFrame(loop); $('[data-say]').textContent = ''; }
+    root.querySelectorAll('[data-k]').forEach((el) => el.addEventListener('input', () => { labels(); stop(); reset(); }));
+    $('[data-go]').addEventListener('click', go); $('[data-stop]').addEventListener('click', stop);
+    labels(); reset(); $('[data-say]').textContent = '값을 정하고 [떨어뜨리기]를 눌러요. 10초 동안의 높이 변화를 그려요.';
+  }
+  document.querySelectorAll('[data-fall]').forEach(setup);
+</script>

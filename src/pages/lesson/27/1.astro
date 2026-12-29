@@ -1,0 +1,103 @@
+---
+import Lesson from '../../../layouts/Lesson.astro';
+import Callout from '../../../components/Callout.astro';
+import Quiz from '../../../components/Quiz.astro';
+import Fill from '../../../components/Fill.astro';
+import Blank from '../../../components/Blank.astro';
+import Memo from '../../../components/Memo.astro';
+import Activity from '../../../components/Activity.astro';
+import CodeBox from '../../../components/CodeBox.astro';
+import WalkSim from '../../../components/WalkSim.astro';
+
+const goals = [
+  '브라운 운동과 랜덤 워크의 뜻을 설명할 수 있다.',
+  'V파이썬으로 여러 입자가 무작위로 움직이는 시뮬레이션을 구현할 수 있다.',
+  '시뮬레이션으로 밀집도와 감염 확산의 관계를 탐구할 수 있다.',
+];
+
+const g1 = `Web VPython 3.2
+# 화면과 처음 입자 정하기
+width = 600
+height = 600
+scene = canvas(width=width, height=height, background=color.white,
+               center=vector(width/2, height/2, 0))        # 화면 가운데를 (300, 300)으로
+
+num_particles = «100»            # 만들 입자의 수
+particle_objects = []           # 만든 입자를 담을 리스트
+for i in range(0, num_particles):
+    particle_objects.append(sphere(pos=vector(«random»()*width, random()*height, 0),
+                                   color=color.green, radius=10))   # 무작위 위치에 입자를 만들어 리스트에 넣기
+
+# 입자를 움직이는 함수
+def move_particles():
+    for particle in particle_objects:
+        particle.pos.x += (random() - «0.5») * 40     # random()은 0~1 → 0.5를 빼면 −0.5~0.5, 왼쪽·오른쪽 모두 가능
+        particle.pos.y += (random() - 0.5) * 40
+        # 벽 밖으로 나가면 벽에 붙이기
+        if particle.pos.x < 0:
+            particle.pos.x = 0
+        elif particle.pos.x > width:
+            particle.pos.x = width
+        if particle.pos.y < 0:
+            particle.pos.y = 0
+        elif particle.pos.y > height:
+            particle.pos.y = height
+
+while True:
+    rate(100)              # 1초에 100번
+    «move_particles»()       # 모든 입자 움직이기`;
+---
+<Lesson day={27} period={1} goals={goals}>
+  <h2 id="open">생각 깨우기: 떨어지는 벚꽃잎을 잡기 어려운 까닭</h2>
+  <p>봄에 떨어지는 벚꽃잎을 잡으려 하면 생각처럼 잘 잡히지 않아요. 정해진 길로 떨어지지 않고 <strong>불규칙하게</strong> 움직이기 때문이에요. 1827년 식물학자 로버트 브라운은 물 위에 뜬 꽃가루 알갱이가 쉬지 않고 불규칙하게 움직이는 것을 관찰했어요. 눈에 보이지 않는 물 분자들이 사방에서 알갱이에 부딪치기 때문인데, 이를 <strong>브라운 운동</strong>이라고 해요.</p>
+
+  <h2 id="design">1단계 문제 정의 · 2단계 모델 설계</h2>
+  <Callout title="문제 정의">
+    <p>시뮬레이션 프로그램으로 입자가 불규칙하게 움직이는 현상을 관찰할 수 있을까?</p>
+  </Callout>
+  <div class="table-wrap">
+    <table><tbody>
+      <tr><th>자료 수집</th><td>물체의 불규칙 운동은 <strong>랜덤 워크</strong>로 설명할 수 있다. 랜덤 워크는 이전과 상관없이 매번 무작위 방향으로 한 걸음씩 움직이는 것이다.</td></tr>
+      <tr><th>객체</th><td>여러 입자</td></tr>
+      <tr><th>규칙</th><td>각 입자는 매번 무작위 위치로 조금씩 움직인다. 화면(상자) 밖으로는 나가지 않는다.</td></tr>
+    </tbody></table>
+  </div>
+
+  <h2 id="sim">시뮬레이션으로 관찰하기</h2>
+  <WalkSim id="d27-walk" kind="walk" />
+  <Quiz q="빨간 입자의 자취(노란 선)를 오래 보면 어떤 특징이 있나요?" options={['한 방향으로 곧게 나아간다', '제자리에서 꼼짝하지 않는다', '갈팡질팡하지만 시간이 지나면 처음 자리에서 점점 멀어지며 퍼진다']} answer={2}>
+    한 걸음 한 걸음은 아무렇게나지만, 많이 모이면 입자가 퍼져 나가요. 잉크 방울이 물에 퍼지거나 향수 냄새가 방에 퍼지는 <strong>확산</strong>도 이렇게 설명할 수 있어요.
+  </Quiz>
+
+  <h2 id="code">3단계 모델 구현: V파이썬</h2>
+  <Activity title="V파이썬으로 입자 100개 움직이기" time="약 15분" kind="실습">
+    <CodeBox blanks title="입자의 불규칙 운동" code={g1} />
+    <p><strong>기대하는 동작</strong>: 초록 입자 100개가 제자리에서 바르르 떨듯 불규칙하게 움직여요.</p>
+    <p>랜덤 워크는 "위치가 무작위로 바뀐다"는 것이 핵심이라, 낙하 시뮬레이션과 달리 시간 간격(dt)은 쓰지 않고 반복할 때마다 위치만 바꿨어요.</p>
+  </Activity>
+  <Memo id="d27p1-try" label="40을 10과 80으로 바꿔 보고, 입자 수를 20과 300으로 바꿔 보며 달라진 점을 적어요." rows={3} />
+
+  <h2 id="explore">탐구: 밀집을 피하면 감염이 줄어들까?</h2>
+  <p>호흡기 감염병 예방 수칙에는 "밀집된 곳 피하기", "환기하기"가 늘 들어 있어요. 하지만 감염원은 눈에 보이지 않아 효과를 직접 확인하기 어려워요. 앞의 랜덤 워크에 "감염된 입자와 가까워지면 옮는다"는 규칙을 하나 더한 모델로 확인해 봐요.</p>
+  <WalkSim id="d27-infect" kind="infect" />
+  <Activity title="밀집도에 따른 감염 확산 실험" time="약 10분" kind="실험">
+    <ol>
+      <li>입자 수를 30, 80, 150으로 바꿔 가며(걸음은 24 그대로) [시작]을 누르고, 모두 감염되기까지 움직인 횟수를 적어요.</li>
+      <li>같은 입자 수로 두 번씩 해 보고 결과가 같은지 확인해요(무작위라 달라요).</li>
+    </ol>
+    <Memo id="d27p1-explore" label="입자 수별 결과와, 이 결과로 '밀집을 피하라'는 수칙을 설명해 보세요. 이 모델이 현실과 다른 점도 하나 적어요." rows={4} placeholder={`30개: ○○번, ○○번
+80개: 
+150개: 
+설명: 
+현실과 다른 점: (예) 마스크, 회복, 환기가 없다`} />
+  </Activity>
+  <Callout title="모델은 일부러 단순해요">
+    <p>이 모델은 사람을 점으로, 감염을 "가까우면 옮는다"로 단순화했어요. 그래도 "가까이 붙어 있을수록 빨리 퍼진다"는 핵심 원리는 잘 보여 줘요. 무엇을 남기고 무엇을 뺄지 정하는 것이 모델 설계에서 가장 중요한 일이에요.</p>
+  </Callout>
+
+  <h2 id="wrap">정리</h2>
+  <Fill q="빈칸을 채워 오늘 배운 것을 정리해 보세요.">
+    <p>작은 입자가 주변 분자와 부딪쳐 불규칙하게 움직이는 현상을 <Blank answer="브라운 운동|브라운운동|브라운 현상" label="첫째 빈칸" hint="발견한 식물학자의 이름이 붙었어요." />이라고 해요. 이전과 상관없이 매번 무작위 방향으로 움직이는 것을 <Blank answer="랜덤 워크|랜덤워크" label="둘째 빈칸" hint="영어로 random walk예요." />라고 해요. V파이썬에서 random()은 0부터 <Blank answer="1" label="셋째 빈칸" hint="한 자리 숫자예요." /> 사이의 무작위 수를 돌려줘요.</p>
+  </Fill>
+  <p>다음 차시부터는 우리 주변의 문제를 골라 나만의 시뮬레이션 프로젝트를 해요.</p>
+</Lesson>

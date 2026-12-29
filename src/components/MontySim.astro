@@ -1,0 +1,67 @@
+---
+// 몬티홀 문제: 바꿀 때와 그대로일 때 자동차를 얻는 비율을 많이 해 보며 견준다.
+const { id = 'monty', title = '시뮬레이션: 몬티홀 문제' } = Astro.props;
+---
+<div class="widget monty" data-monty={id}>
+  <p class="widget__q">{title}</p>
+  <p class="monty__help">문 세 개 가운데 하나 뒤에만 자동차가 있어요. 문을 고르면 진행자가 남은 문 가운데 염소가 있는 문을 하나 열어 줘요. 그다음 고른 문을 <b>바꿀지</b> 정해요.</p>
+  <div class="monty__btns">
+    <button type="button" class="btn" data-run="1">한 번 해 보기</button>
+    <button type="button" class="btn" data-run="100">100번</button>
+    <button type="button" class="btn" data-run="10000">10,000번</button>
+    <button type="button" class="btn btn--ghost" data-reset>처음부터</button>
+  </div>
+  <p class="monty__last" data-last></p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>전략</th><th>해 본 횟수</th><th>자동차</th><th>비율</th></tr></thead>
+      <tbody>
+        <tr><th>그대로</th><td data-n="stay"></td><td data-w="stay"></td><td data-r="stay"></td></tr>
+        <tr><th>바꾸기</th><td data-n="swap"></td><td data-w="swap"></td><td data-r="swap"></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="fb" data-say aria-live="polite"></p>
+</div>
+
+<style is:global>
+  .monty__help { font-size: 0.92rem; }
+  .monty__btns { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+  .monty td { font-variant-numeric: tabular-nums; text-align: right; }
+  .monty__last { min-height: 1.4em; font-size: 0.92rem; }
+</style>
+
+<script>
+  function setup(root) {
+    const $ = (s) => root.querySelector(s);
+    const st = { stay: [0, 0], swap: [0, 0] };
+    function once() {
+      const car = Math.floor(Math.random() * 3), pick = Math.floor(Math.random() * 3);
+      const can = [0, 1, 2].filter((d) => d !== pick && d !== car), open = can[Math.floor(Math.random() * can.length)];
+      const swapTo = [0, 1, 2].find((d) => d !== pick && d !== open);
+      st.stay[0]++; st.swap[0]++;
+      if (pick === car) st.stay[1]++; if (swapTo === car) st.swap[1]++;
+      return { car, pick, open, swapTo };
+    }
+    function show() {
+      for (const k of ['stay', 'swap']) {
+        const [n, w] = st[k];
+        $(`[data-n="${k}"]`).textContent = n.toLocaleString('ko-KR'); $(`[data-w="${k}"]`).textContent = w.toLocaleString('ko-KR');
+        $(`[data-r="${k}"]`).textContent = n ? `${((w / n) * 100).toFixed(1)}%` : '-';
+      }
+      const n = st.stay[0];
+      $('[data-say]').textContent = !n ? '' : n < 300 ? '횟수가 적으면 우연에 크게 좌우돼요. 더 많이 해 보세요.'
+        : '많이 해 볼수록 그대로는 약 1/3(33%), 바꾸기는 약 2/3(67%)에 가까워져요. 직관과 다른 결과도 시뮬레이션으로 확인할 수 있어요.';
+    }
+    root.querySelectorAll('[data-run]').forEach((b) => b.addEventListener('click', () => {
+      const n = Number(b.dataset.run); let r;
+      for (let i = 0; i < n; i++) r = once();
+      if (n === 1) $('[data-last]').textContent = `자동차는 ${r.car + 1}번 문. ${r.pick + 1}번을 골랐고 진행자가 ${r.open + 1}번(염소)을 열었어요. 그대로면 ${r.pick === r.car ? '자동차' : '염소'}, ${r.swapTo + 1}번으로 바꾸면 ${r.swapTo === r.car ? '자동차' : '염소'}!`;
+      else $('[data-last]').textContent = `${n.toLocaleString('ko-KR')}번을 한꺼번에 해 봤어요.`;
+      show();
+    }));
+    $('[data-reset]').addEventListener('click', () => { st.stay = [0, 0]; st.swap = [0, 0]; $('[data-last]').textContent = ''; show(); });
+    show();
+  }
+  document.querySelectorAll('[data-monty]').forEach(setup);
+</script>

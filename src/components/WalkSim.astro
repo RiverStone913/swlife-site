@@ -1,0 +1,76 @@
+---
+// 랜덤 워크(브라운 운동)와 감염 확산. 교과서 V파이썬 코드와 같은 규칙: 매번 x, y 를 (무작위 − 0.5) × 걸음만큼 옮기고, 벽 밖으로 나가면 벽에 붙인다.
+// kind="walk": 입자 여러 개 + 한 입자의 자취   kind="infect": 한 명이 감염된 상태에서 가까이 가면 옮는다(입자 수 = 밀집 정도)
+const { id = 'walk', kind = 'walk', title = kind === 'walk' ? '시뮬레이션: 입자의 불규칙 운동(랜덤 워크)' : '시뮬레이션: 밀집도와 감염 확산' } = Astro.props;
+---
+<div class="widget walksim" data-walk={id} data-kind={kind}>
+  <p class="widget__q">{title}</p>
+  <label>입자 수: <b data-o="n"></b><input type="range" data-k="n" min="10" max="200" value={kind === 'walk' ? '60' : '40'} step="10" /></label>
+  <label>한 번에 움직이는 거리(걸음): <b data-o="s"></b><input type="range" data-k="s" min="2" max="40" value={kind === 'walk' ? '12' : '24'} step="2" /></label>
+  <div class="walksim__btns">
+    <button type="button" class="btn" data-go>시작</button>
+    <button type="button" class="btn btn--ghost" data-stop>멈춤</button>
+    <button type="button" class="btn btn--ghost" data-reset>처음부터</button>
+  </div>
+  <canvas width="400" height="400" data-cv aria-label="입자가 움직이는 상자"></canvas>
+  {kind === 'infect' && <canvas width="400" height="110" data-chart aria-label="시간에 따른 감염자 수 그래프"></canvas>}
+  <p class="walksim__stat" data-stat></p>
+  <p class="fb" data-say aria-live="polite"></p>
+</div>
+
+<style is:global>
+  .walksim label { display: block; font-size: 0.92rem; margin-bottom: 6px; }
+  .walksim input[type='range'] { width: 100%; }
+  .walksim__btns { display: flex; gap: 6px; margin: 6px 0; }
+  .walksim canvas { width: 100%; max-width: 400px; height: auto; display: block; margin: 6px auto; background: #fff; border: 1px solid var(--line); border-radius: 8px; }
+  .walksim__stat { font-variant-numeric: tabular-nums; font-size: 0.92rem; text-align: center; }
+</style>
+
+<script>
+  function setup(root) {
+    const $ = (s) => root.querySelector(s), kind = root.dataset.kind, cv = $('[data-cv]'), g = cv.getContext('2d'), W = cv.width;
+    const ch = $('[data-chart]'), gc = ch ? ch.getContext('2d') : null;
+    let P = [], trail = [], steps = 0, timer = null, hist = [];
+    const val = (k) => Number($(`[data-k="${k}"]`).value);
+    function labels() { $('[data-o="n"]').textContent = $('[data-k="n"]').value; $('[data-o="s"]').textContent = $('[data-k="s"]').value; }
+    function reset() {
+      stop(); const n = val('n'); P = []; for (let i = 0; i < n; i++) P.push({ x: Math.random() * W, y: Math.random() * W, sick: false });
+      if (kind === 'infect') { P[0].sick = true; P[0].x = W / 2; P[0].y = W / 2; }
+      trail = [[P[0].x, P[0].y]]; steps = 0; hist = [1]; draw();
+    }
+    function move() {
+      const s = val('s');
+      for (const p of P) {
+        p.x += (Math.random() - 0.5) * s; p.y += (Math.random() - 0.5) * s;
+        p.x = Math.min(W, Math.max(0, p.x)); p.y = Math.min(W, Math.max(0, p.y));
+      }
+      if (kind === 'infect') {
+        const sick = P.filter((p) => p.sick);
+        for (const p of P) if (!p.sick && sick.some((q) => (q.x - p.x) ** 2 + (q.y - p.y) ** 2 < 20 * 20)) p.newSick = true;
+        for (const p of P) if (p.newSick) { p.sick = true; p.newSick = false; }
+      }
+      steps += 1; trail.push([P[0].x, P[0].y]); if (trail.length > 400) trail.shift();
+      if (kind === 'infect') hist.push(P.filter((p) => p.sick).length);
+    }
+    function draw() {
+      g.clearRect(0, 0, W, W);
+      if (kind === 'walk') { g.strokeStyle = '#c6993f'; g.lineWidth = 1.5; g.beginPath(); trail.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.stroke(); }
+      P.forEach((p, i) => { g.fillStyle = kind === 'walk' ? (i === 0 ? '#c0392b' : '#2e7d32') : p.sick ? '#c0392b' : '#2e7d32'; g.beginPath(); g.arc(p.x, p.y, kind === 'walk' && i === 0 ? 6 : 5, 0, Math.PI * 2); g.fill(); });
+      const sick = P.filter((p) => p.sick).length;
+      if (kind === 'walk') $('[data-stat]').textContent = `움직인 횟수 ${steps}번 · 빨간 입자의 자취(노란 선)를 보세요.`;
+      else {
+        $('[data-stat]').textContent = `움직인 횟수 ${steps}번 · 감염 ${sick}명 / ${P.length}명 (${Math.round((sick / P.length) * 100)}%)`;
+        const H = ch.height, CW = ch.width; gc.clearRect(0, 0, CW, H); gc.strokeStyle = '#c0392b'; gc.lineWidth = 2; gc.beginPath();
+        const span = Math.max(300, hist.length);
+        hist.forEach((v, i) => { const x = (i / span) * CW, y = H - 4 - (v / P.length) * (H - 8); i ? gc.lineTo(x, y) : gc.moveTo(x, y); }); gc.stroke();
+        if (sick === P.length && timer) { stop(); $('[data-say]').textContent = `모두 감염되기까지 ${steps}번 움직였어요. 입자 수를 줄여(덜 밀집) 다시 해 보고 걸린 횟수를 견줘 보세요.`; }
+      }
+    }
+    function stop() { if (timer) clearInterval(timer); timer = null; }
+    function go() { stop(); timer = setInterval(() => { move(); if (kind === 'infect') move(); draw(); }, 30); $('[data-say]').textContent = kind === 'walk' ? '각 입자는 이전 움직임과 상관없이 매번 아무 방향으로나 움직여요. 그래도 시간이 지나면 처음 자리에서 점점 멀리 퍼져 나가요.' : ''; }
+    root.querySelectorAll('[data-k]').forEach((el) => el.addEventListener('input', () => { labels(); reset(); }));
+    $('[data-go]').addEventListener('click', go); $('[data-stop]').addEventListener('click', stop); $('[data-reset]').addEventListener('click', reset);
+    labels(); reset();
+  }
+  document.querySelectorAll('[data-walk]').forEach(setup);
+</script>

@@ -1,0 +1,110 @@
+---
+import Lesson from '../../../layouts/Lesson.astro';
+import Callout from '../../../components/Callout.astro';
+import Quiz from '../../../components/Quiz.astro';
+import Short from '../../../components/Short.astro';
+import Fill from '../../../components/Fill.astro';
+import Blank from '../../../components/Blank.astro';
+import Memo from '../../../components/Memo.astro';
+import Activity from '../../../components/Activity.astro';
+import CodeBox from '../../../components/CodeBox.astro';
+import MontySim from '../../../components/MontySim.astro';
+
+const goals = [
+  '파이썬으로 몬테카를로 시뮬레이션을 만들어 시행 횟수와 정확도의 관계를 확인할 수 있다.',
+  '몬티홀 문제를 시뮬레이션 모델로 설계하고 결과로 직관을 검증할 수 있다.',
+  '시뮬레이션 결과를 근거로 원리를 설명할 수 있다.',
+];
+
+const p1 = `import random
+
+k = «1000»          # 찍을 점의 수
+inside = 0
+for i in range(k):
+    x = random.«random»()      # 0 이상 1 미만의 무작위 수
+    y = random.random()
+    if x*x + y*y «<=» 1:        # 원 안이면
+        inside = inside + 1
+print('점', k, '개 → 원주율 어림:', 4 * inside / k)`;
+
+const p2 = `import random
+
+def estimate_pi(k):                 # 점 k개로 원주율을 어림하는 함수
+    inside = 0
+    for i in range(k):
+        x, y = random.random(), random.random()
+        if x*x + y*y <= 1:
+            inside += 1
+    return 4 * inside / k
+
+for k in [10, 100, 1000, 10000, «100000», 1000000]:
+    est = estimate_pi(k)
+    print(f'{k:>8}개: {est:.5f}  (차이 {abs(est - 3.141592653589793):.5f})')`;
+
+const p3 = `import matplotlib.pyplot as plt
+
+ks = [10, 100, 1000, 10000, 100000]
+for trial in range(«5»):                         # 같은 실험을 다섯 번
+    plt.plot(ks, [estimate_pi(k) for k in ks], marker='o', alpha=0.6)
+plt.axhline(3.141592653589793, color='black', linestyle='--')   # 진짜 원주율
+plt.xscale('log')                                 # 10배씩 커지는 x축
+plt.xlabel('점의 수'); plt.ylabel('어림한 원주율')
+plt.show()`;
+
+const m1 = `import random
+
+def play(switch):                       # switch 가 True 면 바꾸기, False 면 그대로
+    car = random.randint(1, 3)          # 자동차가 있는 문
+    pick = random.randint(1, 3)         # 처음 고른 문
+    # 진행자는 고르지 않은 문 가운데 염소가 있는 문을 연다
+    open_door = random.choice([d for d in [1, 2, 3] if d != pick and d != «car»])
+    if switch:
+        pick = [d for d in [1, 2, 3] if d != pick and d != open_door][0]   # 남은 문으로 바꾸기
+    return pick «==» car                  # 자동차를 얻으면 True
+
+n = «10000»
+stay = sum(play(False) for i in range(n))
+swap = sum(play(True) for i in range(n))
+print('그대로:', stay / n, ' 바꾸기:', swap / n)`;
+---
+<Lesson day={25} period={2} goals={goals}>
+  <h2 id="open">생각 열기: 점을 백만 개 찍으려면?</h2>
+  <p>지난 차시에 알지오매스와 시뮬레이션 상자로 점을 수천 개 찍어 봤어요. 점이 많을수록 정확해진다면, 백만 개쯤 찍어 보고 싶어요. 파이썬은 이런 반복을 몇 초 만에 해요. 코랩을 열고 새 노트를 만들어요.</p>
+
+  <h2 id="code">파이썬으로 원주율 구하기</h2>
+  <CodeBox blanks title="점 k개로 원주율 어림" code={p1} />
+  <p><code>random.random()</code>은 0 이상 1 미만의 무작위 수를 돌려줘요. 셀을 다시 실행할 때마다 결과가 조금씩 달라요.</p>
+  <CodeBox blanks title="점의 수를 늘려 가며 견주기" code={p2} />
+  <Short q="점 1,000,000개일 때 어림한 원주율을 소수 둘째 자리까지(셋째 자리 아래는 버리고) 적어요." answer="3.14|3.13" hints={['출력의 마지막 줄을 봐요. 소수 둘째 자리까지만 적어요.']}>
+    <p slot="explain">대부분 3.14가 나와요. 백만 개면 차이가 0.001~0.003 정도예요. 점을 100배 늘려야 차이가 약 10분의 1로 줄어요.</p>
+  </Short>
+  <CodeBox blanks title="같은 실험을 여러 번 해서 그래프로" code={p3} />
+  <Quiz q="그래프에서 다섯 개의 선이 왼쪽(점이 적을 때)에서는 넓게 흩어지고, 오른쪽으로 갈수록 점선(진짜 원주율) 근처로 모여요. 이것이 뜻하는 것은?" options={['시행 횟수가 많을수록 결과의 흔들림이 줄어 더 믿을 만해진다', '점이 적을 때가 더 정확하다', '실험을 할 때마다 원주율이 바뀐다']} answer={0}>
+    무작위를 쓰는 시뮬레이션은 한 번의 결과가 아니라 <strong>충분히 많은 시행</strong>과 <strong>여러 번의 반복</strong>으로 평가해야 해요.
+  </Quiz>
+
+  <h2 id="monty">몬티홀 문제를 시뮬레이션으로</h2>
+  <p>미국의 한 TV 게임 쇼에서 나온 퍼즐이에요. 문 세 개 가운데 하나 뒤에는 자동차, 두 개 뒤에는 염소가 있어요. 참가자가 문 하나를 고르면, 답을 아는 진행자가 남은 두 문 가운데 <strong>염소가 있는 문</strong>을 하나 열어 보여 주고 "고른 문을 바꾸겠어요?"라고 물어요.</p>
+  <Memo id="d25p2-guess" label="바꾸는 것이 유리할까요, 그대로가 유리할까요, 똑같을까요? 시뮬레이션 전에 내 예상과 까닭을 적어요." rows={2} />
+  <MontySim id="d25-monty" />
+  <div class="table-wrap">
+    <table><tbody>
+      <tr><th>객체</th><td>문 세 개, 자동차, 참가자, 진행자</td></tr>
+      <tr><th>규칙</th><td>자동차는 무작위 문 뒤에 / 참가자는 무작위로 하나 고름 / 진행자는 고르지 않은 문 가운데 염소 문을 엶 / 참가자는 바꾸거나 그대로</td></tr>
+    </tbody></table>
+  </div>
+  <CodeBox blanks title="파이썬으로 몬티홀 문제 10,000번" code={m1} />
+  <Short q="바꾸기 전략으로 자동차를 얻는 비율은 약 얼마인가요? 소수 첫째 자리까지 적어요(예: 0.5)." answer="0.7|0.67" hints={['출력의 "바꾸기:" 다음 숫자를 봐요.']}>
+    <p slot="explain">약 0.67(2/3)이에요. 그대로는 약 0.33(1/3)이에요.</p>
+  </Short>
+  <Callout title="왜 바꾸는 것이 유리할까?">
+    <p>처음 고른 문이 자동차일 확률은 1/3이고, 진행자가 문을 연 뒤에도 그대로예요. 나머지 2/3의 확률은 진행자가 열지 않은 <strong>남은 한 문</strong>에 모여요. 많은 사람이 "문이 두 개 남았으니 1/2"이라고 생각하지만, 진행자는 답을 알고 일부러 염소 문만 연다는 점이 핵심이에요. 직관이 헷갈릴 때 시뮬레이션은 좋은 근거가 돼요.</p>
+  </Callout>
+  <Memo id="d25p2-result" label="내 예상과 시뮬레이션 결과를 견주고, 결과를 근거로 친구에게 설명하듯 적어 보세요." rows={3} />
+
+  <h2 id="wrap">정리</h2>
+  <Fill q="빈칸을 채워 오늘 배운 것을 정리해 보세요.">
+    <p>파이썬에서 0 이상 1 미만의 무작위 수는 random.<Blank answer="random" label="첫째 빈칸" hint="모듈 이름과 같아요." />()로 만들어요. 몬티홀 문제에서 고른 문을 바꾸면 자동차를 얻을 확률은 약 <Blank answer="2/3|0.67|67%|3분의 2" label="둘째 빈칸" hint="그대로일 때(1/3)의 두 배예요." />이에요. 무작위를 쓰는 시뮬레이션은 시행 횟수를 <Blank answer="충분히|많이" label="셋째 빈칸" hint="적게? 많이?" /> 늘려야 믿을 만해요.</p>
+  </Fill>
+  <p>다음 차시부터는 V파이썬으로 중력이 작용하는 공의 운동을 확인해요.</p>
+</Lesson>

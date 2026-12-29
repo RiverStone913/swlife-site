@@ -1,0 +1,58 @@
+---
+// 횡단보도 보행 시뮬레이션: 녹색 신호 시간(진입 7초 + 길이 ÷ 기준 속도)과 보행자의 걸음 속도로 다 건널 수 있는지 본다.
+const { id = 'cross', title = '시뮬레이션: 횡단보도를 신호 안에 건널 수 있을까' } = Astro.props;
+---
+<div class="widget crosssim" data-cross={id}>
+  <p class="widget__q">{title}</p>
+  <label>횡단보도 길이(m): <b data-o="L"></b><input type="range" data-k="L" min="6" max="40" value="20" step="1" /></label>
+  <label>신호 시간 기준:
+    <select data-k="rule"><option value="1">일반: 7초 + 1m당 1초</option><option value="0.8">교통 약자 보호: 7초 + 0.8m당 1초</option></select></label>
+  <label>보행자: <select data-k="who">
+    <option value="1.2|0">청소년(초당 1.2m)</option><option value="0.85|0" selected>65세 이상(초당 0.85m)</option><option value="0.7|0">보조 기구를 쓰는 어르신(초당 0.7m)</option>
+    <option value="0.85|4">65세 이상, 늦게 출발(4초 뒤)</option></select></label>
+  <div class="crosssim__btns"><button type="button" class="btn" data-go>초록불 켜기</button></div>
+  <canvas width="460" height="120" data-cv aria-label="횡단보도와 보행자"></canvas>
+  <p class="crosssim__stat" data-stat></p>
+  <p class="fb" data-say aria-live="polite"></p>
+</div>
+
+<style is:global>
+  .crosssim label { display: block; font-size: 0.92rem; margin-bottom: 6px; }
+  .crosssim input[type='range'] { width: 100%; }
+  .crosssim__btns { margin: 6px 0; }
+  .crosssim canvas { width: 100%; height: auto; display: block; background: #4a4a4a; border-radius: 8px; }
+  .crosssim__stat { font-variant-numeric: tabular-nums; font-size: 0.92rem; text-align: center; }
+</style>
+
+<script>
+  function setup(root) {
+    const $ = (s) => root.querySelector(s), cv = $('[data-cv]'), g = cv.getContext('2d'), W = cv.width, H = cv.height;
+    let timer = null;
+    const par = () => { const [v, delay] = $('[data-k="who"]').value.split('|').map(Number); const L = Number($('[data-k="L"]').value), per = Number($('[data-k="rule"]').value); return { L, v, delay, green: 7 + L / per }; };
+    function scene(x, t, green, L, on) {
+      g.clearRect(0, 0, W, H); g.fillStyle = '#4a4a4a'; g.fillRect(0, 0, W, H);
+      const x0 = 50, x1 = W - 30;
+      for (let i = 0; i < 14; i++) { g.fillStyle = '#fff'; g.fillRect(x0 + ((x1 - x0) / 14) * i + 3, 40, (x1 - x0) / 14 - 8, 50); }
+      g.fillStyle = on ? '#2e7d32' : '#c0392b'; g.beginPath(); g.arc(22, 30, 12, 0, Math.PI * 2); g.fill();
+      g.fillStyle = '#fff'; g.font = 'bold 13px sans-serif'; g.fillText(`${Math.max(0, green - t).toFixed(1)}초`, 4, 70);
+      const px = x0 + (Math.min(x, L) / L) * (x1 - x0); g.fillStyle = '#c6993f'; g.beginPath(); g.arc(px, 65, 9, 0, Math.PI * 2); g.fill();
+    }
+    function idle() { const p = par(); $('[data-o="L"]').textContent = p.L; scene(0, 0, p.green, p.L, false);
+      $('[data-stat]').textContent = `녹색 신호 ${p.green.toFixed(1)}초 · 다 건너는 데 필요한 시간 ${(p.delay + p.L / p.v).toFixed(1)}초`; $('[data-say]').textContent = ''; }
+    function go() {
+      if (timer) clearInterval(timer); const p = par(); let t = 0; const dt = 0.05, speed = 4; // 화면은 실제보다 4배 빠르게
+      timer = setInterval(() => {
+        t += dt * speed; const x = Math.max(0, (t - p.delay) * p.v), on = t < p.green;
+        scene(x, t, p.green, p.L, on);
+        if (x >= p.L || !on) {
+          clearInterval(timer); timer = null;
+          const ok = x >= p.L && (t <= p.green + 1e-9);
+          $('[data-say]').textContent = ok ? `신호 안에 건넜어요. 남은 시간 ${(p.green - t).toFixed(1)}초.` : `빨간불이 켜졌을 때 아직 ${(p.L - x).toFixed(1)}m 남았어요. 신호 시간을 늘리거나 중간 대기 공간(교통섬)이 필요해요.`;
+        }
+      }, dt * 1000);
+    }
+    root.querySelectorAll('[data-k]').forEach((el) => el.addEventListener('input', () => { if (timer) clearInterval(timer); timer = null; idle(); }));
+    $('[data-go]').addEventListener('click', go); idle();
+  }
+  document.querySelectorAll('[data-cross]').forEach(setup);
+</script>

@@ -37,6 +37,7 @@ void loop() {
   ring.show();                         // 실제로 꺼요
   delay(500);
 }`;
+import RingSim from '../../../components/RingSim.astro';
 ---
 <Lesson day={15} period={1} goals={goals}>
   <h2 id="open">생각 열기: 몸에 지니는 컴퓨터</h2>
@@ -93,7 +94,9 @@ void loop() {
     setPixelColor() 는 "이렇게 켜겠다"고 정해 두기만 해요. show() 를 불러야 정한 색이 실제로 LED에 보내져요.
   </Quiz>
 
-  <h2 id="idea">웨어러블 아이디어 구상</h2>
+  <RingSim id="l15p1-ring" />
+
+<h2 id="idea">웨어러블 아이디어 구상</h2>
   <Activity title="사용자에서 출발하는 아이디어" time="약 10분" kind="짝 활동">
     <ol>
       <li>이 작품을 쓸 <strong>사람</strong>과 <strong>상황</strong>을 정해요(예: 밤에 자전거로 학원에 가는 친구, 운동할 때 심장이 너무 빨리 뛰는지 궁금한 사람).</li>

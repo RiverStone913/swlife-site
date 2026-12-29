@@ -40,6 +40,7 @@ fig, ax = plt.subplots(1, 2, figsize=(10, 4))
 ax[0].bar(['작년', '올해'], y); ax[0].set_ylim(«99.8», 100.6); ax[0].set_title('세로축을 99.8부터')
 ax[1].bar(['작년', '올해'], y); ax[1].set_ylim(«0», 110);     ax[1].set_title('세로축을 0부터')
 plt.show()`;
+import AxisSim from '../../../components/AxisSim.astro';
 ---
 <Lesson day={21} period={3} goals={goals}>
   <h2 id="about">수행평가 ② {a.name}</h2>
@@ -116,7 +117,9 @@ plt.show()`;
     </ul>
   </Callout>
 
-  <h2 id="review">Ⅲ단원 돌아보기</h2>
+  <AxisSim id="l21p3-axis" />
+
+<h2 id="review">Ⅲ단원 돌아보기</h2>
   <div class="table-wrap">
     <table>
       <thead><tr><th></th><th>빙하(Ⅲ-02)</th><th>모기(Ⅲ-03)</th><th>물가(Ⅲ-04)</th></tr></thead>

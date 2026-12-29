@@ -136,7 +136,7 @@ const list = [
   { month: 'Ⅱ-02', code: 'Ⅱ-02-1', std: ['12소생02-02'], title: 'LED 신호등 만들기', hours: 1, textbook: '44~47쪽', topics: ['디지털 출력', '신호등 순서 프로그램', '시리얼 모니터로 제어하기'], kit: BOARD, ready: true,
     periods: [{ n: 1, title: 'LED 신호등 만들기', desc: '작품을 만드는 과정, LED 세 개 회로(9·10·11번), 신호등 프로그램, for 문으로 깜박이는 초록, 시리얼 모니터로 신호 바꾸기' }] },
   { month: 'Ⅱ-02', code: 'Ⅱ-02-2', std: ['12소생02-02'], title: '스마트 가로등 만들기', hours: 1, textbook: '48~50쪽', topics: ['조도 센서와 아날로그 입력', '기준값으로 켜고 끄기'], kit: BOARD, ready: true,
-    periods: [{ n: 1, title: '스마트 가로등 만들기', desc: '아날로그 입력과 조도 센서 값 재기(어두울수록 큰 값), 잰 값으로 기준값 정하기, if-else로 가로등, analogWrite와 map으로 밝기 조절 스탠드' }] },
+    periods: [{ n: 1, title: '스마트 가로등 만들기', desc: '아날로그 입력과 조도 센서 값 재기(어두울수록 작은 값), 잰 값으로 기준값 정하기, if-else로 가로등, analogWrite와 map으로 밝기 조절 스탠드' }] },
   { month: 'Ⅱ-02', code: 'Ⅱ-02-3', std: ['12소생02-02'], title: '주차 차단기 만들기', hours: 1, textbook: '51~53쪽', topics: ['서보 모터', '센서로 차단기 올리고 내리기'], kit: BOARD, ready: true,
     periods: [{ n: 1, title: '주차 차단기 만들기', desc: '서보모터와 Servo 라이브러리, 손잡이로 각도 조절(map), 버튼(INPUT_PULLUP)과 LED로 주차 차단기, 시험하며 문제 찾기' }] },
   { month: 'Ⅱ-03', code: 'Ⅱ-03-1', std: ['12소생02-03'], title: '미디어 아트와 피지컬 컴퓨팅', hours: 1, textbook: '54~56쪽', topics: ['미디어 아트의 뜻과 사례', '작품 창작 과정'], kit: PC, ready: true,

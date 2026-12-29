@@ -1,0 +1,61 @@
+---
+// 세로축 착시 시뮬레이션: 같은 소비자물가 총지수(지표누리, 2025=100)를 막대그래프로 그리고 세로축 시작값을 바꾼다.
+// 실제 변화율과 "그래프에서 보이는 높이의 비"가 얼마나 달라지는지 숫자로 견준다.
+const { id = 'axis', title = '시뮬레이션: 세로축이 만드는 착시' } = Astro.props;
+const years = [2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025];
+const vals = [81.4, 82.1, 83.7, 85.0, 85.3, 85.8, 87.9, 92.4, 95.7, 97.9, 100.0];
+---
+<div class="widget axissim" data-axis={id} data-years={JSON.stringify(years)} data-vals={JSON.stringify(vals)}>
+  <p class="widget__q">{title}</p>
+  <div class="axissim__ctl">
+    <label>세로축 시작값 <input type="range" min="0" max="80" step="1" value="0" data-base /> <b data-bv></b></label>
+    <label>견줄 해 <select data-a></select> 와 <select data-b></select></label>
+  </div>
+  <canvas width="640" height="260" data-cv aria-label="소비자물가 총지수 막대그래프"></canvas>
+  <div class="table-wrap"><table><tbody>
+    <tr><th>실제로 오른 비율</th><td data-real></td></tr>
+    <tr><th>그래프에서 막대 높이의 비</th><td data-look></td></tr>
+  </tbody></table></div>
+  <p class="fb" data-say aria-live="polite"></p>
+</div>
+
+<style is:global>
+  .axissim__ctl { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; margin-bottom: 8px; font-size: 0.92rem; }
+  .axissim__ctl input[type=range] { width: 200px; vertical-align: middle; }
+  .axissim canvas { width: 100%; height: auto; display: block; background: #fff; border: 1px solid var(--line); border-radius: 6px; margin-bottom: 8px; }
+  .axissim td { text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; }
+</style>
+
+<script>
+  function setup(root) {
+    const $ = (s) => root.querySelector(s), cv = $('[data-cv]'), g = cv.getContext('2d'), W = cv.width, H = cv.height;
+    const years = JSON.parse(root.dataset.years), vals = JSON.parse(root.dataset.vals);
+    const L = 44, R = 10, T = 14, B = 30, pw = W - L - R, ph = H - T - B, TOP = 105;
+    years.forEach((y, i) => { $('[data-a]').append(new Option(String(y), String(i))); $('[data-b]').append(new Option(String(y), String(i))); });
+    $('[data-a]').value = '5'; $('[data-b]').value = String(years.length - 1);
+    function draw() {
+      const base = +$('[data-base]').value, a = +$('[data-a]').value, b = +$('[data-b]').value;
+      $('[data-bv]').textContent = base;
+      const Y = (v) => T + (1 - (v - base) / (TOP - base)) * ph, bw = pw / years.length;
+      g.clearRect(0, 0, W, H); g.font = '11px sans-serif';
+      g.strokeStyle = '#ccc'; g.fillStyle = '#555';
+      for (let k = 0; k <= 4; k++) { const v = base + ((TOP - base) * k) / 4; g.beginPath(); g.moveTo(L, Y(v)); g.lineTo(W - R, Y(v)); g.stroke(); g.fillText(v.toFixed(0), 6, Y(v) + 4); }
+      years.forEach((y, i) => {
+        const x = L + i * bw + bw * 0.18;
+        g.fillStyle = i === a || i === b ? '#c0392b' : '#1a7f86';
+        g.fillRect(x, Y(vals[i]), bw * 0.64, T + ph - Y(vals[i]));
+        g.fillStyle = '#555'; g.fillText(String(y).slice(2), x + bw * 0.2, H - 12);
+      });
+      if (base > 0) { g.fillStyle = '#c0392b'; g.fillText(`세로축이 ${base}에서 시작해요`, L + 6, T + 12); }
+      const real = (vals[b] / vals[a] - 1) * 100, look = (vals[b] - base) / (vals[a] - base);
+      $('[data-real]').textContent = `${years[a]}년 ${vals[a]} → ${years[b]}년 ${vals[b]}: ${real >= 0 ? '+' : ''}${real.toFixed(1)}%`;
+      $('[data-look]').textContent = `${look.toFixed(2)}배`;
+      $('[data-say]').textContent = base === 0 ? '세로축이 0에서 시작하면 막대 높이의 비가 실제 값의 비와 같아요. 시작값을 올려 보세요.'
+        : look > 1.5 ? `실제로는 ${real.toFixed(1)}% 올랐는데, 그래프에서는 막대가 ${look.toFixed(1)}배 높아 보여요. 세로축을 자르면 작은 변화도 크게 보여요. 자른 그래프를 쓸 때는 꼭 그 사실을 밝혀요.`
+        : '시작값을 더 올리면 막대의 차이가 점점 크게 보여요.';
+    }
+    root.querySelectorAll('input,select').forEach((e) => e.addEventListener('input', draw));
+    draw();
+  }
+  document.querySelectorAll('[data-axis]').forEach(setup);
+</script>

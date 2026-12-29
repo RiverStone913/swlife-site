@@ -61,6 +61,7 @@ void loop() {
   «analogWrite»(LED, bright);               // 0이면 꺼짐, 255면 가장 밝음
   delay(20);
 }`;
+import LampSim from '../../../components/LampSim.astro';
 ---
 <Lesson day={11} period={1} goals={goals}>
   <h2 id="open">생각 열기: 가로등은 언제 켜질까?</h2>
@@ -100,7 +101,9 @@ void loop() {
   </Order>
   <Memo id="d11p1-limit" label="내가 정한 기준값과 그렇게 정한 근거(잰 값)를 적어요. 기준값 근처에서 LED가 깜박거렸다면 그것도 적어요." rows={3} />
 
-  <h2 id="stand">밝기를 조절하는 LED 스탠드</h2>
+  <LampSim id="l11p1-lamp" />
+
+<h2 id="stand">밝기를 조절하는 LED 스탠드</h2>
   <p>LED를 켜고 끄는 것만이 아니라 밝기를 조절하려면 <code>analogWrite(핀, 0~255)</code>를 써요. ~ 표시가 있는 핀(3, 5, 6, 9, 10, 11)에서만 돼요. 가변 저항의 값(0~1023)을 밝기(0~255)로 바꿀 때는 범위를 바꿔 주는 <code>map()</code>을 써요.</p>
   <Activity title="손잡이로 밝기 조절하기" time="약 10분" kind="실습">
     <ol>

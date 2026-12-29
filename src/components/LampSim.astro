@@ -1,0 +1,66 @@
+---
+// 스마트 가로등 기준값 시뮬레이션: 해가 지는 동안의 조도 센서 값(가상, 어두울수록 작음)에 기준값 LIMIT를 정하면
+// value < LIMIT 일 때 LED가 켜진다(수업 쪽 코드와 같은 규칙). 켜지는 시각과 경계 근처의 깜박임을 본다.
+const { id = 'lamp', title = '시뮬레이션: 스마트 가로등의 기준값 정하기' } = Astro.props;
+---
+<div class="widget lampsim" data-lamp={id}>
+  <p class="widget__q">{title}</p>
+  <div class="lampsim__ctl">
+    <label>LIMIT <input type="range" min="0" max="1023" value="512" data-limit /> <b data-lv></b></label>
+    <label>날씨 <select data-sky><option value="0">맑음</option><option value="1">구름 많음</option></select></label>
+    <label>잡음 <select data-noise><option value="5">적음</option><option value="25" selected>보통</option><option value="60">많음(전선이 흔들림)</option></select></label>
+  </div>
+  <canvas width="640" height="230" data-cv aria-label="저녁 시간 동안의 조도 값과 LED"></canvas>
+  <div class="table-wrap"><table>
+    <thead><tr><th>처음 켜진 시각</th><th>켜졌다 꺼졌다 한 횟수</th><th>지금 코드</th></tr></thead>
+    <tbody><tr><td data-first></td><td data-flick></td><td><code data-code></code></td></tr></tbody>
+  </table></div>
+  <p class="fb" data-say aria-live="polite"></p>
+</div>
+
+<style is:global>
+  .lampsim__ctl { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; margin-bottom: 8px; font-size: 0.92rem; }
+  .lampsim__ctl input[type=range] { width: 200px; vertical-align: middle; }
+  .lampsim canvas { width: 100%; height: auto; display: block; background: #fff; border: 1px solid var(--line); border-radius: 6px; margin-bottom: 8px; }
+  .lampsim td { text-align: center; font-variant-numeric: tabular-nums; }
+</style>
+
+<script>
+  function setup(root) {
+    const $ = (s) => root.querySelector(s), cv = $('[data-cv]'), g = cv.getContext('2d'), W = cv.width, H = cv.height;
+    const N = 240, L = 40, R = 8, T = 10, B = 40, pw = W - L - R, ph = H - T - B; // 17:00~21:00, 1분 간격
+    let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    let noiseArr = Array.from({ length: N }, () => rnd() - 0.5);
+    const X = (i) => L + (i / (N - 1)) * pw, Y = (v) => T + (1 - v / 1023) * ph;
+    const clock = (i) => { const m = 17 * 60 + i; return `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`; };
+    function draw() {
+      const LIMIT = +$('[data-limit]').value, cloudy = +$('[data-sky]').value, amp = +$('[data-noise]').value;
+      $('[data-lv]').textContent = LIMIT;
+      const vals = noiseArr.map((n, i) => {
+        const t = i / (N - 1), base = 950 - 820 / (1 + Math.exp(-(t - 0.45) * 9));
+        return Math.max(0, Math.min(1023, base * (cloudy ? 0.7 : 1) + n * 2 * amp));
+      });
+      const on = vals.map((v) => v < LIMIT);
+      g.clearRect(0, 0, W, H);
+      g.strokeStyle = '#999'; g.strokeRect(L, T, pw, ph); g.font = '11px sans-serif'; g.fillStyle = '#555';
+      g.fillText('1023', 4, T + 9); g.fillText('0', 26, T + ph);
+      for (let i = 0; i < N; i += 60) g.fillText(clock(i), X(i) - 12, H - B + 14);
+      g.strokeStyle = '#e67e22'; g.setLineDash([5, 4]); g.beginPath(); g.moveTo(L, Y(LIMIT)); g.lineTo(W - R, Y(LIMIT)); g.stroke(); g.setLineDash([]);
+      g.fillStyle = '#e67e22'; g.fillText('LIMIT', W - 44, Y(LIMIT) - 4);
+      g.strokeStyle = '#1a7f86'; g.lineWidth = 1.5; g.beginPath(); vals.forEach((v, i) => (i ? g.lineTo(X(i), Y(v)) : g.moveTo(X(i), Y(v)))); g.stroke();
+      on.forEach((o, i) => { g.fillStyle = o ? '#f5c400' : '#ddd'; g.fillRect(X(i), H - 18, pw / N + 0.5, 10); });
+      g.fillStyle = '#555'; g.fillText('LED', 8, H - 9);
+      const first = on.indexOf(true); let flick = 0; for (let i = 1; i < N; i++) if (on[i] !== on[i - 1]) flick++;
+      $('[data-first]').textContent = first < 0 ? '켜지지 않음' : first === 0 ? '처음부터 켜짐' : clock(first);
+      $('[data-flick]').textContent = flick + '번';
+      $('[data-code]').textContent = `if (value < ${LIMIT}) 켜기`;
+      $('[data-say]').textContent = first === 0 ? '기준값이 너무 커서 아직 밝은 오후에도 켜져 있어요.'
+        : first < 0 ? '기준값이 너무 작아서 밤이 되어도 켜지지 않아요.'
+        : flick > 3 ? '값이 기준값 근처에서 흔들리는 동안 가로등이 켜졌다 꺼졌다 해요. 잡음을 줄이거나, 켜는 기준과 끄는 기준을 따로 두는 방법을 생각해 봐요.'
+        : '알맞은 기준값이에요. 날씨를 바꿔 보세요. 구름 낀 날에는 같은 기준값으로도 더 일찍 켜져요.';
+    }
+    root.querySelectorAll('input,select').forEach((e) => e.addEventListener('input', draw));
+    draw();
+  }
+  document.querySelectorAll('[data-lamp]').forEach(setup);
+</script>

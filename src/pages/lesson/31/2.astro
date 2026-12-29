@@ -1,0 +1,82 @@
+---
+import Lesson from '../../../layouts/Lesson.astro';
+import Callout from '../../../components/Callout.astro';
+import Quiz from '../../../components/Quiz.astro';
+import Fill from '../../../components/Fill.astro';
+import Blank from '../../../components/Blank.astro';
+import Memo from '../../../components/Memo.astro';
+import Activity from '../../../components/Activity.astro';
+import Checklist from '../../../components/Checklist.astro';
+
+const goals = [
+  '모둠이 고른 방법(피지컬 컴퓨팅, 데이터 분석, 시뮬레이션)으로 소프트웨어 시제품을 협력하여 설계하고 만들 수 있다.',
+  '만든 소프트웨어를 사회적, 기능적, 윤리적 관점에서 평가할 수 있다.',
+  '소프트웨어의 기능과 가치를 소개하고 피드백을 주고받을 수 있다.',
+];
+---
+<Lesson day={31} period={2} goals={goals}>
+  <h2 id="open">생각 열기: 완벽보다 동작하는 것부터</h2>
+  <p>많은 스타트업은 처음부터 완벽한 제품을 만들지 않고, 핵심 기능만 담은 <strong>시제품(프로토타입)</strong>을 빠르게 만들어 사용자에게 보여 주고 고쳐 나가요. 오늘 우리도 핵심 기능 하나가 동작하는 시제품을 만들어 발표해요.</p>
+
+  <h2 id="build">3단계 소프트웨어 설계 및 제작</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>방법</th><th>정리할 것</th><th>다시 볼 곳</th></tr></thead>
+      <tbody>
+        <tr><th>피지컬 컴퓨팅</th><td>쓸 센서와 액추에이터, 핀, 알고리즘</td><td>Ⅱ단원(8~20차시), 건강 상자(45차시)</td></tr>
+        <tr><th>데이터 분석</th><td>쓸 데이터셋과 주요 속성, 그릴 그래프</td><td>Ⅲ단원(21~32차시)</td></tr>
+        <tr><th>시뮬레이션</th><td>쓸 도구, 객체와 규칙, 바꿔 볼 변수</td><td>Ⅳ단원(33~42차시)</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <Activity title="시제품 만들기" time="약 20분" kind="모둠 활동">
+    <ol>
+      <li>요구 사항을 목록으로 적고, 꼭 필요한 것(핵심)과 시간이 되면 할 것으로 나눠요.</li>
+      <li>핵심 기능의 알고리즘을 순서대로 적은 뒤 만들어요.</li>
+      <li>오류가 나면 혼자 붙잡지 말고 모둠원과 함께 찾아요. 어떤 오류를 어떻게 고쳤는지 기록해요.</li>
+    </ol>
+    <Memo id="d31p2-build" label="고른 방법, 핵심 기능의 알고리즘, 만나고 고친 오류를 적어요." rows={6} placeholder={`방법: 피지컬 컴퓨팅 / 데이터 분석 / 시뮬레이션
+요구 사항(핵심): 
+알고리즘: ① … ② … ③ …
+오류와 고친 방법: `} />
+  </Activity>
+
+  <h2 id="eval">4단계 소프트웨어 평가</h2>
+  <p><strong>우리 모둠 소프트웨어 평가</strong></p>
+  <Checklist id="d31p2-check" items={[
+    '사회적: 다른 분야에 미칠 영향력을 확인했다',
+    '사회적: 공동체 구성원의 문제를 해결할 가치가 있다',
+    '기능적: 사용자 요구가 잘 반영되었고 실현 가능하다',
+    '기능적: 문제 해결에 실제로 도움이 된다',
+    '윤리적: 도덕적 가치를 반영하고 개인정보 보호법·저작권법을 지킨다',
+    '윤리적: 예상하지 못한 피해자가 없다',
+  ]} />
+  <Memo id="d31p2-eval" label="세 관점의 평가와, 프로젝트 과정(문제 선정, 아이디어, 알고리즘, 역할 수행, 의사소통)에 대한 우리 모둠의 돌아보기를 적어요." rows={5} />
+
+  <h2 id="pitch">소개하고 피드백 주고받기</h2>
+  <Activity title="소프트웨어 소개 준비" time="약 10분" kind="모둠 활동">
+    <ol>
+      <li><strong>이름</strong>: 특징이 잘 드러나는 이름과 그렇게 지은 까닭</li>
+      <li><strong>기능과 가치</strong>: 누구의 어떤 문제를 어떻게 푸는가</li>
+      <li><strong>가격</strong>: 무료/유료, 기본 무료 + 기능에 따라 유료 등, 그렇게 정한 까닭</li>
+      <li><strong>홍보물</strong>: 이름, 기능과 특징, 대표 이미지를 담은 한 장(이미지 제작 도구를 써도 좋아요)</li>
+    </ol>
+    <Memo id="d31p2-pitch" label="우리 모둠 소프트웨어 소개글(이름, 기능·가치, 가격과 까닭)" rows={5} />
+  </Activity>
+  <Activity title="발표와 상호 피드백" time="약 12분" kind="전체 활동">
+    <p>모둠마다 2분 동안 <strong>문제 → 해결 아이디어 → 시연 → 가치</strong> 순서로 발표해요. 듣는 모둠은 "투자하고 싶은 까닭 하나, 고치면 좋을 점 하나"를 적어 전해요.</p>
+    <Memo id="d31p2-feedback" label="다른 모둠에 준 피드백 하나와, 우리 모둠이 받은 피드백 가운데 반영할 것과 방법을 적어요." rows={4} />
+  </Activity>
+  <Quiz q="피드백을 받은 뒤 가장 스타트업다운 행동은?" options={['우리 아이디어가 맞다고 설득만 한다', '피드백을 사용자 요구로 보고, 앞 단계로 돌아가 아이디어나 기능을 고친다', '프로젝트를 그만둔다']} answer={1}>
+    스타트업 프로젝트 과정은 엄격하지 않아 앞 단계로 돌아갈 수 있어요. 시장(사용자)의 피드백을 빠르게 반영하는 <strong>유연성</strong>이 소프트웨어 스타트업의 힘이에요.
+  </Quiz>
+  <Callout title="소프트웨어 산업의 흐름">
+    <p>교과서는 인공지능 기반 모델, 서비스형 소프트웨어(SaaS), 소프트웨어가 중심이 되는 자동차, 사물 지능, 가상 인간, 블록체인 기반의 Web3 같은 흐름을 소개해요. 오늘 만든 작은 시제품도 이런 흐름 속 어딘가와 이어질 수 있어요.</p>
+  </Callout>
+
+  <h2 id="wrap">정리</h2>
+  <Fill q="빈칸을 채워 오늘 배운 것을 정리해 보세요.">
+    <p>핵심 기능만 담아 빠르게 만들어 보는 시제품을 <Blank answer="프로토타입|프로토 타입" label="첫째 빈칸" hint="영어로 prototype이에요." />이라고 해요. 여러 사람에게 조금씩 투자나 후원을 받는 방식을 <Blank answer="크라우드 펀딩|크라우드펀딩" label="둘째 빈칸" hint="'군중(crowd)'에게서 자금을 모아요." />이라고 해요.</p>
+  </Fill>
+  <p>다음 차시에는 한 학기 동안 배운 것을 돌아봐요.</p>
+</Lesson>

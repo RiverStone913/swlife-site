@@ -1,0 +1,109 @@
+---
+import Lesson from '../../../layouts/Lesson.astro';
+import Callout from '../../../components/Callout.astro';
+import Quiz from '../../../components/Quiz.astro';
+import Fill from '../../../components/Fill.astro';
+import Blank from '../../../components/Blank.astro';
+import Memo from '../../../components/Memo.astro';
+import Classify from '../../../components/Classify.astro';
+import Activity from '../../../components/Activity.astro';
+
+const goals = [
+  '소프트웨어 스타트업의 뜻과 특징(혁신성, 유연성, 확장성)을 설명할 수 있다.',
+  '소프트웨어 스타트업을 기획하고 운영할 때 고려할 점과 실패 요인을 설명할 수 있다.',
+  'SCAMPER 기법으로 새로운 가치를 만든 소프트웨어 스타트업 사례를 분석할 수 있다.',
+];
+---
+<Lesson day={29} period={1} goals={goals}>
+  <h2 id="unit">Ⅴ단원을 시작하며: 가치를 창출하는 소프트웨어</h2>
+  <p>지금까지 소프트웨어로 세상을 이해하고(Ⅰ), 만들고(Ⅱ), 분석하고(Ⅲ), 실험했어요(Ⅳ). 마지막 단원에서는 소프트웨어로 사람들의 문제를 풀어 <strong>새로운 가치</strong>를 만드는 스타트업을 살펴보고, 모둠이 직접 스타트업 프로젝트에 도전해요.</p>
+
+  <h2 id="open">생각 열기: 택시가 나를 찾아온다면?</h2>
+  <p>예전에는 택시를 잡으려면 길에서 오래 기다려야 했어요. 한 스타트업은 "내 앞을 지나가는 택시를 잡는 게 아니라, <strong>택시가 나를 찾아오게</strong> 할 수는 없을까?"라고 생각했어요. 그리고 위치 기반 서비스와 여러 결제 방식을 이용한 앱을 만들어 많은 사람에게 이동의 편리함을 주었어요.</p>
+  <Memo id="d29p1-open" label="내가 자주 쓰는 앱 가운데 스타트업에서 시작한 것을 하나 떠올리고, 그 앱이 해결한 불편함을 적어 보세요." rows={2} placeholder="예: 숙소 예약 앱 - 전화로 하나하나 묻지 않고 빈 방과 가격을 한눈에" />
+
+  <h2 id="concept">소프트웨어 스타트업이란?</h2>
+  <p><strong>스타트업</strong>은 혁신적인 아이디어로 미래의 가치와 <strong>빠른 성장</strong>을 목표로 하는 신생 기업이에요. 미국 실리콘밸리에서 처음 쓰인 말이에요. 기존 시장과 상품에 기대기보다 새로운 시장과 가치를 만들려 하고, 성장이 빠른 만큼 위험도 커요. <strong>소프트웨어 스타트업</strong>은 이를 소프트웨어 기술로 해요. 공장이나 큰 설비 없이 아이디어와 코드로 시작할 수 있어 비교적 시작이 쉬워요.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>특징</th><th>뜻</th></tr></thead>
+      <tbody>
+        <tr><th>혁신성</th><td>기존 시장에 없던 서비스, 크게 차별화된 서비스를 추구한다</td></tr>
+        <tr><th>유연성</th><td>개발하고 고치기 쉬워 사용자 요구와 시장의 피드백을 빠르게 반영한다</td></tr>
+        <tr><th>확장성</th><td>인터넷 플랫폼으로 다른 분야나 새 기능으로 넓히기 쉽다</td></tr>
+        <tr><th>기술 기반</th><td>사물 인터넷·클라우드·빅데이터·모바일(ICBM), 인공지능 같은 기술로 문제를 푼다</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <Callout title="유니콘, 데카콘, 헥토콘, 그리고 켄타우로스">
+    <p>상장하지 않은 스타트업 가운데 기업 가치가 10억 달러 이상이면 <strong>유니콘</strong>(상상 속 동물처럼 드물어서), 100억 달러 이상이면 <strong>데카콘</strong>, 1,000억 달러 이상이면 <strong>헥토콘</strong>이라고 불러요. 스타트업의 가치는 처음에는 손해를 보며 내려가다가 시장에 자리 잡으면 빠르게 오르는 <strong>J 커브</strong>를 그리기도 해요. 요즘은 빠른 성장만이 아니라 꾸준한 수익도 함께 갖춘 <strong>켄타우로스형 기업</strong>(상반신은 사람, 하반신은 말)이 주목받아요.</p>
+  </Callout>
+  <Quiz q="소프트웨어 스타트업의 특징으로 알맞지 않은 것은?" options={['혁신적인 아이디어를 바탕으로 한다', '사용자의 피드백에 따라 빠르게 고친다', '정해진 절차를 바꾸지 않고 엄격히 따른다', '다른 분야로 넓히기 쉽다']} answer={2}>
+    소프트웨어 스타트업의 힘은 <strong>유연성</strong>이에요. 시장의 반응을 보고 제품과 운영 방식을 계속 고쳐요.
+  </Quiz>
+
+  <h2 id="cases">여러 분야의 소프트웨어 스타트업</h2>
+  <ul>
+    <li><strong>부동산</strong>: 직접 찾아다녀야 했던 매물을 디지털 환경에서 찾게 바꿈</li>
+    <li><strong>중고 거래</strong>: 동네 인증과 가까운 곳 직거래로 사기 위험을 줄이고 자원 재사용에 기여</li>
+    <li><strong>송금(핀테크)</strong>: 계좌 번호를 몰라도 휴대 전화 번호로 쉽게 송금</li>
+    <li><strong>교육</strong>: 사진으로 찍어 질문한 문제에 풀이·개념·비슷한 문제를 맞춤으로 제공</li>
+    <li><strong>배달·새벽 배송</strong>: 전화 주문의 번거로움을 없애고, 신선 식품을 아침에 받게 함</li>
+    <li><strong>건강</strong>: 운동·식단·휴식 기록을 관리하고 이상이 있으면 알려 줌</li>
+  </ul>
+
+  <h2 id="plan">기획과 운영에서 고려할 점</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th></th><th>고려할 점</th><th>예: 운동 기록 서비스</th></tr></thead>
+      <tbody>
+        <tr><th rowspan="4">기획</th><td><strong>목표 설정과 아이디어 발굴</strong>: 많은 사람이 공감하는 구체적인 문제 찾기</td><td>꾸준히 운동하기 어렵다</td></tr>
+        <tr><td><strong>시장 조사와 아이디어 검증</strong>: 인터뷰 등으로 사용자 요구 파악</td><td>데이터 기반 목표와 함께 달릴 모임이 있으면 좋겠다</td></tr>
+        <tr><td><strong>자원 관리</strong>: 제한된 돈·사람·시간을 효율적으로</td><td>마케팅에 예산을 너무 쓰지 않는지 점검</td></tr>
+        <tr><td><strong>위험 관리</strong>: 일정 계획과 역할 분담</td><td>기간 안에 할 수 있게 일정 세우기</td></tr>
+        <tr><th rowspan="3">운영</th><td><strong>진행 관리와 신속한 대처</strong></td><td>리뷰·건의 게시판으로 불편함을 찾아 대처</td></tr>
+        <tr><td><strong>의사소통</strong>: 의견을 자유롭게 내는 민주적인 분위기</td><td>팀원 누구나 개선 아이디어를 낸다</td></tr>
+        <tr><td><strong>품질 관리와 개선</strong></td><td>함께 달리는 러닝 크루 기능 추가</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <Classify q="스타트업이 성공하지 못한 까닭을 기획 단계와 운영 단계로 나누어 보세요." bins={['기획', '운영']} items={[
+    { text: '목표가 분명하지 않아 방향을 잃었다', answer: 0 },
+    { text: '시장 조사가 부족해 경쟁에서 밀렸다', answer: 0 },
+    { text: '팀원끼리 소통이 안 되고 갈등이 생겼다', answer: 1 },
+    { text: '불량이 많은데 품질 관리를 하지 않았다', answer: 1 },
+    { text: '일정과 인력 계획을 세우지 않았다', answer: 0 },
+  ]} />
+
+  <h2 id="scamper">SCAMPER로 사례 분석하기</h2>
+  <p><strong>SCAMPER</strong>는 미국의 교육 행정가 밥 에벌이 만든 생각 도구로, 일곱 가지 질문으로 기존의 것을 바꿔 새 아이디어를 찾아요.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>질문</th><th>뜻</th><th>스타트업 예</th></tr></thead>
+      <tbody>
+        <tr><th>S 대체</th><td>다른 것으로 바꾸면?</td><td>계좌 번호 대신 휴대 전화 번호로 송금</td></tr>
+        <tr><th>C 결합</th><td>둘을 합치면?</td><td>운동 기록 + 함께 달리는 모임</td></tr>
+        <tr><th>A 적응</th><td>다른 곳의 방법을 가져오면?</td><td>라이브 방송 방식을 쇼핑에 적용</td></tr>
+        <tr><th>M 수정·확대·축소</th><td>크기, 모양, 횟수를 바꾸면?</td><td>배송 시간을 새벽으로 바꿈</td></tr>
+        <tr><th>P 다른 용도로</th><td>다른 데 쓰면?</td><td>내게 필요 없는 물건을 이웃이 쓰게(중고 거래)</td></tr>
+        <tr><th>E 제거</th><td>없애면?</td><td>전화번호 찾기·전화 주문 과정을 없앤 배달 앱</td></tr>
+        <tr><th>R 반전·재배열</th><td>순서나 역할을 뒤집으면?</td><td>내가 택시를 찾는 대신 택시가 나를 찾아옴</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <Activity title="관심 있는 소프트웨어 스타트업 조사하기" time="약 15분" kind="모둠 활동">
+    <p>모둠별로 관심 있는 소프트웨어 스타트업(국내외) 하나를 골라 조사해요. 회사의 공식 누리집이나 기사 등 믿을 만한 자료를 찾고 출처를 적어요.</p>
+    <Memo id="d29p1-case" label="스타트업 사례 분석" rows={7} placeholder={`회사(서비스) 이름과 출처:
+어떤 사용자 요구와 아이디어에서 시작했나:
+주요 기능:
+SCAMPER 가운데 어떤 질문과 관련 있나:
+기획 전략(목표, 시장 조사, 자원·위험 관리):
+운영에서 잘한 점이나 고려할 점:`} />
+  </Activity>
+
+  <h2 id="wrap">정리</h2>
+  <Fill q="빈칸을 채워 오늘 배운 것을 정리해 보세요.">
+    <p>혁신적인 아이디어로 빠른 성장을 목표로 하는 신생 기업을 <Blank answer="스타트업" label="첫째 빈칸" hint="영어로 Start-Up이에요." />이라고 해요. 기업 가치가 10억 달러 이상인 비상장 스타트업을 <Blank answer="유니콘" label="둘째 빈칸" hint="뿔 하나 달린 상상 속 동물이에요." />이라고 불러요. 대체·결합·적응·수정·다른 용도·제거·재배열의 일곱 질문으로 아이디어를 찾는 기법을 <Blank answer="SCAMPER|스캠퍼" label="셋째 빈칸" hint="일곱 질문의 첫 글자를 모은 이름이에요." />라고 해요.</p>
+  </Fill>
+  <p>다음 차시에는 소프트웨어 스타트업 프로젝트가 어떤 과정으로 이루어지는지 배우고 함께 실습해요.</p>
+</Lesson>

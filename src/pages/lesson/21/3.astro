@@ -8,7 +8,11 @@ import Blank from '../../../components/Blank.astro';
 import Memo from '../../../components/Memo.astro';
 import Activity from '../../../components/Activity.astro';
 import CodeBox from '../../../components/CodeBox.astro';
+import AssessGate from '../../../components/AssessGate.astro';
+import When from '../../../components/When.astro';
+import { assessments } from '../../../data/course.js';
 
+const a = assessments[2];
 const goals = [
   '실제 소비자물가 데이터로 물가 변화를 시각화하고 해석할 수 있다.',
   '분석 결과를 생활과 정책에 활용하는 방안을 제안할 수 있다.',
@@ -38,6 +42,31 @@ ax[1].bar(['작년', '올해'], y); ax[1].set_ylim(«0», 110);     ax[1].set_ti
 plt.show()`;
 ---
 <Lesson day={21} period={3} goals={goals}>
+  <h2 id="about">수행평가 ② {a.name}</h2>
+  <p>반영 비율 {a.pct}% · 시기 <When no="2" /> · 방법: 코랩 실습과 논술</p>
+  <AssessGate no="2">
+    <h3>무엇을 하나요</h3>
+    <ul>
+      <li>소비자 물가 데이터를 코랩으로 불러와 목적에 맞게 처리하고 시각화해요.</li>
+      <li>그래프에서 찾은 변화를 근거로 들어 사회 현상의 의미를 해석하고, 결과를 생활이나 정책에 윤리적으로 활용하는 방안을 글로 써요.</li>
+    </ul>
+    <h3>관련 성취기준</h3>
+    <ul>
+      <li>[12소생03-02] 데이터 유형에 따라 적합한 방법으로 데이터를 수집하고, 목적에 맞게 처리하고 관리한다.</li>
+      <li>[12소생03-03] 데이터를 분석하고 시각화하여 다양한 사회 현상의 의미를 해석한다.</li>
+      <li>[12소생03-04] 데이터의 사회적 가치에 대한 이해를 토대로 데이터를 분석하고 의미를 파악한 후, 결과를 윤리적으로 활용한다.</li>
+    </ul>
+    <h3>어떻게 보나요</h3>
+    <p>코랩에서 실제로 한 처리·시각화 과정과, 그 결과를 근거로 쓴 글을 함께 봐요. 북극 빙하(Ⅲ-02)와 모기(Ⅲ-03) 분석에서 연습한 네 단계(문제 이해 → 데이터 준비 → 시각화와 해석 → 활용 방안)를 그대로 써요. 자세한 과제지와 채점 기준은 평가 시간에 나눠 줘요.</p>
+    <Callout type="warn" title="평가 시간의 약속">
+      <ul>
+        <li>코랩, 이 사이트의 수업 쪽, 내가 만든 코랩 노트는 볼 수 있어요. 쓸 수 있는 것과 없는 것은 그날 선생님 안내를 따라요.</li>
+        <li>생성형 AI가 써 준 글이나 코드를 그대로 내지 않아요. 내가 실행하고 확인한 것만 내요.</li>
+        <li>그래프의 축을 잘라 차이를 부풀리는 것처럼 결과를 왜곡해 보여 주지 않아요.</li>
+      </ul>
+    </Callout>
+  </AssessGate>
+
   <h2 id="open">생각 열기: 연습은 끝, 이제 진짜 데이터</h2>
   <p>지난 두 차시는 연습용 데이터로 분석 방법을 익혔어요. 오늘은 실제 통계로 우리나라 물가가 어떻게 변했는지 확인하고, Ⅲ단원 전체를 돌아봐요.</p>
 

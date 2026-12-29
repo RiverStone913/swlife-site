@@ -7,7 +7,11 @@ import Fill from '../../../components/Fill.astro';
 import Blank from '../../../components/Blank.astro';
 import Memo from '../../../components/Memo.astro';
 import Activity from '../../../components/Activity.astro';
+import AssessGate from '../../../components/AssessGate.astro';
+import When from '../../../components/When.astro';
+import { assessments } from '../../../data/course.js';
 
+const a = assessments[1];
 const goals = [
   '작품을 다른 사람이 따라 만들 수 있게 정리해 공유할 수 있다.',
   '친구 작품에 근거를 들어 피드백하고, 받은 피드백으로 개선 방향을 정할 수 있다.',
@@ -15,6 +19,29 @@ const goals = [
 ];
 ---
 <Lesson day={16} period={3} goals={goals}>
+  <h2 id="about">수행평가 ① {a.name}</h2>
+  <p>반영 비율 {a.pct}% · 시기 <When no="1" /> · 방법: 작품 만들기(실습)와 과정 기록(포트폴리오)</p>
+  <AssessGate no="1">
+    <h3>무엇을 하나요</h3>
+    <ul>
+      <li>생활 속 불편함을 풀어 줄 웨어러블 장치를 구상하고, 오렌지보드와 센서·액추에이터로 직접 만들어요(Ⅱ-04-2 1·2차시).</li>
+      <li>이 차시에서 작품을 다른 사람이 따라 만들 수 있게 정리해 공유하고, 친구의 피드백으로 개선 방향을 정해요.</li>
+    </ul>
+    <h3>관련 성취기준</h3>
+    <ul>
+      <li>[12소생02-04] 웨어러블 장치 작품을 창작하고 공유하는 과정을 통해 소프트웨어의 가치를 확산한다.</li>
+    </ul>
+    <h3>어떻게 보나요</h3>
+    <p>세 차시 동안 구상한 것(아이디어 메모, 회로와 코드), 실제로 동작하는 작품, 공유 글과 피드백 기록을 함께 봐요. 이 사이트에 적은 활동 기록도 과정 자료가 돼요. 자세한 과제지와 채점 기준은 평가를 시작할 때 나눠 줘요.</p>
+    <Callout type="warn" title="평가 시간의 약속">
+      <ul>
+        <li>모둠으로 만들었어도 내가 맡은 부분과 내가 한 일을 스스로 설명할 수 있어야 해요.</li>
+        <li>인터넷이나 생성형 AI의 코드를 참고했다면 어디서 가져왔고 무엇을 고쳤는지 적어요. 그대로 붙여 넣은 코드는 내 작품으로 보지 않아요.</li>
+        <li>작품 사진에는 얼굴이 나오지 않게 해요.</li>
+      </ul>
+    </Callout>
+  </AssessGate>
+
   <h2 id="open">생각 열기: 내 작품을 다른 사람이 만든다면?</h2>
   <p>메이커 사이트에 올라온 작품에는 사진만 있는 것이 아니라 <strong>부품 목록, 연결 방법, 코드, 만든 과정</strong>이 함께 있어요. 그래서 세계 어디의 누구라도 따라 만들고, 고쳐서 더 좋게 만들어 다시 공유할 수 있어요. 오늘은 우리 작품을 그렇게 공유해요.</p>
 

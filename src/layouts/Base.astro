@@ -104,13 +104,14 @@ const fullTitle = title ? `${title} · ${course.title}` : `${course.title} ${cou
       <nav class="side" id="side" aria-label="수업 목록">
         <div class="side__head"><span data-termlabel>{course.term}</span> · {TOTAL_HOURS}차시</div>
         <ul>
-          <li class:list={['side__day', { 'is-open': section === 'guide' || section === 'schedule' }]}>
+          <li class:list={['side__day', { 'is-open': section === 'guide' || section === 'schedule' || section === 'tools' }]}>
             <a href={u('guide/')} aria-current={section === 'guide' ? 'page' : undefined}>
               <span class="num">안내</span>
               <span>수업 안내</span>
             </a>
             <ul class="side__periods">
               <li><a href={u('guide/schedule/')} aria-current={section === 'schedule' ? 'page' : undefined}>진도 계획</a></li>
+              <li><a href={u('guide/tools/')} aria-current={section === 'tools' ? 'page' : undefined}>프로그램 사용 안내</a></li>
             </ul>
           </li>
         </ul>

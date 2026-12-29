@@ -1,6 +1,7 @@
 ---
 import Lesson from '../../../layouts/Lesson.astro';
 import Callout from '../../../components/Callout.astro';
+import { u } from '../../../lib/url.js';
 import Quiz from '../../../components/Quiz.astro';
 import Short from '../../../components/Short.astro';
 import Fill from '../../../components/Fill.astro';
@@ -82,6 +83,9 @@ while t < 20:
   <p>V파이썬의 거리는 cm, m 같은 단위가 아니라 <strong>좌표값</strong>이에요. 이 시뮬레이션에서는 좌표 1을 1m로 정해서 써요.</p>
 
   <h2 id="code">3단계 모델 구현: 튀어 오르는 공</h2>
+  <Callout title="처음 쓰는 프로그램">
+    <p>V파이썬(새 프로그램 만들기, 실행, 오류 보기)의 사용법을 한곳에 모은 <a href={u('guide/tools/#vpython')}>프로그램 사용 안내</a>도 함께 봐요.</p>
+  </Callout>
   <Activity title="V파이썬으로 공의 낙하 구현하기" time="약 20분" kind="실습">
     <ol>
       <li>glowscript.org에서 새 프로그램(예: <code>fall</code>)을 만들어요.</li>

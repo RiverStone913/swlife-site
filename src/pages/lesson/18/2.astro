@@ -1,6 +1,7 @@
 ---
 import Lesson from '../../../layouts/Lesson.astro';
 import Callout from '../../../components/Callout.astro';
+import { u } from '../../../lib/url.js';
 import Quiz from '../../../components/Quiz.astro';
 import Short from '../../../components/Short.astro';
 import Fill from '../../../components/Fill.astro';
@@ -58,6 +59,9 @@ plt.show()`;
   <p>1학년 「데이터 과학」에서 <strong>구글 코랩</strong>과 <strong>판다스</strong>로 표 데이터를 다뤄 봤어요. 이번 단원의 세 분석은 모두 코랩에서 해요. 오늘은 이번 단원에 꼭 필요한 명령만 골라 손에 익혀요. 기억이 나지 않아도 괜찮아요. 한 줄씩 실행하며 결과를 보면 금방 떠올라요.</p>
 
   <h2 id="colab">코랩 준비하기</h2>
+  <Callout title="처음 쓰는 프로그램">
+    <p>구글 코랩의 사용법을 한곳에 모은 <a href={u('guide/tools/#colab')}>프로그램 사용 안내</a>도 함께 봐요.</p>
+  </Callout>
   <Activity title="새 노트 만들기" time="약 5분" kind="실습">
     <ol>
       <li>크롬에서 학교 구글 계정으로 로그인하고 <strong>colab.research.google.com</strong>에 들어가 [새 노트]를 눌러요.</li>

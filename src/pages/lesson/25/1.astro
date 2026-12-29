@@ -8,6 +8,7 @@ import Blank from '../../../components/Blank.astro';
 import Memo from '../../../components/Memo.astro';
 import Activity from '../../../components/Activity.astro';
 import PiSim from '../../../components/PiSim.astro';
+import { u } from '../../../lib/url.js';
 
 const goals = [
   '몬테카를로 방법의 뜻을 알고, 무작위 점으로 원주율을 구하는 원리를 설명할 수 있다.',
@@ -60,12 +61,13 @@ const goals = [
     </tbody></table>
   </div>
   <Activity title="알지오매스로 원주율 구하기" time="약 15분" kind="실습">
+    <p>블록코딩을 여는 방법과 꾸러미는 <a href={u('guide/tools/#algeomath')}>프로그램 사용 안내 · 알지오매스</a>를 봐요.</p>
     <ol>
-      <li>알지오 2D의 블록 코딩에서 반지름 1인 원과, 거북이로 한 변이 1인 정사각형을 그려요.</li>
-      <li>변수 <code>k</code>(전체 점), <code>in</code>(원 안 점)을 만들어 0으로 정해요.</li>
-      <li>함수 <code>isCircle(x, y)</code>를 만들어 x² + y² ≤ 1 이면 1, 아니면 0을 돌려주게 해요.</li>
-      <li>"k번 되풀이" 안에서 x, y를 0~1 사이 난수로 정해 점을 찍고, <code>in</code>에 isCircle(x, y)를 더해요. 원 안이면 초록, 밖이면 빨강으로 칠하면 한눈에 보여요. 점이 많으면 점의 이름은 숨겨요.</li>
-      <li>마지막에 <code>4 × in ÷ k</code>를 화면에 글자로 보여 줘요.</li>
+      <li><strong>판 그리기</strong>: <strong>구성</strong> 꾸러미의 "중심이 "O"이고 반지름이 1인 원 만들기"로 원을, "거북이 만들기"와 <strong>동작</strong> 꾸러미의 "앞으로 이동하기·회전하기"로 한 변이 1인 정사각형을 그려요(거북이는 처음에 위쪽을 봐요).</li>
+      <li><strong>변수</strong> 꾸러미의 [변수 만들기…]로 <code>k</code>(전체 점), <code>in</code>(원 안 점), <code>x</code>, <code>y</code>를 만들고 k는 100, in은 0으로 정해요.</li>
+      <li><strong>함수</strong> 꾸러미의 "다음을 돌려주기"가 있는 함수 블록으로 <code>isCircle</code>을 만들어, x×x + y×y ≤ 1 이면 1, 아니면 0을 돌려주게 해요(<strong>논리</strong>·<strong>연산</strong> 꾸러미).</li>
+      <li><strong>제어</strong> 꾸러미의 "10회 반복하기"에 k를 끼우고, 안에서 x, y를 <strong>연산</strong> 꾸러미의 난수(0~1)로 정한 뒤 구성 꾸러미의 "(x, y)에 점 만들기"로 점을 찍고, in에 isCircle(x, y)를 더해요("in에 다음값을 더하여 바꾸기"). 점이 많으면 점의 이름은 숨겨요.</li>
+      <li>마지막에 구성 꾸러미의 "텍스트 만들기"로 <code>4 × in ÷ k</code>를 화면에 써요. k를 10, 100, 500, 1000으로 바꿔 실행해 봐요.</li>
     </ol>
     <pre class="algo">in ← 0
 k번 되풀이:

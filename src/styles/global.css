@@ -525,3 +525,7 @@ li[data-state='hidden'] .code-switch__state { background: #f6d9d4; color: #a8281
 /* 의사 코드(우리말 알고리즘) 상자 */
 pre.algo { background: var(--teal-soft); color: var(--text); border-left: 4px solid var(--teal-2); border-radius: 8px; padding: 10px 14px; font-family: var(--mono); font-size: 0.9rem; line-height: 1.6; overflow-x: auto; white-space: pre; }
 .formula-inline { background: var(--teal-soft); border-radius: 6px; padding: 1px 6px; font-weight: 700; white-space: nowrap; }
+
+/* 화면 캡처 그림 */
+figure.shot img { display: block; max-width: 100%; height: auto; margin: 0 auto; border-radius: 8px; border: 1px solid var(--line); }
+figure.shot figcaption { font-size: 0.88rem; color: var(--text-soft); margin-top: 8px; }

@@ -8,6 +8,7 @@ import Memo from '../../../components/Memo.astro';
 import Order from '../../../components/Order.astro';
 import Activity from '../../../components/Activity.astro';
 import CodeBox from '../../../components/CodeBox.astro';
+import { u } from '../../../lib/url.js';
 
 const goals = [
   '시뮬레이션과 시뮬레이션 프로그램의 뜻과 필요성을 설명할 수 있다.',
@@ -80,10 +81,15 @@ while True:                                 # 계속 되풀이
     <li>이 사이트의 <strong>시뮬레이션 상자</strong>: 같은 규칙을 수업 쪽에서 바로 돌려 볼 수 있게 만들어 두었어요.</li>
   </ul>
   <Activity title="V파이썬 맛보기: 움직이는 구" time="약 10분" kind="실습">
+    <p>V파이썬을 처음 쓰는 방법(로그인, 새 프로그램, 실행, 오류 보기)은 <a href={u('guide/tools/#vpython')}>프로그램 사용 안내 · V파이썬</a>에 그림과 함께 있어요.</p>
+    <figure class="shot">
+      <img src={u('images/tools/vpython-1-home.jpg')} alt="glowscript.org 첫 화면의 Sign in 위치" loading="lazy" />
+      <figcaption>glowscript.org 첫 화면. 오른쪽 위 [Sign in]으로 로그인해요.</figcaption>
+    </figure>
     <ol>
       <li>glowscript.org에 들어가 [Sign in]으로 학교 구글 계정에 로그인해요.</li>
       <li>화면 가운데의 "your programs are here" 링크 → [Create New Program]을 눌러 이름(예: <code>move</code>)을 정해요.</li>
-      <li>아래 코드를 붙여 넣고(첫 줄 <code>Web VPython 3.2</code>는 이미 있으면 두 번 쓰지 않아요) [Run this program]을 눌러요.</li>
+      <li>편집 화면 첫 줄에 이미 있는 <code>Web VPython 3.2</code> 아래에 나머지 코드를 붙여 넣고(첫 줄은 두 번 쓰지 않아요) 위쪽 [Run this program]을 눌러요. 고칠 때는 [Edit this program]으로 돌아가요.</li>
     </ol>
     <CodeBox blanks title="움직이는 구" code={g1} />
     <p><strong>기대하는 동작</strong>: 초록 구가 천천히 오른쪽으로 움직여요. 마우스 오른쪽 단추로 끌면 보는 방향이, 휠로 크기가 바뀌어요.</p>

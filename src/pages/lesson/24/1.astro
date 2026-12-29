@@ -8,6 +8,7 @@ import Blank from '../../../components/Blank.astro';
 import Memo from '../../../components/Memo.astro';
 import Activity from '../../../components/Activity.astro';
 import KochSim from '../../../components/KochSim.astro';
+import { u } from '../../../lib/url.js';
 ---
 <Lesson day={24} period={1} goals={[
   '프랙탈과 자기 닮음(자기 유사성)의 뜻을 설명할 수 있다.',
@@ -54,27 +55,46 @@ import KochSim from '../../../components/KochSim.astro';
       </tbody>
     </table>
   </div>
-  <Activity title="알지오매스로 코흐의 눈송이 그리기" time="약 20분" kind="실습">
+  <Callout title="알지오매스를 처음 쓴다면">
+    <p>알지오 2D 화면 왼쪽 회색 막대의 <strong>세 번째 아이콘(블록코딩)</strong>을 누르면 블록 화면이 열려요. 화면 그림이 있는 자세한 사용법은 <a href={u('guide/tools/#algeomath')}>프로그램 사용 안내 · 알지오매스</a>에 있어요.</p>
+  </Callout>
+  <figure class="shot">
+    <img src={u('images/tools/algeo-1-block.jpg')} alt="알지오 2D 화면에서 블록코딩 아이콘, 블록 꾸러미, 실행 단추 위치" loading="lazy" />
+    <figcaption>① 블록코딩 아이콘 ② 블록 꾸러미(구성, 동작, 제어, 변수, 함수 …) ③ 실행</figcaption>
+  </figure>
+  <Activity title="알지오매스로 코흐 곡선 그리기(교과서 방법)" time="약 20분" kind="실습">
     <ol>
-      <li>algeomath.kr에 들어가 [알지오도구] → [알지오 2D]를 누르고, 블록 코딩 메뉴를 열어요.</li>
-      <li><strong>먼저 정삼각형</strong>: 원점에 거북이를 만들고 "앞으로 6만큼 가기 → 오른쪽으로 120도 돌기"를 3번 되풀이해 정삼각형을 그려 봐요.</li>
-      <li><strong>선분 하나를 코흐 모양으로</strong>: "앞으로 2 → 왼쪽 60도 → 앞으로 2 → 오른쪽 120도 → 앞으로 2 → 왼쪽 60도 → 앞으로 2"로 1단계 모양을 그려요.</li>
-      <li><strong>함수로 묶기</strong>: 함수 메뉴에서 <code>코흐(길이, 단계)</code> 함수를 만들어, 아래 알고리즘처럼 단계가 0이면 앞으로 가고, 아니면 자기 자신을 네 번 부르게 해요.</li>
-      <li>정삼각형의 세 변에 <code>코흐(6, 3)</code>을 쓰고, 단계를 바꿔 가며 결과를 봐요.</li>
+      <li><strong>algeomath.kr</strong> → [알지오도구] → [알지오 2D]를 누르고, 왼쪽 막대의 블록코딩 아이콘을 눌러요.</li>
+      <li><strong>거북이 만들기</strong>: <strong>구성</strong> 꾸러미의 "( 1 , 2 )에 [거북이] "T" 만들기"를 초록색 "지우고 시작하기" 아래에 붙이고 숫자를 <strong>0, 0</strong>으로 바꿔요.</li>
+      <li><strong>방향 잡기</strong>: 거북이는 처음에 위쪽을 봐요. <strong>동작</strong> 꾸러미의 "T를 [반시계방향▾]으로 90° 회전하기"를 붙이고 ▾를 눌러 <strong>시계방향</strong>으로 바꿔요. 이제 오른쪽을 봐요.</li>
+      <li><strong>길이 변수</strong>: <strong>변수</strong> 꾸러미의 [변수 만들기…]로 <code>길이</code>를 만들고 "길이를 <strong>3</strong>로 정하기"를 붙여요.</li>
+      <li><strong>코흐곡선 함수</strong>: <strong>함수</strong> 꾸러미의 "함수 [함수 이름]" 블록을 빈 곳에 꺼내 이름을 <code>코흐곡선</code>으로 바꾸고, 안에 동작 블록을 차례로 넣어요: 앞으로 <code>길이</code>만큼 → 반시계 60° → 앞으로 <code>길이</code> → 시계 120° → 앞으로 <code>길이</code> → 반시계 60° → 앞으로 <code>길이</code>. ("앞으로 1만큼"의 1 자리에 변수 꾸러미의 <code>길이</code> 블록을 끼워요.)</li>
+      <li><strong>함수 네 번 부르기</strong>: 이제 함수 꾸러미에 "코흐곡선" 블록이 생겨요. 위의 블록들 아래에 코흐곡선 → 반시계 60° → 코흐곡선 → 시계 120° → 코흐곡선 → 반시계 60° → 코흐곡선을 붙여요.</li>
+      <li>▶(실행)을 눌러 결과를 봐요. 그래프가 가려지면 블록코딩 아이콘을 다시 눌러 블록 화면을 닫아요.</li>
     </ol>
-    <pre class="algo">함수 코흐(길이, 단계):
-    만약 단계 = 0 이면: 앞으로 길이만큼 가기
+    <p><strong>기대하는 결과</strong>: 선분 하나가 2단계 코흐 곡선(가운데에 큰 뾰족, 양옆에 작은 뾰족)이 돼요. 함수 안의 모양(1단계)과 전체 모양(2단계)이 닮았어요.</p>
+    <figure class="shot">
+      <img src={u('images/tools/algeo-3-move.jpg')} alt="동작 꾸러미의 앞으로 이동하기와 회전하기 블록" loading="lazy" />
+      <figcaption>동작 꾸러미: 앞으로 이동하기, 회전하기(시계/반시계)</figcaption>
+    </figure>
+  </Activity>
+  <Activity title="더 해 보기: 재귀로 최적화, 규칙 블록으로 눈송이" time="남는 시간" kind="도전">
+    <p><strong>① 재귀 함수로 최적화</strong>: 코흐곡선 함수의 톱니바퀴를 눌러 입력값 <code>길이</code>와 <code>단계</code>를 더하고, 아래 알고리즘처럼 함수 안에서 자기 자신을 부르게 고쳐요. <code>코흐곡선(9, 3)</code>처럼 부르면 3단계가 그려져요.</p>
+    <pre class="algo">함수 코흐곡선(길이, 단계):
+    만약 단계 = 0 이면: T를 앞으로 길이만큼 이동하기
     아니면:
-        코흐(길이 ÷ 3, 단계 − 1)
-        왼쪽으로 60도 돌기
-        코흐(길이 ÷ 3, 단계 − 1)
-        오른쪽으로 120도 돌기
-        코흐(길이 ÷ 3, 단계 − 1)
-        왼쪽으로 60도 돌기
-        코흐(길이 ÷ 3, 단계 − 1)
-
-3번 되풀이: 코흐(6, 3) 하고 오른쪽으로 120도 돌기</pre>
-    <p>블록 이름과 위치는 알지오매스 판에 따라 조금 다를 수 있어요. 거북이는 <strong>머리 방향</strong>을 기준으로 돌기 때문에, 각도는 거북이가 바라보는 쪽에서 생각해요.</p>
+        코흐곡선(길이 ÷ 3, 단계 − 1)
+        T를 반시계방향으로 60° 회전하기
+        코흐곡선(길이 ÷ 3, 단계 − 1)
+        T를 시계방향으로 120° 회전하기
+        코흐곡선(길이 ÷ 3, 단계 − 1)
+        T를 반시계방향으로 60° 회전하기
+        코흐곡선(길이 ÷ 3, 단계 − 1)</pre>
+    <p><strong>② 규칙 블록(L-시스템)으로 눈송이</strong>: 동작 꾸러미 아래쪽의 "설정·규칙·모양" 블록을 거북이 만들기 아래에 붙이고 그대로 실행하면 3단계 코흐의 눈송이가 그려져요. F는 "앞으로", &lt;와 &gt;는 "회전각도(60°)만큼 돌기"이고, 규칙 F=F&gt;F&lt;&lt;F&gt;F는 "선분 하나를 코흐 모양 네 선분으로 바꿔라"라는 뜻이에요. 단계를 0~5로 바꿔 봐요.</p>
+    <figure class="shot">
+      <img src={u('images/tools/algeo-7-result.jpg')} alt="규칙 블록으로 그린 3단계 코흐의 눈송이" loading="lazy" />
+      <figcaption>규칙 블록으로 그린 3단계 코흐의 눈송이</figcaption>
+    </figure>
   </Activity>
   <Callout title="함수가 자기 자신을 부른다: 재귀">
     <p>코흐 함수 안에서 다시 코흐 함수를 불러요. 이렇게 함수가 자기 자신을 부르는 것을 <strong>재귀</strong>라고 해요. 같은 구조가 되풀이되는 프랙탈은 재귀로 짧게 만들 수 있어요. 단, "단계가 0이면 그냥 앞으로 가기"처럼 <strong>멈추는 조건</strong>이 꼭 있어야 끝없이 부르지 않아요.</p>
@@ -84,7 +104,7 @@ import KochSim from '../../../components/KochSim.astro';
   </Quiz>
 
   <h2 id="eval">4단계 모델 평가</h2>
-  <Memo id="d24p1-eval" label="내가 그린 눈송이에서 자기 닮음이 보이는 부분을 설명하고, 처음 목표(자기 닮음 확인)에 맞는지 평가해 적어요. 그림을 캡처해 둬요." rows={3} />
+  <Memo id="d24p1-eval" label="내가 그린 코흐 곡선(또는 눈송이)에서 자기 닮음이 보이는 부분을 설명하고, 처음 목표(자기 닮음 확인)에 맞는지 평가해 적어요. 그림을 캡처해 둬요." rows={3} />
   <Activity title="프랙탈 컬러링 엽서(선택)" time="남는 시간" kind="창작">
     <p>코흐 함수의 각도나 되풀이 횟수를 바꾸거나(예: 정사각형에서 시작, 90도 꺾기) 다른 프랙탈(시에르핀스키 삼각형, 나무)을 그려 엽서로 꾸며 친구와 나눠요.</p>
   </Activity>

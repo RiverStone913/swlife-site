@@ -1,6 +1,7 @@
 ---
 import Lesson from '../../../layouts/Lesson.astro';
 import Callout from '../../../components/Callout.astro';
+import { u } from '../../../lib/url.js';
 import Quiz from '../../../components/Quiz.astro';
 import Classify from '../../../components/Classify.astro';
 import Order from '../../../components/Order.astro';
@@ -70,6 +71,9 @@ const ready = [
   </Classify>
 
   <h2 id="ide">Arduino IDE 준비</h2>
+  <Callout title="처음 쓰는 프로그램">
+    <p>Arduino IDE의 사용법을 한곳에 모은 <a href={u('guide/tools/#arduino')}>프로그램 사용 안내</a>도 함께 봐요.</p>
+  </Callout>
   <p>오렌지보드에 올릴 프로그램은 <strong>Arduino IDE</strong>에서 써요. Arduino IDE는 Ⅰ단원에서 배운 소프트웨어 종류 가운데 <strong>개발 도구</strong>예요. 이 프로그램을 <strong>스케치</strong>라고 불러요.</p>
   <Checklist id="d09p1-ready" items={ready} />
 

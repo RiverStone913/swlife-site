@@ -14,7 +14,7 @@ const goals = [
   '버튼과 가변 저항으로 음을 고르는 악기를 만들 수 있다.',
 ];
 
-const beep = String.raw`const int BUZ = 8;          // 피에조 부저는 8번 핀
+const beep = String.raw`const int BUZ = 13;         // 피에조 부저는 13번 핀
 
 void setup() {
   pinMode(BUZ, OUTPUT);
@@ -29,7 +29,7 @@ void loop() {
   delay(1500);
 }`;
 
-const scale = String.raw`const int BUZ = 8;
+const scale = String.raw`const int BUZ = 13;
 int notes[8] = {262, 294, 330, 349, 392, 440, 494, 523};  // 도레미파솔라시도
 
 void setup() {
@@ -44,9 +44,9 @@ void loop() {
   delay(1500);
 }`;
 
-const inst = String.raw`const int BUZ = 8;
-const int BTN = 5;           // 누르는 동안만 소리가 나요
-const int POT = A1;          // 손잡이로 음을 골라요
+const inst = String.raw`const int BUZ = 13;
+const int BTN = 3;           // 누르는 동안만 소리가 나요
+const int POT = A0;          // 손잡이로 음을 골라요
 int notes[8] = {262, 294, 330, 349, 392, 440, 494, 523};
 
 void setup() {
@@ -73,7 +73,7 @@ void loop() {
   <p><strong>피에조 부저</strong>는 전기 신호에 따라 얇은 판이 떨려 소리를 내는 액추에이터예요. <code>tone(핀, 주파수, 길이)</code>로 소리를 내고, <code>noTone(핀)</code>으로 멈춰요.</p>
   <Activity title="부저 연결하고 첫 소리 내기" time="약 8분" kind="실습">
     <ol>
-      <li>USB를 뽑고 부저의 +(긴 다리 또는 + 표시)를 <strong>8번 핀</strong>, −를 GND에 이어요.</li>
+      <li>USB를 뽑고 부저의 +(긴 다리 또는 + 표시)를 <strong>13번 핀</strong>, −를 GND에 이어요.</li>
       <li>아래 스케치를 올려 "도-미-솔"이 들리는지 봐요. 소리가 너무 크면 부저 구멍을 테이프로 살짝 덮어요.</li>
     </ol>
     <CodeBox lang="c" code={beep} blanks title="도미솔" />
@@ -98,7 +98,7 @@ void loop() {
   <p>이제 사람이 연주하게 만들어요. <strong>가변 저항으로 음을 고르고, 버튼을 누르는 동안 소리가 나는</strong> 악기예요. 가변 저항의 값(0~1023)을 여덟 칸으로 나눠 칸마다 한 음을 내요.</p>
   <Activity title="손잡이 악기 만들기" time="약 15분" kind="실습">
     <ol>
-      <li>부저(8번)는 그대로 두고, 버튼을 5번 핀과 GND에, 가변 저항의 가운데 다리를 A1에 이어요(양쪽 다리는 5V와 GND).</li>
+      <li>부저(13번)는 그대로 두고, 버튼을 3번 핀과 GND에, 가변 저항의 가운데 다리를 A0에 이어요(양쪽 다리는 5V와 GND).</li>
       <li>아래 스케치를 올리고, 손잡이를 돌려 가며 버튼을 눌러 봐요.</li>
       <li>짝과 함께 이 악기로 짧은 곡을 연주해 봐요.</li>
     </ol>
@@ -109,7 +109,7 @@ void loop() {
     map 은 소수점 아래를 버려요. 0~1024를 0~8로 나누면 1023까지가 0~7의 여덟 칸으로 고르게 나뉘어, 배열 번호(0~7) 밖으로 나가지 않아요.
   </Quiz>
   <Callout type="warn" title="tone()과 함께 쓸 수 없는 핀">
-    <p>tone()이 소리를 내는 동안에는 3번과 11번 핀의 analogWrite(세기 조절)가 제대로 되지 않아요. 다음 차시에 소리와 빛을 함께 쓸 때는 빛의 세기 조절에 9번·10번 핀을 써요.</p>
+    <p>tone()이 소리를 내는 동안에는 3번과 11번 핀의 analogWrite(세기 조절)가 제대로 되지 않아요. 3번의 버튼처럼 읽기만 하는 것은 괜찮아요. 다음 차시에 소리와 빛을 함께 쓸 때는 빛의 세기 조절에 9번·10번 핀을 써요.</p>
   </Callout>
 
   <h2 id="wrap">정리</h2>

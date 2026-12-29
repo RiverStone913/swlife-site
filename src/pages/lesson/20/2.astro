@@ -1,0 +1,94 @@
+---
+import Lesson from '../../../layouts/Lesson.astro';
+import Callout from '../../../components/Callout.astro';
+import Quiz from '../../../components/Quiz.astro';
+import Short from '../../../components/Short.astro';
+import Fill from '../../../components/Fill.astro';
+import Blank from '../../../components/Blank.astro';
+import Memo from '../../../components/Memo.astro';
+import Order from '../../../components/Order.astro';
+import CodeBox from '../../../components/CodeBox.astro';
+
+const goals = [
+  '날짜 글자를 날짜 자료형으로 바꿀 수 있다.',
+  '기준이 바뀐 데이터를 하나의 범위로 맞추고 중복치를 처리할 수 있다.',
+  '전처리 결과를 요약 통계로 확인할 수 있다.',
+];
+
+const c0 = `# 노트를 새로 열었다면 앞 차시의 셀(글꼴, 불러오기)을 먼저 다시 실행해요
+cols = ['모기지수(수변부)', '모기지수(주거지)', '모기지수(공원)']   # 세 장소의 열 이름을 목록으로 담아 두기`;
+
+const c1 = `df['모기지수 발생일'] = pd.«to_datetime»(df['모기지수 발생일'], format='%Y-%m-%d')
+df.info()   # 자료형이 datetime64 로 바뀌었는지 확인`;
+
+const c2 = `for col in cols:                                               # 세 장소를 하나씩
+    mos2020 = (df['모기지수 발생일'].dt.«year» == 2020) & (df[col] «>» 100)   # 2020년이면서 100 넘는 칸
+    print(col, mos2020.sum(), '개')                            # 몇 개인지 먼저 보고
+    df.loc[mos2020, col] = «100»                                # 100으로 바꾸기`;
+
+const c3 = `print('지우기 전:', len(df))
+df = df.«drop_duplicates»()      # 똑같은 행은 하나만 남기고 지워요
+print('지운 뒤:', len(df))`;
+
+const c4 = `early = df['모기지수 발생일'] < «'2020-04-01'»     # 2020년 4월 1일 전의 행
+for col in cols:
+    df.loc[early, col] = df.loc[early, col] «/» 10    # 0~1000 → 0~100
+df.describe()`;
+---
+<Lesson day={20} period={2} goals={goals}>
+  <h2 id="open">생각 열기: 자의 눈금이 바뀌었다면?</h2>
+  <p>키를 4년 동안 '밀리미터'로 재다가 어느 날부터 '센티미터'로 쟀다면, 숫자만 보고 "키가 갑자기 10분의 1로 줄었다"고 말하면 안 되겠지요. 모기 지수도 2020년 4월에 눈금이 0~1000에서 0~100으로 바뀌었어요. 오늘은 이렇게 <strong>기준이 섞인 데이터</strong>를 하나로 맞춰요.</p>
+  <CodeBox title="준비" code={c0} />
+  <p>세 장소에 같은 일을 하려면 열 이름을 목록에 담아 두고 <code>for</code> 문으로 하나씩 꺼내 쓰면 편해요. 같은 코드를 세 번 쓰지 않아도 돼요.</p>
+
+  <h2 id="date">① 날짜를 날짜답게</h2>
+  <p>'2018-07-15' 같은 글자는 사람에게는 날짜지만, 컴퓨터에게는 그냥 글자예요. <code>pd.to_datetime()</code>으로 바꾸면 연도만 꺼내거나(<code>.dt.year</code>) 날짜끼리 크기를 견줄 수 있어요. <code>'%Y-%m-%d'</code>는 "연(네 자리)-월-일" 모양이라는 뜻이에요.</p>
+  <CodeBox blanks title="날짜 자료형으로 바꾸기" code={c1} />
+
+  <h2 id="cap">② 2020년의 100 넘는 값 고치기</h2>
+  <p>기준이 바뀐 2020년에는 계산 과정에서 100을 넘는 값이 생긴 날이 있었어요. 모기 지수의 끝은 100이니, 100을 넘는 값은 100으로 바꿔요.</p>
+  <CodeBox blanks title="2020년의 100 초과 값 → 100" code={c2} />
+  <Short q="수변부에서 100으로 바꾼 칸은 몇 개인가요? 숫자만 적어요." answer="9" hints={['출력의 첫 줄 "모기지수(수변부) ○ 개"를 봐요.']}>
+    <p slot="explain">수변부 9개, 주거지와 공원은 0개예요. 고치기 전에 몇 개인지 먼저 세어 보면, 내 코드가 생각대로 동작하는지, 너무 많이 바꾸지는 않는지 확인할 수 있어요.</p>
+  </Short>
+  <Callout title="들여쓰기를 꼭 맞춰요">
+    <p>파이썬은 <strong>들여쓰기</strong>로 for 문 안과 밖을 나눠요. <code>df.loc[mos2020, col] = 100</code> 줄을 들여 쓰지 않으면 for 문이 끝난 뒤 한 번만 실행되어, 마지막 장소(공원)만 고쳐져요. 교과서를 보고 칠 때도 이 줄을 네 칸 들여 써요.</p>
+  </Callout>
+
+  <h2 id="dup">③ 중복치 지우기</h2>
+  <p>같은 날의 기록이 두 번 들어간 행이 있어요. 이번에는 날짜까지 똑같은 행이니 진짜 중복이에요. <code>drop_duplicates()</code>는 똑같은 행 가운데 하나만 남기고 지워요.</p>
+  <CodeBox blanks title="중복 행 지우기" code={c3} />
+  <Short q="지운 뒤에 남은 행은 몇 개인가요? 숫자만 적어요." answer="2024|2,024" hints={['"지운 뒤:" 다음의 숫자예요.', '2,095에서 71개가 줄었어요.']}>
+    <p slot="explain">71개를 지워 2,024행이 남았어요. 빙하 데이터에서는 날짜 열이 있을 때 중복이 0개였지만, 여기서는 날짜까지 같은 행이 있었어요.</p>
+  </Short>
+  <Quiz q="df.drop_duplicates() 만 쓰고 df = 를 빼면 어떻게 될까요?" options={['똑같이 지워진다', '지운 결과를 보여 주기만 하고 df 는 그대로다', '오류가 난다']} answer={1}>
+    판다스의 많은 명령은 바꾼 <strong>새 표를 돌려줄 뿐</strong> 원래 표를 고치지 않아요. 결과를 다시 df 에 담아야 바뀐 표로 계속 분석할 수 있어요.
+  </Quiz>
+
+  <h2 id="scale">④ 2020년 4월 전의 값을 0~100으로</h2>
+  <p>2020년 4월 1일 전의 값은 0~1000 범위이니 10으로 나누면 0~100이 돼요. 날짜 자료형으로 바꿔 두었기 때문에 <code>&lt; '2020-04-01'</code>처럼 날짜를 견줄 수 있어요.</p>
+  <CodeBox blanks title="범위 맞추기" code={c4} />
+  <Short q="전처리를 마친 뒤 describe() 에서 모기지수(수변부)의 최댓값은? 숫자만 적어요." answer="100|100.0" hints={['max 행과 모기지수(수변부) 열이 만나는 칸이에요.']}>
+    <p slot="explain">100이에요. 이제 모든 값이 0~100 범위 안에 있어요. 평균도 148.7에서 34.6으로 바뀌어, 모기 예보 단계로 읽을 수 있게 되었어요.</p>
+  </Short>
+  <Quiz q="④를 실수로 두 번 실행하면 어떻게 될까요?" options={['아무 일도 없다', '2020년 4월 전의 값이 한 번 더 10으로 나뉘어 0~10이 된다', '오류가 난다']} answer={1}>
+    코랩에서는 셀을 다시 실행하면 그 명령이 <strong>한 번 더</strong> 적용돼요. 이상하다 싶으면 노트 위쪽의 불러오기 셀부터 차례로 다시 실행해요([런타임] → [이전 셀 모두 실행]도 편해요).
+  </Quiz>
+
+  <h2 id="order">전처리 돌아보기</h2>
+  <Order q="오늘 한 전처리를 차례대로 놓아 보세요." items={[
+    '모기지수 발생일을 날짜 자료형으로 바꾼다',
+    '2020년의 100을 넘는 값을 100으로 바꾼다',
+    '똑같은 행을 하나만 남기고 지운다',
+    '2020년 4월 전의 값을 10으로 나눈다',
+  ]}>
+    날짜로 바꿔야 연도를 꺼내거나 날짜를 견줄 수 있어서 맨 앞에 와요. 교과서와 같은 순서예요.
+  </Order>
+  <Memo id="d20p2-quality" label="모기 데이터의 범위가 바뀐 것을 모르고 그대로 그래프를 그렸다면 어떤 잘못된 결론을 내렸을까요?" rows={2} />
+
+  <h2 id="wrap">정리</h2>
+  <Fill q="빈칸을 채워 오늘 배운 것을 정리해 보세요.">
+    <p>날짜 글자는 pd.<Blank answer="to_datetime" label="첫째 빈칸" hint="'날짜와 시간으로'를 영어로 밑줄로 이은 함수예요." />()로 날짜 자료형으로 바꿔요. 똑같은 행은 <Blank answer="drop_duplicates" label="둘째 빈칸" hint="'중복을 떨어뜨리다'를 영어로 밑줄로 이었어요." />()로 지워요. 범위가 0~1000인 값을 0~100으로 맞추려면 <Blank answer="10" label="셋째 빈칸" hint="1000을 100으로 만드는 수예요." />으로 나눠요.</p>
+  </Fill>
+  <p>다음 차시에는 다듬은 데이터로 모기가 많은 시기를 그래프로 찾아요.</p>
+</Lesson>

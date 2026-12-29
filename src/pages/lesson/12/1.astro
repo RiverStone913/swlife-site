@@ -54,9 +54,9 @@ const gate = String.raw`#include <Servo.h>
 
 Servo bar;
 const int SERVO = 6;
-const int BTN = 5;       // 버튼: 차가 왔다고 알리는 입력
+const int BTN = 3;       // 버튼: 차가 왔다고 알리는 입력
 const int RED = 9;
-const int GREEN = 11;
+const int GREEN = 10;
 
 void setup() {
   bar.attach(SERVO);
@@ -110,8 +110,8 @@ void loop() {
   <h2 id="gate">주차 차단기 만들기</h2>
   <Activity title="버튼을 누르면 올라가는 차단기" time="약 18분" kind="실습">
     <ol>
-      <li>USB를 뽑고 버튼을 브레드보드에 꽂아요. 버튼의 한쪽 다리는 <strong>5번 핀</strong>, 대각선 반대쪽 다리는 <strong>GND</strong>에 이어요(저항 없이 씁니다).</li>
-      <li>빨강 LED는 9번, 초록 LED는 11번 핀에 330Ω 저항과 함께 이어요. 서보모터는 그대로 6번이에요.</li>
+      <li>USB를 뽑고 버튼을 브레드보드에 꽂아요. 버튼의 한쪽 다리는 <strong>3번 핀</strong>, 대각선 반대쪽 다리는 <strong>GND</strong>에 이어요(저항 없이 씁니다).</li>
+      <li>빨강 LED는 9번, 초록 LED는 10번 핀에 330Ω 저항과 함께 이어요. 서보모터는 그대로 6번이에요.</li>
       <li>아래 스케치를 올리고 버튼을 눌러 봐요.</li>
       <li>올라가 있는 시간, 올리는 각도를 바꿔 보고, 실제 주차장에서 불편할 점을 하나 찾아요.</li>
     </ol>

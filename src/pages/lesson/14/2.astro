@@ -14,27 +14,27 @@ const goals = [
   '작품을 소개하고, 창작에 쓰인 소프트웨어의 가치를 설명할 수 있다.',
 ];
 
-const theremin = String.raw`const int BUZ = 8;
+const theremin = String.raw`const int BUZ = 13;
 const int CDS = A0;          // 조도 센서
 const int R = 9;             // 3색 LED 빨강 (9, 10번은 tone과 함께 써도 돼요)
-const int G = 10;            // 3색 LED 초록
-const int DARK = 900;        // 손으로 덮었을 때의 값(내가 잰 값으로)
-const int BRIGHT = 250;      // 그대로 둘 때의 값(내가 잰 값으로)
+const int B = 10;            // 3색 LED 파랑 (초록 11번은 tone과 함께 쓰면 세기 조절이 안 돼요)
+const int DARK = 250;        // 손으로 덮었을 때의 값(내가 잰 값으로)
+const int BRIGHT = 800;      // 그대로 둘 때의 값(내가 잰 값으로)
 
 void setup() {
   Serial.begin(9600);
   pinMode(BUZ, OUTPUT);
   pinMode(R, OUTPUT);
-  pinMode(G, OUTPUT);
+  pinMode(B, OUTPUT);
 }
 
 void loop() {
   int value = analogRead(CDS);
-  value = «constrain»(value, BRIGHT, DARK);          // 잰 범위 밖의 값은 끝값으로 잘라요
+  value = «constrain»(value, DARK, BRIGHT);          // 잰 범위 밖의 값은 끝값으로 잘라요
   int pitch = map(value, BRIGHT, DARK, 262, «1047»);  // 손이 가까울수록(어두울수록) 높은 소리
   int red = map(value, BRIGHT, DARK, 0, 255);       // 어두울수록 빨강이 진해지고
   analogWrite(R, red);
-  analogWrite(G, «255» - red);                        // 밝을수록 초록이 진해져요
+  analogWrite(B, «255» - red);                        // 밝을수록 파랑이 진해져요
   tone(BUZ, pitch);
   Serial.println(pitch);
   delay(20);
@@ -47,15 +47,15 @@ void loop() {
   <h2 id="build">빛 테레민 만들기</h2>
   <Activity title="소리와 빛이 함께 바뀌는 악기" time="약 15분" kind="실습">
     <ol>
-      <li>USB를 뽑고 조도 센서(5V → 10kΩ → A0 → 센서 → GND), 부저(8번), 3색 LED 모듈(R 9번, G 10번, − GND)을 이어요. B는 쓰지 않아요.</li>
+      <li>USB를 뽑고 조도 센서(5V → 센서 → A0 → 10kΩ → GND), 부저(13번), 3색 LED 모듈(R 9번, B 10번, − GND)을 이어요. G(11번)는 쓰지 않아요.</li>
       <li>스케치를 올리기 전에 Ⅱ-02-2에서처럼 조도 센서 값을 재어, 그대로 둘 때(<code>BRIGHT</code>)와 손으로 덮을 때(<code>DARK</code>)의 값을 넣어요.</li>
       <li>센서 위에서 손을 천천히 내렸다 올려 봐요.</li>
     </ol>
     <CodeBox lang="c" code={theremin} blanks title="빛 테레민" />
-    <p><strong>기대하는 동작</strong>: 손을 센서에 가까이 할수록 소리가 높아지고 빛이 빨갛게, 멀리 할수록 소리가 낮아지고 빛이 초록으로 바뀌어요.</p>
+    <p><strong>기대하는 동작</strong>: 손을 센서에 가까이 할수록 소리가 높아지고 빛이 빨갛게, 멀리 할수록 소리가 낮아지고 빛이 파랑으로 바뀌어요.</p>
   </Activity>
   <Callout title="constrain() 은 왜 필요할까">
-    <p>센서 값이 내가 잰 범위(BRIGHT~DARK)를 벗어나면 map()의 결과도 정한 범위를 벗어나, 너무 높거나 낮은 소리, 0보다 작은 밝기가 나와요. <code>constrain(값, 최솟값, 최댓값)</code>은 값을 그 범위 안으로 잘라 줘요.</p>
+    <p>센서 값이 내가 잰 범위(DARK~BRIGHT)를 벗어나면 map()의 결과도 정한 범위를 벗어나, 너무 높거나 낮은 소리, 0보다 작은 밝기가 나와요. <code>constrain(값, 최솟값, 최댓값)</code>은 값을 그 범위 안으로 잘라 줘요.</p>
   </Callout>
   <Quiz q="손을 대지 않았는데도 계속 높은 소리가 난다면 가장 먼저 확인할 것은?" options={['부저를 새것으로 바꾼다', 'BRIGHT 와 DARK 가 지금 교실의 실제 값과 맞는지 시리얼 모니터로 다시 잰다', 'delay 를 늘린다']} answer={1}>
     교실의 불빛이 바뀌면(창가, 형광등) 센서 값도 달라져요. 기준이 되는 값을 그 자리에서 다시 재는 것이 먼저예요.

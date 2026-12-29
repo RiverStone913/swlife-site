@@ -1,0 +1,103 @@
+---
+import Lesson from '../../../layouts/Lesson.astro';
+import Callout from '../../../components/Callout.astro';
+import Quiz from '../../../components/Quiz.astro';
+import Short from '../../../components/Short.astro';
+import Fill from '../../../components/Fill.astro';
+import Blank from '../../../components/Blank.astro';
+import Memo from '../../../components/Memo.astro';
+import Activity from '../../../components/Activity.astro';
+import CodeBox from '../../../components/CodeBox.astro';
+
+const goals = [
+  '연도에 따른 9월 북극 해빙 면적의 변화를 선 그래프로 나타낼 수 있다.',
+  '그래프의 전체 경향과 특이점을 찾아 그 뜻을 해석할 수 있다.',
+  '분석 결과를 바탕으로 문제 해결 방안을 제안할 수 있다.',
+];
+
+const c0 = `# 노트를 새로 열었다면 위의 셀을 차례로 다시 실행해 df 를 9월 북극 데이터로 만들어 둬요
+import matplotlib.pyplot as plt
+import seaborn as sns
+import matplotlib.ticker as ticker   # 축의 눈금 간격을 정할 때 써요`;
+
+const c1 = `plt.figure(figsize=(15, 5))                                # 그래프 크기(가로 15, 세로 5)
+ax = sns.«lineplot»(x='Year', y=«'Extent'», data=df)          # 연도별 해빙 면적 선 그래프
+ax.xaxis.set_major_locator(ticker.MultipleLocator(«2»))     # x축 눈금을 2년마다
+plt.xticks(rotation=90)                                     # x축 글자를 세워서
+plt.title('9월 북극 해빙 면적(백만 ㎢)')
+plt.show()`;
+
+const c2 = `sep = df.«groupby»('Year')['Extent'].mean()   # 연도별로 묶어 9월 평균 면적 구하기
+sep.sort_values().head(5)                     # 작은 해부터 다섯 개`;
+
+const c3 = `print(sep[1979], sep[2026])
+change = (sep[2026] - sep[1979]) / sep[«1979»] * 100   # 변화율(%)
+print(round(change, 1), '%')`;
+
+const c4 = `print('1979~1988년 평균:', round(sep.loc[1979:1988].mean(), 2))
+print('2017~2026년 평균:', round(sep.loc[2017:2026].mean(), 2))`;
+---
+<Lesson day={19} period={3} goals={goals}>
+  <h2 id="open">생각 열기: 숫자 1,320개를 한눈에</h2>
+  <p>지난 차시에 남긴 1,320개의 숫자를 표로만 보면 흐름이 보이지 않아요. 그래프로 그리면 수십 년의 변화가 한눈에 들어와요. 오늘은 3단계 <strong>시각화 및 해석</strong>과 4단계 <strong>활용 방안 탐색</strong>을 해요.</p>
+
+  <h2 id="viz">3단계: 데이터 시각화</h2>
+  <CodeBox title="시각화 라이브러리 불러오기" code={c0} />
+  <CodeBox blanks title="연도별 9월 해빙 면적 그래프" code={c1} />
+  <p>seaborn 의 <code>lineplot</code>은 같은 연도에 값이 여러 개(9월의 날마다)면 <strong>평균</strong>을 선으로 잇고, 값이 흩어진 정도를 옅은 띠로 함께 그려요. 띠가 좁을수록 그해 9월 동안 면적이 크게 변하지 않았다는 뜻이에요.</p>
+  <Quiz q="그래프 전체의 흐름을 가장 잘 말한 것은?" options={['해마다 거의 같다', '오르내림은 있지만 전체적으로 줄어드는 흐름이다', '꾸준히 늘어난다']} answer={1}>
+    해마다 날씨에 따라 오르내리지만, 1980년대의 7 안팎에서 최근에는 4~5 사이로 내려왔어요. 오르내림 속에서 <strong>전체 흐름(경향)</strong>을 읽는 것이 해석의 첫걸음이에요.
+  </Quiz>
+
+  <h2 id="numbers">숫자로 확인하기</h2>
+  <CodeBox blanks title="9월 평균이 가장 작은 해" code={c2} />
+  <Short q="9월 평균 해빙 면적이 가장 작았던 해는? 네 자리 연도로 적어요." answer="2012" hints={['결과의 맨 위 줄을 봐요.']}>
+    <p slot="explain">2012년이에요(약 3.57백만 ㎢). 가장 작은 다섯 해가 모두 2007년 이후예요.</p>
+  </Short>
+  <CodeBox blanks title="1979년과 2026년 견주기" code={c3} />
+  <Short q="1979년에 견주어 2026년 9월 해빙 면적은 약 몇 % 줄었나요? 소수 첫째 자리까지, 빼기 기호 없이 적어요." answer="31.8" hints={['결과에 −31.8 처럼 나와요.']}>
+    <p slot="explain">약 7.05에서 4.81로, 31.8% 줄었어요. 대한민국 넓이(약 10만 ㎢)의 20배가 넘는 얼음이 사라진 셈이에요.</p>
+  </Short>
+  <CodeBox title="첫 10년과 최근 10년" code={c4} />
+  <p><strong>결과</strong>: 1979~1988년 평균 7.21, 2017~2026년 평균 4.61. 한 해만 견주면 그해의 날씨에 좌우될 수 있어서, 여러 해의 평균끼리 견주면 더 믿을 만해요.</p>
+
+  <h2 id="interpret">결과 해석</h2>
+  <ul>
+    <li><strong>전체 경향</strong>: 9월 북극 해빙은 40여 년 동안 뚜렷하게 줄었어요.</li>
+    <li><strong>특이점</strong>: 2012년은 유난히 작아요. 그해 8월 북극에 강한 폭풍이 불어 얼음이 잘게 부서지고 빨리 녹았어요. 2007년과 2020년도 크게 줄었어요.</li>
+    <li><strong>최근</strong>: 2013년 이후 크게 더 줄지는 않았지만, 1980년대 수준으로 돌아간 해는 한 번도 없어요.</li>
+  </ul>
+  <Quiz q="2013년 9월 면적이 2012년보다 많이 컸어요. 이것으로 '북극 해빙은 다시 늘고 있다'고 말할 수 있을까요?" options={['그렇다. 한 해라도 늘었으니까', '아니다. 2012년이 특이하게 작았던 해이고, 긴 기간의 경향을 봐야 한다', '알 수 없다. 데이터가 없다']} answer={1}>
+    특이점 바로 다음 해와 견주면 크게 회복한 것처럼 보여요. 데이터를 해석할 때는 <strong>견주는 기준</strong>이 공정한지, 짧은 기간만 골라 보지 않았는지 따져요.
+  </Quiz>
+  <Memo id="d19p3-interpret" label="그래프에서 내가 찾은 점(경향, 특이점)과 그 뜻을 두세 문장으로 적어 보세요." rows={3} />
+
+  <h2 id="use">4단계: 활용 방안 탐색</h2>
+  <p>분석 결과는 행동으로 이어질 때 가치가 생겨요. 북극 해빙이 줄면 해수면 상승, 이상 기후, 북극곰 같은 생물의 서식지 감소로 이어져요.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>누가</th><th>어떻게</th></tr></thead>
+      <tbody>
+        <tr><th>개인</th><td>대중교통·자전거 이용, 전기 아껴 쓰기, 일회용품 줄이기</td></tr>
+        <tr><th>기업</th><td>재생 에너지 쓰기, 탄소 배출 줄이기 같은 사회적 책임(CSR) 활동</td></tr>
+        <tr><th>정부·국제 사회</th><td>탄소 배출 규제, 국제 협약(파리 협정 등), 기후 위기 교육</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <Memo id="d19p3-use" label="이 분석 결과를 학교 친구들에게 알리고 행동으로 이어지게 하려면 어떻게 할까요? 그래프를 어떻게 보여 줄지 포함해 적어 보세요." rows={3} placeholder="예: 급식실 앞에 1979년과 2026년 얼음 넓이를 견주는 그림을 붙이고, 잔반 줄이기 캠페인과 잇기" />
+
+  <h2 id="explore">탐구 활동: 학생 건강체력평가 데이터</h2>
+  <Activity title="건강체력평가(PAPS) 데이터 활용 방안 탐색" time="약 10분" kind="모둠 활동">
+    <ol>
+      <li>공공데이터포털(data.go.kr)에서 '학생 건강체력평가' 또는 '학생건강검사'를 검색해 데이터의 속성을 살펴봐요.</li>
+      <li>이 데이터로 풀 수 있는 문제를 하나 정하고, 빙하 분석처럼 네 단계로 짧게 계획해요.</li>
+    </ol>
+    <Memo id="d19p3-paps" label="찾은 데이터의 속성, 정한 문제, 네 단계 계획(어떤 전처리, 어떤 그래프, 어떤 활용)을 적어요." rows={5} />
+  </Activity>
+
+  <h2 id="wrap">정리</h2>
+  <Fill q="빈칸을 채워 오늘 배운 것을 정리해 보세요.">
+    <p>연도별 변화는 seaborn 의 <Blank answer="lineplot" label="첫째 빈칸" hint="'선 그림'을 영어로 붙여 쓴 함수예요." />()으로 그렸어요. 같은 연도끼리 묶어 평균을 낼 때는 <Blank answer="groupby" label="둘째 빈칸" hint="'~로 묶다'라는 뜻의 영어를 붙여 쓴 함수예요." />()를 써요. 9월 북극 해빙 면적은 전체적으로 <Blank answer="감소" label="셋째 빈칸" hint="'줄어듦'을 뜻하는 두 글자 한자어예요." />하는 경향이고, 가장 작았던 해는 2012년이에요.</p>
+  </Fill>
+  <p>다음 차시에는 우리 생활과 가까운 현상, 여름철 모기를 분석해요.</p>
+</Lesson>

@@ -1,0 +1,108 @@
+---
+import Lesson from '../../../layouts/Lesson.astro';
+import Callout from '../../../components/Callout.astro';
+import Quiz from '../../../components/Quiz.astro';
+import Short from '../../../components/Short.astro';
+import Fill from '../../../components/Fill.astro';
+import Blank from '../../../components/Blank.astro';
+import Memo from '../../../components/Memo.astro';
+import Activity from '../../../components/Activity.astro';
+import CodeBox from '../../../components/CodeBox.astro';
+
+const goals = [
+  '날짜에서 월-일을 뽑아 해마다 같은 날의 평균을 구하고 선 그래프로 나타낼 수 있다.',
+  '그래프를 해석해 모기가 늘고 줄어드는 시기를 찾을 수 있다.',
+  '분석 결과를 모기 물림 예방에 활용하는 방안을 제안할 수 있다.',
+];
+
+const c0 = `# 노트를 새로 열었다면 앞 차시의 셀을 차례로 다시 실행해 전처리를 마쳐 둬요
+import matplotlib.pyplot as plt
+import seaborn as sns
+import matplotlib.ticker as ticker`;
+
+const c1 = `plt.figure(figsize=(15, 5))
+sns.lineplot(x=«'모기지수 발생일'», y='모기지수(수변부)', data=df)
+plt.title('날짜별 수변부 모기 지수')
+plt.show()`;
+
+const c2 = `df['월-일'] = df['모기지수 발생일'].dt.«strftime»('%m-%d')   # 날짜에서 '07-15' 같은 월-일만 글자로
+df.head()`;
+
+const c3 = `df1 = df.«pivot_table»(index='월-일', values='모기지수(수변부)', aggfunc=«'mean'»).reset_index()
+df1   # 월-일마다 여러 해의 평균`;
+
+const c4 = `plt.figure(figsize=(15, 5))
+ax = sns.lineplot(x='월-일', y='모기지수(수변부)', data=«df1»)
+ax.xaxis.set_major_locator(ticker.MultipleLocator(«10»))   # x축 글자를 10일마다
+plt.xticks(rotation=90)
+plt.axhline(75, color='red', linestyle='--')     # 불쾌 단계(75) 기준선
+plt.axhline(50, color='orange', linestyle='--')  # 주의 단계(50) 기준선
+plt.title('월-일별 수변부 모기 지수 평균')
+plt.show()`;
+
+const c5 = `top = df1[df1['모기지수(수변부)'] «>=» 75]   # 평균이 불쾌 단계인 날만
+print(top['월-일'].iloc[0], '~', top['월-일'].iloc[-1], len(top), '일')`;
+
+const c6 = `print(df[cols].mean().round(1))   # 세 장소의 전체 평균 견주기`;
+---
+<Lesson day={20} period={3} goals={goals}>
+  <h2 id="open">생각 열기: 해마다 되풀이되는 모양 찾기</h2>
+  <p>모기는 해마다 비슷한 때 늘었다 줄어요. 여러 해의 데이터를 그냥 늘어놓으면 산이 여러 개 이어진 모양이 되고, 해마다 같은 날끼리 모아 평균을 내면 <strong>한 해의 전형적인 모습</strong>이 나와요. 오늘은 그 모습을 그려서 모기가 극성인 시기를 찾아요.</p>
+  <Callout type="warn" title="다시 한 번: 연습용 가상 데이터">
+    <p>오늘 그래프의 날짜와 숫자는 연습용 데이터에서 나온 것이에요. 이 차시 끝에서 실제 서울시 데이터로 같은 분석을 하고 견줘요.</p>
+  </Callout>
+
+  <h2 id="all">3단계: 데이터 시각화 ① 전체 기간</h2>
+  <CodeBox title="시각화 라이브러리 불러오기" code={c0} />
+  <CodeBox blanks title="날짜별 수변부 모기 지수" code={c1} />
+  <Quiz q="전체 기간 그래프에서 산 모양이 해마다 하나씩 되풀이돼요. 산과 산 사이의 평평한 직선은 무엇일까요?" options={['모기가 0마리인 날들', '겨울처럼 예보를 하지 않는 기간이라 데이터가 없어서, 앞뒤 점을 선으로 이은 것', '그래프 오류']} answer={1}>
+    모기 예보는 해마다 5~10월에만 해요(실제 서울시는 2020년부터 5~10월). 데이터가 없는 기간은 선 그래프가 앞뒤 점을 곧게 이어 버리니, 그 구간은 해석하지 않아요.
+  </Quiz>
+
+  <h2 id="md">3단계: 데이터 시각화 ② 월-일 평균</h2>
+  <p>할 일은 세 가지예요. ㉠ 날짜에서 월-일 뽑기, ㉡ 월-일마다 평균을 낸 표(피벗 테이블) 만들기, ㉢ 그 표로 선 그래프 그리기.</p>
+  <CodeBox blanks title="㉠ 월-일 뽑기" code={c2} />
+  <p><code>strftime</code>은 날짜를 내가 정한 모양의 <strong>글자</strong>로 바꿔요. <code>%m</code>은 월(두 자리), <code>%d</code>는 일(두 자리)이에요.</p>
+  <CodeBox blanks title="㉡ 월-일별 평균 표" code={c3} />
+  <p><strong>피벗 테이블</strong>은 같은 값(여기서는 같은 월-일)끼리 묶어 평균 같은 값을 계산한 요약 표예요. 2016~2026년의 '08-01'이 11개 있으면, 그 평균이 한 줄이 돼요.</p>
+  <CodeBox blanks title="㉢ 월-일별 평균 그래프" code={c4} />
+
+  <h2 id="interpret">결과 해석</h2>
+  <CodeBox blanks title="불쾌 단계 기간 찾기" code={c5} />
+  <Short q="연습용 데이터에서 수변부 평균 모기 지수가 불쾌 단계(75 이상)인 기간은 며칠인가요? 숫자만 적어요." answer="30" hints={['출력의 마지막 숫자예요.']}>
+    <p slot="explain">7월 28일부터 8월 27일 무렵까지 30일이에요. 연습용 데이터에서는 6월 말부터 가파르게 늘어 8월 중순에 가장 높고, 9월 중순부터 빠르게 줄어요.</p>
+  </Short>
+  <CodeBox title="세 장소 견주기" code={c6} />
+  <Quiz q="세 장소의 평균을 견준 결과로 가장 알맞은 해석은?" options={['세 곳이 같다', '물이 고여 모기가 알을 낳기 좋은 수변부가 가장 높고, 주거지가 가장 낮다', '주거지가 가장 높다']} answer={1}>
+    수변부 34.6, 공원 25.1, 주거지 20.3이에요. 숫자에서 끝내지 않고 "왜 그럴까"를 데이터 밖의 지식(모기의 한살이)과 이어 생각하는 것이 해석이에요.
+  </Quiz>
+  <Memo id="d20p3-compare" label="1차시(27차시)에 적은 내 예상과 분석 결과를 견주어, 맞은 점과 다른 점을 적어 보세요." rows={2} />
+
+  <h2 id="use">4단계: 활용 방안 탐색</h2>
+  <ul>
+    <li><strong>지자체</strong>: 모기가 늘기 시작하는 때(관심 → 주의로 넘어가기 전)에 방역을 집중해, 같은 비용으로 효과를 높여요.</li>
+    <li><strong>시민</strong>: 불쾌 단계 시기에는 하천 주변 밤 산책을 줄이고, 기피제와 긴 옷을 챙겨요.</li>
+    <li><strong>서비스</strong>: 모기 지수 알림 앱, 학교 체험 학습 날짜 정하기, 캠핑장 예약 안내 등에 써요.</li>
+  </ul>
+  <Memo id="d20p3-use" label="우리 학교 학생들에게 이 결과를 어떻게 알려 주면 좋을지 한 가지 방안을 적어 보세요." rows={2} />
+
+  <h2 id="real">실제 데이터로 다시 분석하기</h2>
+  <Activity title="서울시 모기 예보 데이터로 같은 노트 돌리기" time="약 15분" kind="실습">
+    <ol>
+      <li>서울 열린데이터광장(data.seoul.go.kr)에서 '모기예보제 정보'를 검색해 CSV 파일을 내려받아요.</li>
+      <li>파일 이름을 <code>seoul_mosquito.csv</code>로 바꾸고, 1차시의 "내려받은 실제 파일을 쓸 때" 셀로 올려요.</li>
+      <li>[런타임] → [이후 셀 모두 실행]으로 전처리와 그래프를 다시 그려요. 열 이름이 다르면 맞게 고쳐요.</li>
+      <li>연습용 데이터의 결과와 견줘요.</li>
+    </ol>
+    <Memo id="d20p3-real" label="실제 데이터의 행 수, 불쾌 단계 기간, 가장 높은 시기는 어떻게 달랐나요? 코드를 고쳐야 했던 곳이 있다면 함께 적어요." rows={4} />
+  </Activity>
+  <Callout title="코드는 그대로, 데이터만 바꾸기">
+    <p>분석 과정을 코드로 남겨 두면 새 데이터가 나와도 몇 번의 클릭으로 같은 분석을 다시 할 수 있어요. 손으로 표를 고치는 방식보다 소프트웨어로 분석하는 방식이 좋은 까닭이에요.</p>
+  </Callout>
+
+  <h2 id="wrap">정리</h2>
+  <Fill q="빈칸을 채워 오늘 배운 것을 정리해 보세요.">
+    <p>날짜에서 월-일만 글자로 뽑을 때는 dt.<Blank answer="strftime" label="첫째 빈칸" hint="string format time 을 줄인 이름이에요." />('%m-%d')를 써요. 같은 값끼리 묶어 평균을 낸 요약 표를 <Blank answer="피벗 테이블|피벗테이블|pivot_table|pivot table" label="둘째 빈칸" hint="엑셀에도 같은 이름의 기능이 있어요." />이라고 해요. 세 장소 가운데 모기 지수가 가장 높은 곳은 <Blank answer="수변부" label="셋째 빈칸" hint="하천 주변이에요." />예요.</p>
+  </Fill>
+  <p>다음 차시에는 장바구니 물가를 소비자물가지수로 분석해요.</p>
+</Lesson>

@@ -53,15 +53,15 @@ export const SYNTAX = {
   },
   's-analog-in': {
     title: 'analogRead 와 기준값',
-    body: '<code>analogRead(A0)</code>는 센서 값을 <b>0~1023</b>으로 읽어요. 우리 키트의 조도 센서 회로는 <b>어두울수록 값이 커요</b>. 밝을 때와 어두울 때 값을 직접 재고, 그 사이를 기준값으로 정해 <code>if (value &gt; LIMIT)</code>처럼 견줘요.',
-    code: 'int value = analogRead(A0);\nif (value > 600) {\n  digitalWrite(LED, HIGH);  // 어두우면 켜기\n} else {\n  digitalWrite(LED, LOW);\n}',
+    body: '<code>analogRead(A0)</code>는 센서 값을 <b>0~1023</b>으로 읽어요. 교과서의 조도 센서 회로(5V → 센서 → A0 → 10kΩ → GND)는 <b>어두울수록 값이 작아요</b>. 교과서는 기준값을 512로 두지만, 밝을 때와 어두울 때 값을 직접 재고 그 사이를 기준값으로 정해 <code>if (value &lt; LIMIT)</code>처럼 견줘요.',
+    code: 'int value = analogRead(A0);\nif (value < 512) {\n  digitalWrite(LED, HIGH);  // 어두우면 켜기\n} else {\n  digitalWrite(LED, LOW);\n}',
     q: '밝을 때 280, 어두울 때 820이 나왔어요. 기준값으로 알맞은 것은? (100 / 550 / 1000)', answer: '550',
     explain: '두 값의 가운데쯤이 알맞아요.',
   },
   's-map': {
     title: 'map 과 analogWrite',
     body: '<code>map(값, 원래최소, 원래최대, 새최소, 새최대)</code>는 한 범위의 값을 다른 범위의 같은 위치로 옮겨요. <code>analogWrite(핀, 0~255)</code>는 ~ 표시 핀(3, 5, 6, 9, 10, 11)에서 세기를 조절해요.',
-    code: 'int knob = analogRead(A1);           // 0~1023\nint bright = map(knob, 0, 1023, 0, 255);\nanalogWrite(9, bright);',
+    code: 'int knob = analogRead(A1);           // 0~1023\nint bright = map(knob, 0, 1023, 0, 255);\nanalogWrite(10, bright);',
     q: 'map(1023, 0, 1023, 0, 180) 의 결과는?', answer: '180',
     explain: '원래 범위의 끝은 새 범위의 끝으로 옮겨져요.',
   },
@@ -96,9 +96,9 @@ export const SYNTAX = {
   's-constrain': {
     title: 'constrain 으로 범위 가두기',
     body: '<code>constrain(값, 최솟값, 최댓값)</code>은 값이 범위를 벗어나면 끝값으로 잘라요. 센서 값을 map()으로 바꾸기 전에 쓰면, 결과가 정한 범위(예: 소리 높이, 밝기 0~255)를 벗어나지 않아요.',
-    code: 'value = constrain(value, 250, 900);\nint pitch = map(value, 250, 900, 262, 1047);',
-    q: 'constrain(1000, 250, 900) 의 결과는?', answer: '900',
-    explain: '최댓값 900보다 크니 900으로 잘려요.',
+    code: 'value = constrain(value, 250, 800);      // 어둠 250 ~ 밝음 800\nint pitch = map(value, 800, 250, 262, 1047); // 어두울수록 높은 소리',
+    q: 'constrain(1000, 250, 800) 의 결과는?', answer: '800',
+    explain: '최댓값 800보다 크니 800으로 잘려요.',
   },
   's-neopixel': {
     title: '네오픽셀 기본',
@@ -198,6 +198,110 @@ export const SYNTAX = {
     q: '많은 고전 문헌을 소프트웨어로 분석하는 연구 분야는? (디지털 ○○○)', answer: '인문학|디지털 인문학|디지털인문학',
     explain: '사람이 평생 읽어도 다 못 읽을 양의 문헌을 한꺼번에 살필 수 있어요.',
   },
+  "c-data-value": {
+    "kind": "개념",
+    "title": "데이터의 가치와 수집",
+    "body": "데이터는 많이 모아 분석할 때 <b>판단과 예측의 근거</b>가 돼요(예: 통화·택시 데이터로 정한 심야 버스 노선). 양과 질이 모두 좋아야 믿을 만한 결과가 나와요. 데이터는 설문·관측·실험으로 <b>직접 모으거나</b>, 이미 공개된 <b>공공 데이터</b>(공공데이터포털, 서울 열린데이터광장, 국가통계포털)와 <b>민간 데이터</b>(캐글, 데이콘)를 가져다 써요.",
+    "q": "정부나 공공 기관이 만들어 공개한 데이터를 무엇이라고 하나요?",
+    "answer": "공공 데이터|공공데이터",
+    "explain": "쓸 때는 공공누리 같은 이용 조건을 확인하고 출처를 밝혀요."
+  },
+  "c-analysis-steps": {
+    "kind": "개념",
+    "title": "데이터 분석의 네 단계",
+    "body": "<b>① 문제 이해</b>(무엇을 왜 알고 싶은지) → <b>② 데이터 준비</b>(수집과 전처리) → <b>③ 시각화 및 해석</b>(그래프로 흐름·관계를 찾고 뜻을 읽기) → <b>④ 활용 방안 탐색</b>(결과를 누가 어디에 쓸지). 시간에 따른 변화는 선, 항목 비교는 막대, 비율은 원, 두 값의 관계는 산점도로 그려요.",
+    "q": "수집한 데이터를 분석할 수 있게 다듬는 일을 무엇이라고 하나요?",
+    "answer": "전처리|데이터 전처리",
+    "explain": "② 데이터 준비 단계에서 해요. 실제 분석에서 가장 많은 시간이 드는 일이에요."
+  },
+  "c-preprocess": {
+    "kind": "개념",
+    "title": "결측치 · 중복치 · 이상치",
+    "body": "<b>결측치</b>는 비어 있는 값, <b>중복치</b>는 같은 대상이 두 번 이상 적힌 행, <b>이상치</b>는 다른 값과 동떨어진 값이에요. 지우거나 고치기 전에 <b>까닭을 확인</b>해요. 겉보기에 같아도 다른 날의 측정이면 중복이 아니고, 동떨어져도 진짜 값이면 이상치를 그대로 둬요.",
+    "q": "하루 걸음 수 7,200 / 8,100 / 81,000 가운데 이상치로 의심되는 값은?",
+    "answer": "81000|81,000",
+    "explain": "8,100을 잘못 적었을 수 있어요. 확인한 뒤 처리해요."
+  },
+  "s-pandas-read": {
+    "title": "read_csv · info · describe",
+    "body": "<code>pd.read_csv(주소 또는 파일)</code>로 CSV를 데이터 프레임으로 불러와요. <code>df.info()</code>는 행 수·열 이름·결측치가 아닌 값의 수·자료형을, <code>df.describe()</code>는 숫자 열의 개수·평균·표준 편차·최솟값·사분위수·최댓값을 보여 줘요. 코랩 셀은 <b>마지막 줄의 결과</b>만 표로 보여요.",
+    "code": "import pandas as pd\ndf = pd.read_csv('seaice.csv')\ndf.info()\ndf.describe()",
+    "q": "열 이름만 모아 보려면 df.○○○○○○○ 를 쓰나요?",
+    "answer": "columns",
+    "explain": "df.columns 예요. 열 이름 앞뒤의 빈칸 같은 함정을 찾을 때 써요."
+  },
+  "s-select": {
+    "title": "열 고르기 · 조건으로 행 고르기",
+    "body": "<code>df['열']</code>은 한 열, <code>df[['열1', '열2']]</code>는 여러 열이에요. <code>df[df['열'] == 값]</code>처럼 조건을 넣으면 맞는 행만 남아요. 조건 두 개는 \"그리고\" <code>&amp;</code>, \"또는\" <code>|</code>로 잇고 조건마다 괄호로 감싸요. 같은지 견줄 때는 <code>==</code>를 써요.",
+    "code": "df = df[(df['hemisphere'] == 'north') & (df['Month'] == 9)]",
+    "q": "\"북반구 또는 9월\"처럼 \"또는\"으로 이을 때 쓰는 기호는?",
+    "answer": "|",
+    "explain": "세로 막대(|)예요. \"그리고\"는 &예요."
+  },
+  "s-strip-drop": {
+    "title": "str.strip · isnull · duplicated · drop",
+    "body": "<code>df.columns.str.strip()</code>은 열 이름 앞뒤의 빈칸을 잘라요. <code>df.isnull().sum()</code>은 열마다 결측치 수, <code>df.duplicated().sum()</code>은 똑같은 행 수를 세요. <code>df.drop(columns=[…])</code>는 열을 지워요. 바꾼 결과는 <code>df = …</code>로 다시 담아야 남아요.",
+    "code": "df.columns = df.columns.str.strip()\nprint(df.isnull().sum())\ndf = df.drop(columns=['Day', 'Missing', 'Source Data'])",
+    "q": "'  Month'.strip() 의 결과는?",
+    "answer": "Month",
+    "explain": "앞뒤 빈칸만 사라져요."
+  },
+  "s-lineplot": {
+    "title": "seaborn lineplot · groupby",
+    "body": "<code>sns.lineplot(x='열', y='열', data=df)</code>는 선 그래프를 그려요. 같은 x에 값이 여러 개면 평균을 잇고 흩어진 정도를 옅은 띠로 그려요. <code>df.groupby('Year')['Extent'].mean()</code>은 연도별로 묶어 평균을 구해요. 눈금 간격은 <code>ticker.MultipleLocator(n)</code>으로 정해요.",
+    "code": "ax = sns.lineplot(x='Year', y='Extent', data=df)\nsep = df.groupby('Year')['Extent'].mean()",
+    "q": "같은 값끼리 묶어 평균·합계를 낼 때 쓰는 판다스 함수는?",
+    "answer": "groupby|groupby()",
+    "explain": "groupby('묶을 열')[계산할 열].mean() 꼴로 써요."
+  },
+  "s-encoding": {
+    "title": "encoding='CP949'",
+    "body": "글자를 숫자로 저장하는 규칙을 <b>인코딩</b>이라고 해요. 우리나라 공공 데이터 CSV는 'CP949'(확장 완성형)인 경우가 많아, <code>pd.read_csv(파일, encoding='CP949')</code>로 알려 줘야 한글이 깨지지 않아요. 알려 주지 않으면 UnicodeDecodeError 가 나기도 해요.",
+    "code": "df = pd.read_csv('seoul_mosquito.csv', encoding='CP949')",
+    "q": "판다스가 기본으로 쓰는 인코딩은? (U○○-8)",
+    "answer": "UTF-8|utf-8|UTF8|utf8",
+    "explain": "기본은 UTF-8이에요. 파일이 CP949면 꼭 알려 줘요."
+  },
+  "s-datetime": {
+    "title": "to_datetime · drop_duplicates",
+    "body": "<code>pd.to_datetime(열, format='%Y-%m-%d')</code>로 날짜 글자를 날짜 자료형으로 바꾸면 <code>.dt.year</code>로 연도를 꺼내고 <code>&lt; '2020-04-01'</code>처럼 날짜를 견줄 수 있어요. <code>df.drop_duplicates()</code>는 똑같은 행을 하나만 남겨요. 기준이 바뀐 값은 <code>df.loc[조건, 열] = …</code>로 고쳐요.",
+    "code": "df['날짜'] = pd.to_datetime(df['날짜'], format='%Y-%m-%d')\nearly = df['날짜'] < '2020-04-01'\ndf.loc[early, '값'] = df.loc[early, '값'] / 10",
+    "q": "날짜 자료형의 열에서 연도만 꺼낼 때 쓰는 것은? df['날짜'].dt.○○○○",
+    "answer": "year",
+    "explain": ".dt.month 는 월, .dt.day 는 일이에요."
+  },
+  "s-pivot": {
+    "title": "strftime · pivot_table",
+    "body": "<code>dt.strftime('%m-%d')</code>는 날짜를 '08-15' 같은 글자로 바꿔요. <code>df.pivot_table(index='월-일', values='값', aggfunc='mean')</code>은 같은 월-일끼리 묶어 여러 해의 평균을 낸 요약 표(피벗 테이블)를 만들어요. 해마다 되풀이되는 모양을 볼 때 좋아요.",
+    "code": "df['월-일'] = df['날짜'].dt.strftime('%m-%d')\ndf1 = df.pivot_table(index='월-일', values='값', aggfunc='mean').reset_index()",
+    "q": "pivot_table 에서 합계를 내려면 aggfunc 에 무엇을 쓰나요?",
+    "answer": "sum|'sum'",
+    "explain": "aggfunc='sum' 이에요. 평균은 'mean', 개수는 'count'예요."
+  },
+  "s-transpose": {
+    "title": "transpose · reset_index · to_numeric",
+    "body": "<code>df.transpose()</code>는 행과 열을 바꿔요. <code>df.reset_index()</code>는 행 이름을 열로 꺼내고 번호를 0부터 다시 매겨요. 글자(object)로 읽힌 숫자는 <code>pd.to_numeric(열, errors='coerce')</code>로 바꾸고, 바꿀 수 없는 '-' 같은 값은 빈 값(NaN)이 돼요.",
+    "code": "df = df.transpose()\ndf = df.reset_index().rename(columns={'index': '시기'})\ndf['쌀'] = pd.to_numeric(df['쌀'], errors='coerce')",
+    "q": "errors='coerce' 로 바꿀 때 '-' 는 무엇이 되나요?",
+    "answer": "NaN|nan|결측치|빈 값|빈값",
+    "explain": "빈 값(NaN)이 되어 계산과 그래프에서 빠져요. 0으로 두면 값이 떨어진 것처럼 보여요."
+  },
+  "s-plotly": {
+    "title": "plotly express · graph_objects",
+    "body": "<b>plotly</b> 그래프는 마우스를 올리면 값이 보이고, 범례로 선을 끄고 켜며, 드래그로 확대할 수 있어요. <code>px.line(df, x='시기', y='총지수')</code>는 한 줄로, <code>go.Figure()</code>와 <code>add_trace(go.Scatter(…))</code>는 선을 하나씩 더하며 그려요. 막대는 <code>px.bar</code>예요.",
+    "code": "import plotly.express as px\nfig = px.line(df, x='시기', y=['쌀', '달걀'])\nfig.show()",
+    "q": "plotly express 로 막대그래프를 그리는 함수는? px.○○○",
+    "answer": "bar|bar()",
+    "explain": "px.bar(x=…, y=…) 예요."
+  },
+  "c-data-ethics": {
+    "kind": "개념",
+    "title": "데이터를 정직하게 보여 주기",
+    "body": "같은 데이터도 세로축을 0이 아닌 값에서 시작하거나, 유리한 기간만 고르면 차이가 부풀려 보여요. 분석 결과를 알릴 때는 <b>출처와 기간</b>을 밝히고, 축을 정직하게 그리고, 연습용·가상 데이터를 실제처럼 말하지 않고, 개인을 알아볼 수 있는 정보를 지켜요.",
+    "q": "100.0과 100.5를 막대로 그릴 때 차이가 가장 커 보이는 세로축 시작값은? (0 또는 99.8)",
+    "answer": "99.8",
+    "explain": "축을 잘라 작은 차이를 몇 배로 보이게 하는 것은 보는 사람을 잘못 이끌 수 있어요."
+  },
 };
 export const PAGE_SYNTAX = {
   d01p1: ['c-orient'],
@@ -220,6 +324,47 @@ export const PAGE_SYNTAX = {
   d16p1: ['s-neopixel'],
   d16p2: ['s-edge'],
   d16p3: ['c-open-source'],
+  "d17p1": [
+    "c-data-value"
+  ],
+  "d18p1": [
+    "c-analysis-steps",
+    "c-preprocess"
+  ],
+  "d18p2": [
+    "s-pandas-read",
+    "s-select"
+  ],
+  "d19p1": [
+    "s-pandas-read"
+  ],
+  "d19p2": [
+    "s-strip-drop",
+    "s-select"
+  ],
+  "d19p3": [
+    "s-lineplot"
+  ],
+  "d20p1": [
+    "s-encoding"
+  ],
+  "d20p2": [
+    "s-datetime"
+  ],
+  "d20p3": [
+    "s-pivot"
+  ],
+  "d21p1": [
+    "s-transpose"
+  ],
+  "d21p2": [
+    "s-transpose",
+    "s-plotly"
+  ],
+  "d21p3": [
+    "s-plotly",
+    "c-data-ethics"
+  ],
 };
 export const CHALLENGE = {
   d08p1: {
@@ -242,7 +387,7 @@ export const CHALLENGE = {
   d10p1: {
     title: '보행자 버튼 신호등',
     task: '평소에는 자동차 신호(초록)만 켜져 있다가, 시리얼 모니터에 <b>p</b>를 보내면(보행자가 버튼을 누른 것) 초록 → 노랑(2초) → 빨강(5초, 보행자가 건너는 시간) → 다시 초록이 되는 신호등을 만들어요.',
-    starter: 'const int RED = 9;\nconst int YELLOW = 10;\nconst int GREEN = 11;\n\nvoid setup() {\n  Serial.begin(9600);\n  // 핀 정하기, 처음에는 초록\n}\n\nvoid loop() {\n  // p 를 받으면 차례대로\n}',
+    starter: 'const int RED = 9;\nconst int GREEN = 10;\nconst int YELLOW = 11;\n\nvoid setup() {\n  Serial.begin(9600);\n  // 핀 정하기, 처음에는 초록\n}\n\nvoid loop() {\n  // p 를 받으면 차례대로\n}',
     check: 'Serial.available/read, p 일 때만 순서 실행, 끝나면 초록으로 돌아오는가',
   },
   d11p1: {
@@ -263,7 +408,7 @@ export const CHALLENGE = {
   d14p1: {
     title: '곡 하나를 배열로 연주하기',
     task: '짧은 곡(학교종, 생일 축하 노래 앞부분 등)을 <b>음 배열</b>과 <b>길이 배열</b> 두 개로 적어, for 문으로 연주하는 스케치를 만들어요. 길이 배열에는 음마다 몇 밀리초 낼지 적어요.',
-    starter: 'const int BUZ = 8;\nint melody[] = {392, 392, 440, 440, 392, 392, 330};\nint beats[]  = {300, 300, 300, 300, 300, 300, 600};\n\nvoid setup() {\n  pinMode(BUZ, OUTPUT);\n}\n\nvoid loop() {\n  // for 로 melody[i] 를 beats[i] 동안\n}',
+    starter: 'const int BUZ = 13;\nint melody[] = {392, 392, 440, 440, 392, 392, 330};\nint beats[]  = {300, 300, 300, 300, 300, 300, 600};\n\nvoid setup() {\n  pinMode(BUZ, OUTPUT);\n}\n\nvoid loop() {\n  // for 로 melody[i] 를 beats[i] 동안\n}',
     check: '두 배열을 같은 번호로 함께 쓰기, 음 사이의 짧은 쉼, 곡이 알아볼 수 있는가',
   },
   d14p2: {
@@ -321,6 +466,70 @@ export const CHALLENGE = {
     task: '인문·사회·과학·예술 가운데 한 분야를 골라, 소프트웨어 융합으로 연구(작업) 방법이 바뀐 실제 사례 하나를 조사해요. <b>융합 전 방법 → 융합 뒤 방법 → 좋아진 점 → 남은 한계</b> 순서로 정리하고 출처를 적어요.',
     check: '실제 사례와 출처, 전과 후의 방법이 구체적인가, 한계까지 비판적으로 보았는가',
   },
+  "d17p1": {
+    "title": "데이터 하나로 세 가지 문제 풀기",
+    "task": "공공 데이터 하나를 골라(제공 기관, 주소), 서로 다른 세 사람(예: 학생, 가게 주인, 시청 공무원)이 이 데이터로 풀 수 있는 문제를 하나씩 적어요. 각 문제에 <b>어떤 속성</b>을 쓸지도 적어요.",
+    "check": "실제 데이터와 출처, 세 문제가 서로 다른 목적인가, 쓸 속성이 구체적인가"
+  },
+  "d18p1": {
+    "title": "잘못된 분석 고치기",
+    "task": "\"우리 반 친구들은 하루에 평균 1만 6천 걸음을 걷는다\"는 결론이 나왔어요. 데이터에 81,000(입력 실수)과 같은 학생이 두 번 들어 있었어요. 네 단계 가운데 어느 단계에서 무엇을 놓쳤는지, 어떻게 고치면 결론이 어떻게 바뀔지 적어요.",
+    "check": "놓친 단계(전처리)를 짚었는가, 처리 방법과 그 근거, 바뀐 결론의 방향"
+  },
+  "d18p2": {
+    "title": "도서관 데이터로 질문 세 개 풀기",
+    "task": "연습용 도서관 데이터로 ① 소설이 만화보다 많이 나간 달 ② 세 분야의 합계가 가장 많은 달 ③ 과학의 평균보다 많이 나간 달을 코드로 찾아요. 쓴 코드와 결과를 붙여 넣어요.",
+    "starter": "# ① 조건 고르기\n\n# ② 합계 열 만들고 정렬\n\n# ③ 평균보다 큰 행\n",
+    "check": "조건 고르기와 정렬을 알맞게 썼는가, 결과가 맞는가"
+  },
+  "d19p1": {
+    "title": "남극은 어떨까?",
+    "task": "seaice.csv 에서 <b>남반구(south)</b> 데이터만 골라 행 수를 세고, Extent 의 최솟값과 최댓값이 언제(연, 월)인지 찾아요. 북반구와 계절이 어떻게 다른지 적어요.",
+    "starter": "south = df[df['hemisphere'] == 'south']\n",
+    "check": "조건 고르기, 최솟값·최댓값의 시기 찾기(sort_values 또는 idxmin), 계절 차이 해석"
+  },
+  "d19p2": {
+    "title": "3월(겨울 최대)도 만들어 두기",
+    "task": "오늘과 같은 방법으로 <b>북반구 3월</b> 데이터만 남긴 표 <code>mar</code>를 따로 만들어요. 9월 표를 망가뜨리지 않도록 처음 불러온 데이터에서 시작해야 해요. 행 수와 쓴 코드를 적어요.",
+    "check": "원본에서 다시 시작했는가(변수 이름 구분), 조건이 알맞은가"
+  },
+  "d19p3": {
+    "title": "9월과 3월, 무엇이 더 빨리 줄까?",
+    "task": "9월(최소)과 3월(최대)의 연도별 평균을 한 그래프에 함께 그리고, 1979년에 견준 최근 해의 변화율(%)을 각각 계산해요. 어느 쪽이 더 크게 줄었는지와 그 뜻을 적어요.",
+    "check": "두 계열을 한 그래프에, 변화율 계산, 해석이 숫자에 근거하는가"
+  },
+  "d20p1": {
+    "title": "세 장소의 분포 견주기",
+    "task": "describe() 결과로 세 장소의 평균, 중앙값(50%), 최댓값을 표로 정리하고, 평균과 중앙값이 많이 다른 까닭을 데이터의 특징(0~1000 범위가 섞임)과 이어서 설명해요.",
+    "check": "표 정리, 평균과 중앙값의 차이를 범위 문제와 이었는가"
+  },
+  "d20p2": {
+    "title": "연도별 평균으로 전처리 확인하기",
+    "task": "전처리 <b>전</b>과 <b>후</b>에 연도별 수변부 평균을 각각 구해 견줘요(groupby(df['모기지수 발생일'].dt.year)). 전처리 전에는 2020년을 경계로 어떤 일이 보였고, 전처리 뒤에는 어떻게 바뀌었는지 적어요.",
+    "check": "전후 두 표, 2019→2020의 급변이 사라졌는지 확인, 해석"
+  },
+  "d20p3": {
+    "title": "세 장소를 한 그래프에",
+    "task": "피벗 테이블의 values 에 세 장소를 모두 넣어 월-일별 평균을 구하고, 세 장소를 한 그래프에 그려요. 장소마다 '주의(50)' 단계를 넘는 기간이 어떻게 다른지 적어요.",
+    "starter": "cols = ['모기지수(수변부)', '모기지수(주거지)', '모기지수(공원)']\ndf3 = df.pivot_table(index='월-일', values=cols, aggfunc='mean').reset_index()\n",
+    "check": "세 계열을 그렸는가, 기준선과 기간 비교, 장소 차이의 까닭"
+  },
+  "d21p1": {
+    "title": "변화율 표 만들기",
+    "task": "정리한 표에서 <b>2020.01</b>과 마지막 달의 값을 꺼내, 품목별로 몇 % 올랐는지 계산해 큰 순서로 정렬해요(아직 글자라면 먼저 숫자로 바꿔요). 가장 많이 오른 품목과 가장 적게 오른 품목을 적어요.",
+    "starter": "t = df.set_index('시기')\n# 숫자로 바꾼 뒤: (t.loc['2026.11'] / t.loc['2020.01'] * 100 - 100).sort_values()\n",
+    "check": "행 고르기, 변화율 계산과 정렬, 연습용 데이터임을 밝혔는가"
+  },
+  "d21p2": {
+    "title": "나만의 장바구니 그래프",
+    "task": "내가 자주 사는 품목 세 개를 골라(연습용 데이터 안에서) plotly 로 한 그래프에 그리고, 제목·축 이름을 붙여요. 세 품목 가운데 가장 크게 오르내린 품목과 그 시기를 적어요.",
+    "check": "plotly 그래프와 꾸밈(제목, 축), 변화 시기를 그래프에서 읽었는가"
+  },
+  "d21p3": {
+    "title": "정직한 그래프, 부풀린 그래프",
+    "task": "cpi_real.csv 의 총지수(2015~2025)를 ① 세로축을 0부터 ② 세로축을 80부터 시작하는 두 막대그래프로 그려요. 두 그래프가 주는 느낌의 차이를 적고, 발표할 때 어느 쪽을 쓸지 까닭과 함께 적어요.",
+    "check": "두 그래프, 축 설정, 윤리적 판단과 근거"
+  },
 };
 export const CH_HELP = {
   d08p1: {
@@ -340,8 +549,8 @@ export const CH_HELP = {
     example: "<p>if (c == 'p') {<br>&nbsp;&nbsp;초록 끄기 → 노랑 2초 → 빨강 5초 → ○○<br>}</p>",
   },
   d11p1: {
-    hints: ['세 상황(밝음, 어스름, 어둠)의 값을 시리얼 모니터로 먼저 재요. 어스름은 손을 센서 위 10cm쯤에 둬요.', '어두울수록 값이 크니 가장 큰 쪽부터 견줘요: if (value > 어둠기준) … else if (value > 어스름기준) … else …', '약하게 켤 때는 analogWrite(LED, 60) 처럼 ~ 표시 핀을 써요.'],
-    example: '<p>잰 값: 밝음 280, 어스름 560, 어둠 860 → 기준 ○○, ○○<br>if (value > ○○) analogWrite(LED, 255);<br>else if (value > ○○) analogWrite(LED, 60);<br>else analogWrite(LED, 0);</p>',
+    hints: ['세 상황(밝음, 어스름, 어둠)의 값을 시리얼 모니터로 먼저 재요. 어스름은 손을 센서 위 10cm쯤에 둬요.', '어두울수록 값이 작으니 가장 작은 쪽부터 견줘요: if (value < 어둠기준) … else if (value < 어스름기준) … else …', '약하게 켤 때는 analogWrite(LED, 60) 처럼 ~ 표시 핀을 써요.'],
+    example: '<p>잰 값: 밝음 820, 어스름 520, 어둠 230 → 기준 ○○, ○○<br>if (value < ○○) analogWrite(LED, 255);<br>else if (value < ○○) analogWrite(LED, 60);<br>else analogWrite(LED, 0);</p>',
   },
   d12p1: {
     hints: ['for (int a = 0; a <= 90; a++) 처럼 각도를 1씩 늘리며 bar.write(a) 를 해요.', '한 칸마다 delay(15) 정도를 두면 천천히 움직여요. 내려올 때는 a-- 로 거꾸로 돌려요.'],
@@ -356,8 +565,8 @@ export const CH_HELP = {
     example: '<p>for (int i = 0; i < ○○; i++) {<br>&nbsp;&nbsp;tone(BUZ, melody[i], beats[i]);<br>&nbsp;&nbsp;delay(beats[i] + 50);<br>}</p>',
   },
   d14p2: {
-    hints: ['Ⅱ-03-2 1차시(15차시)의 손잡이 악기에서 map(value, 0, 1024, 0, 8) 로 여덟 칸을 나눈 방법을 떠올려요.', '센서는 범위가 BRIGHT~DARK 이니 map(value, BRIGHT, DARK + 1, 0, 8) 처럼 써요. 먼저 constrain 으로 가둬요.'],
-    example: '<p>value = constrain(value, BRIGHT, DARK);<br>int n = map(value, BRIGHT, DARK + 1, 0, 8);<br>tone(BUZ, notes[○○]);</p>',
+    hints: ['Ⅱ-03-2 1차시(15차시)의 손잡이 악기에서 map(value, 0, 1024, 0, 8) 로 여덟 칸을 나눈 방법을 떠올려요.', '먼저 constrain(value, DARK, BRIGHT) 로 가두고, 어두운 정도 int d = BRIGHT - value; 를 구해요(밝으면 0, 어두울수록 커요). 그다음 map(d, 0, BRIGHT - DARK + 1, 0, 8) 로 여덟 칸을 나눠요.'],
+    example: '<p>value = constrain(value, DARK, BRIGHT);<br>int d = BRIGHT - value;<br>int n = map(d, 0, BRIGHT - DARK + 1, 0, 8);<br>tone(BUZ, notes[○○]);</p>',
   },
   d15p1: {
     hints: ['전역 변수 int pos = 0; 을 두고, loop() 마다 clear → pos 칸만 켜기 → show → delay 를 해요.', '다음 칸은 pos = (pos + 1) % 12; 로 바꾸면 11 다음에 0으로 돌아와요.', '꼬리는 (pos + 11) % 12 칸을 더 어두운 같은 색으로 켜요.'],
@@ -398,5 +607,92 @@ export const CH_HELP = {
   d07p1: {
     hints: ['검색어 예: "디지털 인문학 사례", "계산 과학 시뮬레이션 신약", "빅데이터 사회 조사", "미디어 아트 작가".', '전과 후를 같은 기준(시간, 다룰 수 있는 양, 정확도)으로 견주면 차이가 잘 보여요.'],
     example: '<p>분야: 과학<br>융합 전: 신약 후보를 하나씩 실험실에서 시험<br>융합 뒤: ○○<br>좋아진 점: ○○<br>남은 한계: 시뮬레이션 결과도 실제 임상 시험으로 확인해야 한다<br>출처: (주소)</p>',
+  },
+  "d17p1": {
+    "hints": [
+      "공공데이터포털에서 \"자전거\", \"급식\", \"미세먼지\"처럼 생활과 가까운 낱말로 검색해 봐요.",
+      "세 사람의 목적이 달라야 해요: 편리(학생), 돈(가게), 정책(공무원)."
+    ],
+    "example": "<p>데이터: 서울시 공공자전거 대여 이력(서울특별시)<br>학생: 등교 시간에 빈 자전거가 많은 대여소 찾기 — 대여소, 시간<br>가게 주인: ○○ — ○○<br>공무원: ○○ — ○○</p>"
+  },
+  "d18p1": {
+    "hints": [
+      "81,000은 다른 값보다 10배쯤 커요. 평균을 크게 끌어올려요.",
+      "같은 학생이 두 번 들어가면 그 학생의 값이 두 배로 반영돼요.",
+      "고친 뒤 평균을 다시 계산하면 결론이 어느 쪽으로 바뀔지 생각해 봐요."
+    ],
+    "example": "<p>놓친 단계: ② 데이터 준비(전처리)<br>고칠 점: 81,000 → 본인에게 확인 후 8,100으로, 중복 행 하나 지우기<br>바뀐 결론: 평균이 ○○쯤으로 내려간다</p>"
+  },
+  "d18p2": {
+    "hints": [
+      "① df[df['소설'] > df['만화']] 처럼 두 열을 견줄 수 있어요.",
+      "② df['합계'] 를 만든 뒤 sort_values('합계', ascending=False)",
+      "③ df[df['과학'] > df['과학'].mean()]"
+    ],
+    "example": "<p>df[df['과학'] > df['과학'].mean()]<br>→ 결과: ○월, ○월, …</p>"
+  },
+  "d19p1": {
+    "hints": [
+      "열 이름을 strip 하지 않았다면 df[' Month'] 처럼 빈칸까지 써야 해요. 다음 차시의 strip 을 먼저 해도 좋아요.",
+      "south.sort_values('     Extent') 의 첫 줄과 끝 줄을 보면 최솟값·최댓값의 날짜가 나와요."
+    ],
+    "example": "<p>남반구 행 수: ○○<br>최소: ○○년 ○월(남반구의 여름) / 최대: ○○년 ○월(남반구의 겨울)<br>북반구와 계절이 반대라서 …</p>"
+  },
+  "d19p2": {
+    "hints": [
+      "원본을 다시 불러와 raw 같은 다른 이름에 담아 두면 편해요: raw = pd.read_csv(url); raw.columns = raw.columns.str.strip()",
+      "mar = raw[(raw['hemisphere'] == 'north') & (raw['Month'] == 3)]"
+    ],
+    "example": "<p>mar = raw[(raw['hemisphere'] == 'north') & (raw['Month'] == ○)]<br>행 수: ○○</p>"
+  },
+  "d19p3": {
+    "hints": [
+      "sep = df.groupby('Year')['Extent'].mean(), m3 = mar.groupby('Year')['Extent'].mean() 를 각각 구해요.",
+      "plt.plot(sep.index, sep.values, label='9월'); plt.plot(m3.index, m3.values, label='3월'); plt.legend()",
+      "변화율 = (최근 해 − 1979년) ÷ 1979년 × 100. 크기(백만 ㎢)로도, 비율(%)로도 견줘 봐요."
+    ],
+    "example": "<p>9월: 1979년 7.05 → 2026년 4.81, ○○%<br>3월: 1979년 ○○ → 2026년 ○○, ○○%<br>해석: ○○</p>"
+  },
+  "d20p1": {
+    "hints": [
+      "describe() 의 mean 행과 50% 행을 함께 봐요.",
+      "아주 큰 값(0~1000 범위였던 때의 값)은 평균을 끌어올리지만 중앙값은 덜 움직여요."
+    ],
+    "example": "<table><tr><th></th><th>평균</th><th>중앙값</th><th>최댓값</th></tr><tr><td>수변부</td><td>○○</td><td>○○</td><td>○○</td></tr></table><p>평균이 중앙값보다 훨씬 큰 까닭: ○○</p>"
+  },
+  "d20p2": {
+    "hints": [
+      "전처리 전 표는 데이터를 다시 불러와 날짜만 바꾼 뒤 구해요.",
+      "df.groupby(df['모기지수 발생일'].dt.year)['모기지수(수변부)'].mean().round(1)"
+    ],
+    "example": "<p>전처리 전: 2019년 ○○ → 2020년 ○○ (갑자기 1/10로)<br>전처리 후: 2019년 ○○ → 2020년 ○○ (비슷)</p>"
+  },
+  "d20p3": {
+    "hints": [
+      "df3.plot(x='월-일', figsize=(15, 5)) 한 줄로도 세 선을 그릴 수 있어요.",
+      "df3[df3['모기지수(공원)'] >= 50] 처럼 장소마다 기간을 찾아요."
+    ],
+    "example": "<p>주의 단계를 넘는 기간: 수변부 ○월 ○일~○월 ○일, 공원 ○○, 주거지 ○○<br>까닭: ○○</p>"
+  },
+  "d21p1": {
+    "hints": [
+      "먼저 2차시의 to_numeric 반복문을 실행해 숫자로 바꿔요.",
+      "t.loc['2026.11'] 은 그달의 모든 품목 값이에요. 두 달을 나누면 품목별로 한 번에 계산돼요."
+    ],
+    "example": "<p>가장 많이 오른 품목: ○○(○○%)<br>가장 적게 오른 품목: ○○(○○%)<br>(연습용 가상 데이터의 결과)</p>"
+  },
+  "d21p2": {
+    "hints": [
+      "px.line(df, x='시기', y=['라면', '우유', '떡볶이'], title='…')",
+      "축 이름은 fig.update_layout(xaxis_title='시기', yaxis_title='지수(2020=100)')"
+    ],
+    "example": "<p>fig = px.line(df, x='시기', y=[○○, ○○, ○○], title='나의 장바구니(연습용)')<br>가장 크게 오르내린 품목: ○○, 시기: ○○</p>"
+  },
+  "d21p3": {
+    "hints": [
+      "total = r.loc['소비자물가 총지수(2025=100)']",
+      "px.bar(x=total.index, y=total.values) 를 두 번 그리고, 두 번째는 fig.update_yaxes(range=[80, 101])"
+    ],
+    "example": "<p>0부터: 10년 동안 조금씩 오른 느낌<br>80부터: ○○<br>발표할 때 쓸 것: ○○, 까닭: ○○</p>"
   },
 };

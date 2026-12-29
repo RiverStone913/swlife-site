@@ -1,0 +1,109 @@
+---
+import Lesson from '../../../layouts/Lesson.astro';
+import Callout from '../../../components/Callout.astro';
+import Quiz from '../../../components/Quiz.astro';
+import Short from '../../../components/Short.astro';
+import Fill from '../../../components/Fill.astro';
+import Blank from '../../../components/Blank.astro';
+import Memo from '../../../components/Memo.astro';
+import Activity from '../../../components/Activity.astro';
+import CodeBox from '../../../components/CodeBox.astro';
+
+const goals = [
+  '북극 해빙 면적을 기후 변화의 지표로 분석하는 까닭을 설명하고 문제를 정의할 수 있다.',
+  '북극 해빙 면적 데이터를 수집하여 코랩에서 불러올 수 있다.',
+  '데이터의 속성과 기본 정보를 확인할 수 있다.',
+];
+
+const c0 = `# 그래프에 한글이 나오게 하기 (노트를 열 때마다 한 번)
+!pip install koreanize-matplotlib -q
+import koreanize_matplotlib`;
+
+const c1 = `import pandas as pd
+
+url = 'https://riverstone913.github.io/swlife-site/data/seaice.csv'
+df = pd.«read_csv»(url)    # 인터넷 주소의 CSV 파일을 데이터 프레임으로 불러와요
+df`;
+
+const c1b = `from google.colab import files
+uploaded = files.upload()          # [파일 선택]을 눌러 내려받은 seaice.csv 를 올려요
+
+import pandas as pd
+df = pd.read_csv('seaice.csv')     # 올린 파일 이름을 그대로 써요
+df`;
+
+const c2 = `df.«info»()        # 행과 열의 수, 열 이름, 결측치가 아닌 값의 수, 자료형`;
+
+const c3 = `df.describe()     # 숫자 열의 요약 통계`;
+
+const c4 = `df.«columns»       # 열 이름만 모아 보기`;
+---
+<Lesson day={19} period={1} goals={goals}>
+  <h2 id="open">생각 깨우기: 북극의 얼음이 줄면 무슨 일이 생길까?</h2>
+  <p>북극해에는 바닷물이 얼어서 생긴 얼음, <strong>해빙</strong>이 떠 있어요. 하얀 해빙은 햇빛을 거울처럼 되돌려 보내 지구를 식혀 주는데, 해빙이 녹으면 검푸른 바다가 드러나 햇빛을 더 많이 흡수해요. 그러면 바다가 더 데워지고 얼음은 더 녹아요. 그래서 북극 해빙의 넓이는 <strong>지구 온난화를 가늠하는 지표</strong>로 쓰여요.</p>
+  <Memo id="d19p1-think" label="북극 해빙이 줄고 있는지 알아보려면 어떤 데이터가 필요할까요? 떠오르는 것을 적어 보세요." rows={2} placeholder="예: 날짜별 얼음 넓이, 어느 반구인지" />
+
+  <h2 id="problem">1단계: 문제 이해</h2>
+  <p>북극 해빙은 해마다 겨울(3월쯤)에 가장 넓고, 여름이 끝나는 <strong>9월</strong>쯤에 가장 좁아요. 9월의 넓이를 해마다 견주면 "여름 동안 얼음이 얼마나 살아남는지"가 어떻게 변했는지 알 수 있어요.</p>
+  <Callout title="문제 정의">
+    <p>북극 해빙 면적 데이터를 수집·분석하여, 1979년부터 지금까지 <strong>9월의 북극 해빙 면적</strong>이 어떻게 변했는지 알아보자.</p>
+  </Callout>
+  <Quiz q="해마다 견줄 때 9월 데이터를 쓰는 가장 알맞은 까닭은?" options={['9월이 데이터가 가장 많아서', '해빙이 가장 좁아지는 때라, 여름 동안 얼마나 녹았는지 해마다 같은 기준으로 견줄 수 있어서', '9월에만 위성이 관측해서']} answer={1}>
+    계절에 따라 넓이가 크게 바뀌니, 해마다 <strong>같은 시기</strong>끼리 견줘야 해요. 겨울 최대(3월)와 여름 최소(9월) 가운데, 온난화의 영향이 더 뚜렷하게 드러나는 9월을 골라요.
+  </Quiz>
+
+  <h2 id="collect">2단계: 데이터 준비 ① 데이터 수집</h2>
+  <p>북극 해빙 면적은 미국 <strong>국립설빙데이터센터(NSIDC)</strong>가 인공위성으로 1978년부터 관측해 공개해요. 교과서처럼 캐글(kaggle.com)의 Datasets에서 'sea ice'로 검색해 내려받을 수도 있어요. 캐글은 검색어의 띄어쓰기에 따라 결과가 달라지니 'sea ice', 'seaice'를 모두 넣어 봐요.</p>
+  <p>우리 사이트에는 NSIDC의 해빙 지수(Sea Ice Index, 버전 4) 일별 자료를 교과서의 캐글 파일과 <strong>같은 모양</strong>으로 정리한 <code>seaice.csv</code>를 올려 두었어요. 1978년 10월부터 2026년 12월까지의 <strong>실제 관측값</strong>이에요.</p>
+  <Callout title="데이터 출처">
+    <p>Fetterer, F. 외 (2025). Sea Ice Index (G02135, Version 4). 미국 국립설빙데이터센터(NSIDC). 출처를 밝히면 자유롭게 쓸 수 있어요. 발표 자료에도 이 출처를 적어요.</p>
+  </Callout>
+
+  <h2 id="load">데이터 불러오기</h2>
+  <Activity title="코랩에서 seaice.csv 불러오기" time="약 10분" kind="실습">
+    <ol>
+      <li>새 노트를 만들고 이름을 <code>소생_빙하분석</code>으로 바꿔요.</li>
+      <li>한글 글꼴 코드를 먼저 실행하고, 이어서 데이터를 불러와요.</li>
+    </ol>
+    <CodeBox title="한글 글꼴 준비" code={c0} />
+    <CodeBox blanks title="방법 1: 사이트 주소로 불러오기" code={c1} />
+    <p>캐글이나 NSIDC에서 직접 내려받은 파일을 쓰고 싶다면 방법 2처럼 파일을 올려요. 파일 이름을 <code>seaice.csv</code>로 바꿔 두면 편해요.</p>
+    <CodeBox title="방법 2: 내 컴퓨터의 파일 올리기" code={c1b} />
+  </Activity>
+
+  <h2 id="attr">속성 알아보기</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>속성</th><th>뜻</th></tr></thead>
+      <tbody>
+        <tr><th>Year, Month, Day</th><td>관측한 연, 월, 일</td></tr>
+        <tr><th>Extent</th><td>해빙 면적(백만 km²). 얼음이 15% 이상 덮인 바다의 넓이</td></tr>
+        <tr><th>Missing</th><td>관측하지 못한 넓이(백만 km²). 거의 모두 0</td></tr>
+        <tr><th>Source Data</th><td>원자료(위성 자료)의 이름</td></tr>
+        <tr><th>hemisphere</th><td>반구: north(북반구, 북극), south(남반구, 남극)</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <CodeBox blanks title="전체 정보 확인" code={c2} />
+  <Short q="info() 결과에서 이 데이터는 모두 몇 행(entries)인가요? 숫자만 적어요." answer="31888|31,888" hints={['결과의 두 번째 줄 RangeIndex: ○○ entries 를 봐요.']}>
+    <p slot="explain">31,888행이에요. 북반구와 남반구가 날짜마다 한 줄씩 있어서, 날짜 수의 약 두 배예요. 1987년 8월까지는 위성이 이틀에 한 번 관측해서 날짜가 띄엄띄엄 있어요.</p>
+  </Short>
+  <Quiz q="info() 결과에서 모든 열의 Non-Null Count 가 31888 로 같아요. 이것이 뜻하는 것은?" options={['중복된 행이 없다', '비어 있는 값(결측치)이 없다', '이상치가 없다']} answer={1}>
+    Non-Null Count 는 비어 있지 않은 값의 수예요. 행 수와 같으면 그 열에 결측치가 없어요. 중복치와 이상치는 따로 확인해야 해요.
+  </Quiz>
+  <CodeBox title="요약 통계" code={c3} />
+  <Memo id="d19p1-describe" label="describe() 결과에서 Extent 의 최솟값과 최댓값을 적고, 왜 이렇게 차이가 클지 생각해 적어 보세요." rows={2} placeholder="힌트: 북반구와 남반구, 여름과 겨울이 모두 섞여 있어요." />
+
+  <h2 id="col">열 이름 들여다보기</h2>
+  <CodeBox blanks title="열 이름 보기" code={c4} />
+  <p>결과를 자세히 보면 <code>' Month'</code>, <code>'     Extent'</code>처럼 열 이름 앞에 <strong>빈칸</strong>이 들어 있어요. 이대로면 <code>df['Extent']</code>라고 써도 열을 찾지 못해 오류가 나요. 다음 차시에 이것부터 다듬어요.</p>
+  <Quiz q="df['Extent'] 를 실행했을 때 KeyError 가 나는 까닭은?" options={['Extent 열이 없어서', '실제 열 이름은 앞에 빈칸이 붙은 "     Extent" 여서', '숫자 열이라서']} answer={1}>
+    컴퓨터에게 빈칸도 글자예요. 'Extent'와 '     Extent'는 다른 이름이에요. 실제 데이터에는 이런 작은 함정이 많아서, 전처리가 꼭 필요해요.
+  </Quiz>
+
+  <h2 id="wrap">정리</h2>
+  <Fill q="빈칸을 채워 오늘 배운 것을 정리해 보세요.">
+    <p>북극 해빙은 해마다 <Blank answer="9월|9" label="첫째 빈칸" hint="여름이 끝날 무렵이에요." />에 가장 좁아져요. 해빙 면적 데이터는 미국 국립설빙데이터센터에서 인공위성으로 관측해 공개해요. CSV 파일은 판다스의 <Blank answer="read_csv" label="둘째 빈칸" hint="'CSV를 읽다'를 밑줄로 이은 함수예요." />()로 불러오고, 행 수·열 이름·결측치는 <Blank answer="info" label="셋째 빈칸" hint="information의 앞 네 글자예요." />()로 확인해요.</p>
+  </Fill>
+  <p>다음 차시에는 이 데이터를 9월 북극 데이터만 남도록 전처리해요. 오늘 만든 노트를 그대로 이어서 써요.</p>
+</Lesson>

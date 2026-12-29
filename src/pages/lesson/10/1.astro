@@ -16,8 +16,8 @@ const goals = [
 ];
 
 const traffic = String.raw`const int RED = 9;      // 빨강 LED는 9번 핀
-const int YELLOW = 10;  // 노랑 LED는 10번 핀
-const int GREEN = 11;   // 초록 LED는 11번 핀
+const int GREEN = 10;   // 초록 LED는 10번 핀
+const int YELLOW = 11;  // 노랑 LED는 11번 핀
 
 void setup() {
   pinMode(RED, OUTPUT);
@@ -47,7 +47,7 @@ const flash = String.raw`  for (int i = 0; i < 3; i++) {   // 아래 네 줄을 
   }`;
 
 const serial = String.raw`const int RED = 9;
-const int GREEN = 11;
+const int GREEN = 10;
 
 void setup() {
   Serial.begin(9600);           // PC와 이야기를 시작해요(빠르기 9600)
@@ -86,7 +86,7 @@ void loop() {
   </Order>
 
   <h2 id="circuit">회로: LED 세 개</h2>
-  <p>지난 시간처럼 LED마다 330Ω 저항을 하나씩 달아 <strong>빨강은 9번, 노랑은 10번, 초록은 11번</strong> 핀에 이어요. 짧은 다리(−)는 모두 브레드보드의 − 줄에 모으고, 그 줄을 GND에 하나로 이어요.</p>
+  <p>지난 시간처럼 LED마다 330Ω 저항을 하나씩 달아 <strong>빨강은 9번, 초록은 10번, 노랑은 11번</strong> 핀에 이어요. 짧은 다리(−)는 모두 브레드보드의 − 줄에 모으고, 그 줄을 GND에 하나로 이어요.</p>
   <Callout type="warn" title="연결은 USB를 뽑고">
     <p>회로를 바꿀 때는 늘 USB를 먼저 뽑아요. 다 연결하면 짝과 함께 핀 번호를 소리 내어 확인한 뒤 꽂아요.</p>
   </Callout>
@@ -115,7 +115,7 @@ void loop() {
   <CodeBox lang="c" code={serial} blanks title="시리얼로 신호 바꾸기" />
   <p><strong>기대하는 동작</strong>: 시리얼 모니터 입력 칸에 <code>g</code>를 보내면 초록, <code>r</code>을 보내면 빨강이 켜지고, 모니터에 "초록"/"빨강"이 나와요. 모니터 오른쪽 아래의 속도가 <strong>9600</strong>인지 확인해요.</p>
   <Quiz q="'y'를 보내면 노랑이 켜지게 하려면 무엇을 더해야 할까요?" options={['YELLOW 핀 이름과 pinMode, 그리고 c == \'y\' 일 때 노랑을 켜는 else if', 'Serial.begin(9600) 을 하나 더', 'delay(2000) 만 더하기']} answer={0}>
-    노랑을 쓰려면 핀 이름을 정하고(const int YELLOW = 10), setup()에서 출력으로 정하고, 받은 글자가 'y'일 때 할 일을 else if 로 더해요.
+    노랑을 쓰려면 핀 이름을 정하고(const int YELLOW = 11), setup()에서 출력으로 정하고, 받은 글자가 'y'일 때 할 일을 else if 로 더해요.
   </Quiz>
 
   <h2 id="wrap">정리</h2>

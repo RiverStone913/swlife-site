@@ -1,0 +1,100 @@
+---
+import Lesson from '../../../layouts/Lesson.astro';
+import Callout from '../../../components/Callout.astro';
+import Quiz from '../../../components/Quiz.astro';
+import Fill from '../../../components/Fill.astro';
+import Blank from '../../../components/Blank.astro';
+import Memo from '../../../components/Memo.astro';
+import Activity from '../../../components/Activity.astro';
+
+const goals = [
+  '데이터 분석의 네 단계(문제 이해, 데이터 준비, 시각화 및 해석, 활용 방안 탐색)를 설명할 수 있다.',
+  '결측치, 중복치, 이상치를 찾아 어떻게 처리할지 판단할 수 있다.',
+  '목적에 맞는 시각화 방법을 고를 수 있다.',
+];
+---
+<Lesson day={18} period={1} goals={goals}>
+  <h2 id="open">생각 열기: 셀카 분석은 어떻게 할까?</h2>
+  <p>지난 시간의 셀카 데이터로 "도시마다 셀카를 찍는 방식이 다를까?"라는 질문에 답하려면 무엇부터 해야 할까요? 무작정 사진을 모으면, 모은 뒤에 무엇을 봐야 할지 몰라 헤매게 돼요. 데이터 분석은 정해진 <strong>단계</strong>를 따라가면 길을 잃지 않아요.</p>
+
+  <h2 id="steps">데이터 분석의 네 단계</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>단계</th><th>하는 일</th><th>셀카 예</th></tr></thead>
+      <tbody>
+        <tr><th>1 문제 이해</th><td>무엇을 알고 싶은지, 왜 알아야 하는지 분명히 정한다</td><td>도시마다 셀카의 얼굴 각도와 표정이 다를까?</td></tr>
+        <tr><th>2 데이터 준비</th><td><strong>수집</strong>: 필요한 데이터를 모은다<br /><strong>전처리</strong>: 분석할 수 있게 다듬는다</td><td>도시별 셀카를 모으고, 셀카가 아닌 사진·같은 사진·흐린 사진을 뺀다</td></tr>
+        <tr><th>3 시각화 및 해석</th><td>그래프로 그려 관계나 흐름을 찾고 뜻을 읽는다</td><td>도시별 머리 기울기 평균을 막대그래프로 견준다</td></tr>
+        <tr><th>4 활용 방안 탐색</th><td>결과를 어디에 어떻게 쓸지 정한다</td><td>사진 앱의 도시별 추천 필터, 여행 홍보물</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <Quiz q="'우리 학교 매점에서 어떤 간식을 더 들여놓을까?'를 분석할 때, 가장 먼저 할 일은?" options={['판매 기록을 막대그래프로 그린다', '무엇을 기준으로 "더 들여놓을" 간식을 정할지(많이 팔림? 금방 품절?) 문제를 분명히 한다', '빠진 기록을 지운다']} answer={1}>
+    문제가 분명해야 어떤 데이터를 모을지, 무엇을 그래프로 그릴지가 정해져요. 1단계 <strong>문제 이해</strong>가 나머지 단계의 방향을 잡아요.
+  </Quiz>
+
+  <h2 id="prep">데이터 준비: 전처리가 왜 필요할까?</h2>
+  <p>모은 데이터는 대부분 그대로 쓸 수 없어요. 아래는 어느 반 학생들의 하루 걸음 수를 모은 표(연습용)예요.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>번호</th><th>이름</th><th>걸음 수</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>가람</td><td>7,200</td></tr>
+        <tr><td>2</td><td>나래</td><td>(빈칸)</td></tr>
+        <tr><td>3</td><td>다온</td><td>8,100</td></tr>
+        <tr><td>3</td><td>다온</td><td>8,100</td></tr>
+        <tr><td>4</td><td>라희</td><td>81,000</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>문제</th><th>뜻</th><th>표에서</th><th>흔한 처리</th></tr></thead>
+      <tbody>
+        <tr><th>결측치</th><td>값이 비어 있음</td><td>나래</td><td>그 행을 빼거나, 평균 등으로 채움</td></tr>
+        <tr><th>중복치</th><td>같은 행이 두 번 이상 있음</td><td>다온</td><td>하나만 남기고 지움</td></tr>
+        <tr><th>이상치</th><td>다른 값과 동떨어진 값</td><td>라희 81,000</td><td>까닭을 확인한 뒤 고치거나 뺌(진짜 값이면 둠)</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <Quiz q="라희의 81,000걸음은 어떻게 처리하는 것이 가장 알맞을까요?" options={['무조건 지운다', '8,100을 잘못 적은 것인지 라희에게 확인하고, 실수면 고친다', '평균을 높여 주니 그대로 둔다']} answer={1}>
+    이상치는 입력 실수일 수도, 마라톤을 한 날처럼 진짜 값일 수도 있어요. <strong>까닭을 확인한 뒤</strong> 처리해요. 이번 단원의 분석에서도 데이터를 바꿀 때마다 "왜 이렇게 바꾸는지"를 함께 적어요.
+  </Quiz>
+  <Callout title="좋은 데이터가 좋은 결론을 만들어요">
+    <p>분석 방법이 아무리 뛰어나도 데이터가 엉망이면 결론도 엉망이 돼요. 그래서 실제 분석에서는 전처리에 가장 많은 시간을 써요. 다만 데이터를 너무 많이 지우면 남은 데이터가 현상을 제대로 보여 주지 못하니, <strong>되도록 적게 잃으면서</strong> 다듬어요.</p>
+  </Callout>
+
+  <h2 id="viz">시각화: 목적에 맞는 그래프 고르기</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>그래프</th><th>잘 보여 주는 것</th><th>예</th></tr></thead>
+      <tbody>
+        <tr><th>선 그래프</th><td>시간에 따른 변화(흐름)</td><td>해마다 바뀌는 기온</td></tr>
+        <tr><th>막대그래프</th><td>항목끼리 크기 비교</td><td>반별 도서 대출 수</td></tr>
+        <tr><th>원 그래프</th><td>전체에서 차지하는 비율</td><td>급식 메뉴 선호 비율</td></tr>
+        <tr><th>산점도</th><td>두 값 사이의 관계</td><td>공부 시간과 점수</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <Quiz q="'1980년부터 올해까지 북극 해빙 면적이 어떻게 변했는가'를 보이기에 가장 알맞은 그래프는?" options={['원 그래프', '선 그래프', '산점도']} answer={1}>
+    해마다의 변화, 곧 <strong>시간의 흐름</strong>을 보일 때는 선 그래프가 알맞아요. 다음 소단원에서 실제로 그려 봐요.
+  </Quiz>
+  <Quiz q="'우리 반 친구들의 통학 수단(도보, 버스, 자전거, 차)이 각각 몇 %인가'를 보이기에 가장 알맞은 그래프는?" options={['원 그래프', '선 그래프', '산점도']} answer={0}>
+    전체 가운데 각 항목이 차지하는 <strong>비율</strong>은 원 그래프(또는 비율 막대)로 보여요.
+  </Quiz>
+
+  <h2 id="plan">나만의 분석 계획 세우기</h2>
+  <Activity title="네 단계로 분석 계획 짜기" time="약 12분" kind="개인 활동">
+    <p>지난 시간에 찾은 데이터나 평소 궁금했던 현상 하나를 골라, 네 단계로 계획을 세워요. 실제로 분석하지 않아도 돼요.</p>
+    <Memo id="d18p1-plan" label="나의 분석 계획" rows={6} placeholder={`1 문제 이해(알고 싶은 것과 까닭):
+2 데이터 준비(어디서 어떤 데이터를, 어떤 전처리가 필요할지):
+3 시각화 및 해석(어떤 그래프로 무엇을 볼지):
+4 활용 방안(결과를 누가 어디에 쓸지):`} />
+  </Activity>
+
+  <h2 id="wrap">정리</h2>
+  <Fill q="빈칸을 채워 오늘 배운 것을 정리해 보세요.">
+    <p>데이터 분석은 문제 이해 → 데이터 준비 → 시각화 및 해석 → <Blank answer="활용 방안 탐색|활용방안탐색|활용 방안" label="첫째 빈칸" hint="결과를 어디에 쓸지 찾는 단계예요." /> 순서로 해요. 값이 비어 있는 것을 <Blank answer="결측치" label="둘째 빈칸" hint="'빠질 결(缺)'이 들어가요." />, 다른 값과 동떨어진 값을 <Blank answer="이상치" label="셋째 빈칸" hint="'다를 이(異)'가 들어가요." />라고 해요. 시간에 따른 변화는 <Blank answer="선 그래프|선그래프|꺾은선 그래프|꺾은선그래프" label="넷째 빈칸" hint="점을 선으로 이은 그래프예요." />로 보여요.</p>
+  </Fill>
+  <p>다음 차시에는 구글 코랩과 판다스를 다시 꺼내, 이번 단원에서 쓸 코드를 연습해요.</p>
+</Lesson>

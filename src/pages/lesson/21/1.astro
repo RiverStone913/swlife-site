@@ -1,0 +1,110 @@
+---
+import Lesson from '../../../layouts/Lesson.astro';
+import Callout from '../../../components/Callout.astro';
+import Quiz from '../../../components/Quiz.astro';
+import Short from '../../../components/Short.astro';
+import Fill from '../../../components/Fill.astro';
+import Blank from '../../../components/Blank.astro';
+import Memo from '../../../components/Memo.astro';
+import Activity from '../../../components/Activity.astro';
+import Order from '../../../components/Order.astro';
+import CodeBox from '../../../components/CodeBox.astro';
+
+const goals = [
+  '소비자물가지수의 뜻을 알고 분석할 문제를 정의할 수 있다.',
+  '국가통계포털에서 품목별 소비자물가지수 데이터를 수집할 수 있다.',
+  '행과 열을 바꾸고 속성 이름을 정리해 분석하기 좋은 모양으로 만들 수 있다.',
+];
+
+const c0 = `# 그래프에 한글이 나오게 하기 (노트를 열 때마다 한 번)
+!pip install koreanize-matplotlib -q
+import koreanize_matplotlib`;
+
+const c1 = `import pandas as pd
+
+url = 'https://riverstone913.github.io/swlife-site/data/practice/consumer_price.csv'
+df = pd.read_csv(url, encoding='CP949')
+df`;
+
+const c1b = `from google.colab import files
+uploaded = files.upload()        # 내려받은 파일 이름을 consumer_price.csv 로 바꿔 올려요
+
+import pandas as pd
+df = pd.read_csv('consumer_price.csv', encoding='CP949')
+df`;
+
+const c2 = `df = df.«transpose»()        # 행과 열을 바꿔요
+df = df.drop(df.index[«0»])   # 첫 행('시도별', 값은 모두 '전국')은 필요 없으니 지워요
+df`;
+
+const c3 = `df.columns = df.loc[«'품목별'»]   # '품목별' 행(총지수, 쌀, 달걀, …)을 열 이름으로
+df = df.drop('품목별')            # 열 이름으로 올렸으니 그 행은 지워요
+df.columns.name = None            # 열 이름 위에 남은 '품목별' 꼬리표를 지워요
+df = df.«reset_index»().rename(columns={'index': «'시기'»})   # 행 이름(2010.01 …)을 '시기' 열로 꺼내요
+df`;
+---
+<Lesson day={21} period={1} goals={goals}>
+  <h2 id="open">생각 깨우기: "요즘 물가가 올랐다"는 말, 얼마나 올랐을까?</h2>
+  <p>떡볶이 한 접시, 라면 한 봉지 값이 예전보다 올랐다는 이야기를 자주 들어요. 그런데 "얼마나" 올랐는지, 모든 물건이 똑같이 올랐는지는 느낌만으로는 알 수 없어요. 나라에서 발표하는 <strong>소비자물가지수</strong>로 확인해 봐요.</p>
+
+  <h2 id="cpi">소비자물가지수란?</h2>
+  <p><strong>소비자물가지수</strong>는 가정에서 자주 사는 상품과 서비스(쌀, 달걀, 버스비, 전기료 등 450여 개)의 가격 변화를 하나의 숫자로 나타낸 지표예요. 통계청이 매달 발표해요. 어느 한 시기(<strong>기준 시점</strong>)의 값을 100으로 놓고 견줘요.</p>
+  <ul>
+    <li>기준 시점이 2020년이면 2020년 평균 가격 = <strong>100</strong> (통계청은 몇 년마다 기준을 바꾸며, 지금은 2025년)</li>
+    <li>어느 달의 지수가 115면 → 기준 시점보다 <strong>15% 비싸졌다</strong>는 뜻</li>
+    <li>품목별 지수도 있어서 "쌀은 얼마나, 달걀은 얼마나"를 따로 볼 수 있어요</li>
+  </ul>
+  <Quiz q="기준 시점(=100)이 2020년일 때, 어느 달 라면의 지수가 90이라면?" options={['라면 한 봉지가 90원이다', '그달 라면값이 2020년 평균보다 10% 쌌다', '라면이 90개 팔렸다']} answer={1}>
+    지수는 가격 자체가 아니라 <strong>기준과 견준 비율</strong>이에요. 100보다 작으면 기준 시점보다 쌌다는 뜻이에요.
+  </Quiz>
+  <Callout title="문제 정의">
+    <p>품목별 소비자물가지수 데이터를 수집·분석하여 <strong>우리 생활과 가까운 품목들의 가격이 어떻게 변했는지</strong> 알아보자.</p>
+  </Callout>
+
+  <h2 id="collect">2단계: 데이터 준비 ① 데이터 수집</h2>
+  <Activity title="국가통계포털에서 내려받는 방법 알아보기" time="약 10분" kind="탐색">
+    <ol>
+      <li>국가통계포털(kosis.kr)에 들어가 <strong>'품목별 소비자물가지수'</strong>를 검색하고, 품목별 소비자물가지수 통계표를 열어요. 기준 시점은 몇 년마다 바뀌는데, 지금은 <strong>2025=100</strong>이에요(교과서는 2020=100).</li>
+      <li>오른쪽 위의 [조회 설정]에서 <strong>품목</strong>(총지수, 쌀, 달걀 등 궁금한 것)과 <strong>시점</strong>(월, 원하는 기간)을 골라요.</li>
+      <li>[다운로드]에서 파일 형태를 <strong>CSV</strong>로 골라 내려받고, 파일 이름을 <code>consumer_price.csv</code>로 바꿔요.</li>
+    </ol>
+    <Memo id="d21p1-kosis" label="통계표에서 고른 품목과 기간을 적어 두세요. 3차시(32차시)에 실제 데이터로 다시 분석할 때 써요." rows={2} />
+  </Activity>
+  <Callout type="warn" title="이 사이트의 consumer_price.csv 는 연습용 가상 데이터예요">
+    <p>국가통계포털에서 내려받은 파일과 <strong>모양(열 배치, 인코딩, '-' 표시)이 같게</strong> 만든 연습용 파일이에요. 2010년 1월~2026년 11월, 10개 품목이 들어 있고 2020년 평균이 100이 되게 맞췄지만, <strong>숫자는 실제 통계가 아니에요</strong>. 실제 물가는 3차시에 진짜 데이터로 확인해요.</p>
+  </Callout>
+
+  <h2 id="load">데이터 불러오기</h2>
+  <CodeBox title="한글 글꼴 준비" code={c0} />
+  <CodeBox title="연습용 데이터 불러오기" code={c1} />
+  <CodeBox title="내려받은 실제 파일을 쓸 때" code={c1b} />
+  <p>불러온 표를 보면 <strong>품목이 행</strong>(총지수, 쌀, 달걀, …)이고 <strong>시기가 열</strong>(2010.01, 2010.02, …)이에요. 열이 200개가 넘어 옆으로 아주 길어요. 시기에 따른 변화를 그리려면 시기가 행, 품목이 열인 모양이 편해요.</p>
+  <Short q="불러온 표의 모양(df.shape)은 (10, ○○)이에요. 열의 수 ○○는? 숫자만 적어요." answer="205" hints={['표 아래의 "10 rows × ○○ columns"를 봐요.', '시도별, 품목별 두 열 + 203개월']}>
+    <p slot="explain">205열이에요. '시도별'과 '품목별' 두 열에, 2010년 1월부터 2026년 11월까지 203개월의 열이 붙어 있어요.</p>
+  </Short>
+
+  <h2 id="transpose">② 행과 열 바꾸기</h2>
+  <CodeBox blanks title="행과 열 바꾸고 필요 없는 행 지우기" code={c2} />
+  <p><code>transpose()</code>는 표를 대각선으로 뒤집어 행과 열을 바꿔요. 바꾼 뒤에는 '시도별', '품목별', '2010.01', … 이 <strong>행 이름</strong>이 되고, 열 이름은 0~9 번호가 돼요.</p>
+
+  <h2 id="rename">③ 행 이름과 속성 이름 정리하기</h2>
+  <CodeBox blanks title="속성 이름 정리" code={c3} />
+  <Order q="위 셀의 네 줄이 하는 일을 차례대로 놓아 보세요." items={[
+    "'품목별' 행의 값(총지수, 쌀, …)을 열 이름으로 올린다",
+    "열 이름으로 올린 '품목별' 행을 지운다",
+    "열 이름 위에 남은 '품목별'이라는 꼬리표를 지운다",
+    "행 이름(시기)을 '시기'라는 열로 꺼내고, 행 번호를 0부터 다시 매긴다",
+  ]}>
+    정리가 끝나면 '시기', '총지수', '쌀', '달걀', … 열이 있고, 한 행이 한 달인 표가 돼요. 한 줄씩 실행하며 표가 어떻게 바뀌는지 보면 이해가 쉬워요.
+  </Order>
+  <Short q="정리한 표는 몇 행인가요? 숫자만 적어요." answer="203" hints={['한 행이 한 달이에요.', '2010년 1월부터 2026년 11월까지']}>
+    <p slot="explain">203행(203개월) × 11열('시기' + 10개 품목)이에요.</p>
+  </Short>
+  <Memo id="d21p1-shape" label="데이터의 모양을 바꾼 까닭을 '그래프'라는 말을 넣어 한 문장으로 적어 보세요." rows={2} />
+
+  <h2 id="wrap">정리</h2>
+  <Fill q="빈칸을 채워 오늘 배운 것을 정리해 보세요.">
+    <p>소비자물가지수는 기준 시점의 값을 <Blank answer="100" label="첫째 빈칸" hint="세 자리 숫자예요." />으로 놓고 가격 변화를 나타내요. 품목별 소비자물가지수는 <Blank answer="국가통계포털|KOSIS|kosis" label="둘째 빈칸" hint="kosis.kr" />에서 내려받아요. 표의 행과 열을 바꿀 때는 <Blank answer="transpose" label="셋째 빈칸" hint="'바꾸어 놓다'라는 뜻의 영어 낱말이에요." />()를 써요.</p>
+  </Fill>
+  <p>다음 차시에는 숫자로 바꾸고 품목별 그래프를 그려요.</p>
+</Lesson>

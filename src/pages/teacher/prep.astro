@@ -1,0 +1,89 @@
+---
+// 학기 전에 교사가 확인하고 준비할 것. 확인한 결과는 이 쪽의 메모에 적어 둔다(이 기기에만 저장).
+import Base from '../../layouts/Base.astro';
+import Callout from '../../components/Callout.astro';
+import Memo from '../../components/Memo.astro';
+import Checklist from '../../components/Checklist.astro';
+import { days, course } from '../../data/course.js';
+import { TERM } from '../../data/config.js';
+import { noteDays } from '../../data/teacherNotes.js';
+import { u, pad } from '../../lib/url.js';
+
+// 소단원(차례 번호)마다 클래스룸 게시물에 함께 올려 둘 파일. 출판사 자료는 사이트에 싣지 않고 클래스룸으로만 나눈다.
+const attach = {
+};
+const posts = days.filter((d) => !d.exam && d.n > 1 && d.code !== '마무리');
+
+const account = [
+  { title: '학생 구글 계정으로 구글 클래스룸에 들어갈 수 있다', desc: '3학년 선택 반이라 반 편성이 끝난 뒤 반별 클래스룸을 만들어요.' },
+  { title: '컴퓨터실 PC에 Arduino IDE가 설치되어 있고 오렌지보드가 포트로 잡힌다', desc: 'Ⅱ단원(오렌지보드)에서 써요. 드라이버(CH340 등)가 필요할 수 있어요. PC가 다시 켜면 초기화된다면 관리자에게 설치를 부탁해요.' },
+  { title: '오렌지보드 키트의 수(모둠·개인)와 구성품(LED·조도 센서·서보·부저 등)을 확인했다', desc: '사물인터넷과 자동화 수업과 키트를 같이 쓰면 일정이 겹치지 않는지 봐요.' },
+  { title: '학생 계정으로 코랩(colab.research.google.com)이 열리고 코드가 실행된다', desc: 'Ⅲ단원(데이터 분석)에서 써요. pandas·matplotlib는 기본으로 들어 있어요.' },
+  { title: '코랩에서 한글 그래프 글꼴이 나온다', desc: '그래프 제목·축의 한글이 네모로 깨지면 수업 쪽의 글꼴 설치 코드를 먼저 실행해요.' },
+  { title: '알지오매스(algeomath.kr)와 GlowScript(glowscript.org)가 열린다', desc: 'Ⅳ단원(시뮬레이션)에서 써요. 저장하려면 계정이 필요할 수 있어요.' },
+  { title: '틴커캐드(tinkercad.com)가 열린다(키트가 모자랄 때 대신 씀)', desc: '학생 계정 가입 방식(교실 코드)을 미리 확인해요.' },
+  { title: '브라우저에서 "PDF로 저장"으로 인쇄할 수 있다', desc: '수업 쪽 끝의 "기록 PDF로 저장"에 써요.' },
+];
+const server = [
+  { title: '이 과목용 구글 시트를 새로 만들고 backend/Code.gs 를 붙였다', desc: '다른 과목의 시트를 쓰면 기록이 섞여요. 방법은 backend/설치 안내.md 에 있어요.' },
+  { title: 'Code.gs 의 TEACHER_KEY 를 바꿨다', desc: '모니터링 화면에서 넣는 열쇠예요.' },
+  { title: '웹 앱 주소를 src/data/config.js 의 TRACK_URL 에 넣고 다시 배포했다', desc: '비어 있으면 기록이 학생 PC에만 남아요.' },
+  { title: '아래에 보이는 학기가 지금 학기와 같다', desc: '학기는 날짜로 저절로 정해져요(3~7월은 1학기, 8월~이듬해 1월은 2학기). 기록의 "학교" 열에 "와우고 2027-1"처럼 학기가 함께 적혀요.' },
+];
+---
+<Base title="학기 전 준비" noindex={true} teacher={true} crumbs={[{ label: '교사용', href: u('teacher/') }, { label: '학기 전 준비' }]}>
+  <span class="eyebrow">교사용 · <span data-termlabel>{course.term}</span></span>
+  <h1>학기 전 준비</h1>
+  <p class="lead">학기가 시작되기 전에 한 번 확인할 것을 모았어요. 1학기 반과 2학기 반이 같은 사이트를 쓰므로, 2학기 시작 전에도 한 번 더 봐요.</p>
+
+  <Callout type="warn" title="이 PC에서 확인하지 못한 것이에요">
+    <p>아래 항목은 사이트를 만들 때 확인할 수 없었던 것이에요. 학교 컴퓨터실과 학생 계정으로 직접 해 봐야 알 수 있어요.</p>
+  </Callout>
+
+  <h2 id="account">1. 학생 계정과 실습 도구</h2>
+  <Callout type="info" title="수업 전 점검 노트북으로 한 번에 확인해요">
+  </Callout>
+  <Checklist id="teacher-prep-account" items={account} />
+  <Memo id="teacher-prep-account-note" label="확인한 결과(안 되는 것, 막힌 주소, 계정 문제)를 적어요." rows={4} />
+
+  <h2 id="server">2. 기록 서버와 학기 설정</h2>
+  <p>지금 학기는 <strong data-termcode>{TERM}</strong>이에요(날짜로 저절로 정해져요).</p>
+  <Checklist id="teacher-prep-server" items={server} />
+  <ul>
+    <li>구글 시트는 하나만 써요. 1학기와 2학기의 기록은 "학교" 열의 값(<code>와우고 2027-1</code>, <code>와우고 2027-2</code>)으로 갈라 보면 돼요.</li>
+    <li>"명단" 시트에 이름을 넣을 때도 학교 칸에 학기를 붙여 적어요.</li>
+  </ul>
+
+  <h2 id="posts">3. 구글 클래스룸 게시물</h2>
+  <p>소단원마다 <strong>기록(PDF)과 파일을 낼 과제 게시물</strong>을 하나씩 만들어요. 게시물의 이름은 수업 쪽이 부르는 대로 소단원 번호로 해요(예: "Ⅱ-01-1"). 1학기 반과 2학기 반은 클래스룸 수업을 따로 만들어요.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>게시물 이름</th><th>소단원</th><th>차시</th><th>첨부할 파일</th><th>교사 안내</th></tr></thead>
+      <tbody>
+        {posts.map((d) => (
+          <tr>
+            <th>{d.code}</th>
+            <td>{d.title}</td>
+            <td>{d.hours}</td>
+            <td>{(attach[d.n] || []).length ? attach[d.n].map((f) => <div>{f}</div>) : '—'}</td>
+            <td>{noteDays.includes(d.n) ? <a href={u(`teacher/${pad(d.n)}/`)}>열기</a> : '—'}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+
+  <h2 id="materials">4. 출판사 자료</h2>
+  <ul>
+    <li>출판사(삼양미디어)의 수업 PPT, 이미지, 활동지는 이 사이트에 싣지 않았어요. 누구나 볼 수 있는 사이트라 저작권 문제가 생길 수 있기 때문이에요.</li>
+    <li>수업에서 쓸 때는 교사 PC에서 띄우거나 구글 클래스룸으로 나눠요.</li>
+    <li>교과서의 예제 코드(아두이노 스케치, 코랩 노트, V파이썬)는 학생이 사이트의 풀이를 보며 직접 입력하는 것을 기본으로 하고, 필요할 때만 클래스룸으로 나눠요.</li>
+  </ul>
+
+  <h2 id="assess">5. 평가</h2>
+  <ul>
+    <li>수행평가와 정기시험의 문항, 채점 기준은 이 사이트에 없어요. 작업 폴더의 <code>평가계획</code> 폴더에만 있어요.</li>
+    <li>코랩으로 보는 수행평가가 있으면, 평가 전에 코랩의 AI 지원 기능을 끄는 방법을 학생 화면에서 확인해 둬요.</li>
+  </ul>
+  <Memo id="teacher-prep-etc" label="그 밖에 적어 둘 것" rows={3} />
+</Base>

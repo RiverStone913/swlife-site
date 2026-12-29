@@ -1,0 +1,134 @@
+---
+import Lesson from '../../../layouts/Lesson.astro';
+import Callout from '../../../components/Callout.astro';
+import Quiz from '../../../components/Quiz.astro';
+import Order from '../../../components/Order.astro';
+import Fill from '../../../components/Fill.astro';
+import Blank from '../../../components/Blank.astro';
+import Memo from '../../../components/Memo.astro';
+import Activity from '../../../components/Activity.astro';
+import CodeBox from '../../../components/CodeBox.astro';
+
+const goals = [
+  '서보모터를 연결하고 라이브러리를 써서 원하는 각도로 움직일 수 있다.',
+  '가변 저항 값을 map()으로 각도로 바꿔 서보모터를 제어할 수 있다.',
+  '버튼(입력)과 서보모터·LED(출력)를 이어 주차 차단기를 만들 수 있다.',
+];
+
+const basic = String.raw`#include <Servo.h>       // 서보모터를 쉽게 쓰게 해 주는 라이브러리를 불러와요
+
+Servo bar;               // 서보모터 하나에 bar(막대)라는 이름을 붙여요
+const int SERVO = 6;     // 신호선(주황)을 꽂은 핀
+
+void setup() {
+  bar.«attach»(SERVO);     // "6번 핀에 서보모터가 있어요"
+}
+
+void loop() {
+  bar.write(«0»);          // 0도로 가요(막대 내림)
+  delay(1500);
+  bar.write(90);         // 90도로 가요(막대 올림)
+  delay(1500);
+}`;
+
+const knob = String.raw`#include <Servo.h>
+
+Servo bar;
+const int SERVO = 6;
+const int POT = A1;      // 가변 저항
+
+void setup() {
+  Serial.begin(9600);
+  bar.attach(SERVO);
+}
+
+void loop() {
+  int value = analogRead(POT);             // 0~1023
+  int angle = map(value, 0, 1023, 0, «180»); // 0~180도로 바꿔요
+  bar.write(angle);
+  Serial.println(angle);
+  delay(20);
+}`;
+
+const gate = String.raw`#include <Servo.h>
+
+Servo bar;
+const int SERVO = 6;
+const int BTN = 5;       // 버튼: 차가 왔다고 알리는 입력
+const int RED = 9;
+const int GREEN = 11;
+
+void setup() {
+  bar.attach(SERVO);
+  pinMode(BTN, «INPUT_PULLUP»);   // 버튼: 누르면 LOW, 떼면 HIGH
+  pinMode(RED, OUTPUT);
+  pinMode(GREEN, OUTPUT);
+  bar.write(0);                 // 처음에는 막대를 내려 두고
+  digitalWrite(RED, HIGH);      // 빨강을 켜 둬요
+}
+
+void loop() {
+  if (digitalRead(BTN) == «LOW») {  // 버튼이 눌리면(차가 오면)
+    digitalWrite(RED, LOW);
+    digitalWrite(GREEN, HIGH);
+    bar.write(«90»);                // 막대를 올리고
+    delay(3000);                  // 3초 동안 지나가게 기다렸다가
+    bar.write(0);                 // 막대를 내리고
+    digitalWrite(GREEN, LOW);
+    digitalWrite(RED, HIGH);
+  }
+}`;
+---
+<Lesson day={12} period={1} goals={goals}>
+  <h2 id="open">생각 열기: 주차장 입구</h2>
+  <p>주차장 입구에 차가 다가가면 막대가 올라가고, 차가 지나가면 다시 내려와요. 막대를 정확한 각도까지만 올렸다 내리는 장치가 <strong>서보모터</strong>예요. 오늘은 버튼을 "차가 왔다"는 신호로 삼아 차단기를 만들어요.</p>
+
+  <h2 id="servo">서보모터 움직이기</h2>
+  <p>서보모터는 0~180도 사이에서 <strong>정해 준 각도</strong>로 돌아가 멈추는 모터예요. 선이 세 가닥이에요.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>선 색</th><th>연결</th></tr></thead>
+      <tbody>
+        <tr><th>갈색(또는 검정)</th><td>GND</td></tr>
+        <tr><th>빨강</th><td>5V</td></tr>
+        <tr><th>주황(또는 노랑)</th><td>신호 → 6번 핀</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>서보모터는 직접 신호를 만들기 까다로워서, 미리 만들어 둔 코드 묶음인 <strong>라이브러리</strong>를 불러와 써요. <code>#include &lt;Servo.h&gt;</code>가 그 일을 해요. Arduino IDE에 처음부터 들어 있어요.</p>
+  <CodeBox lang="c" code={basic} blanks title="서보모터 0도와 90도" />
+  <p><strong>기대하는 동작</strong>: 서보모터가 1.5초마다 0도와 90도를 오가요. 막대 모양 날개(혼)를 끼우면 차단기처럼 보여요.</p>
+  <Quiz q="막대를 끝까지 세우는 대신 45도까지만 올리려면?" options={['bar.write(45);', 'delay(45);', 'const int SERVO = 45;']} answer={0}>
+    write() 괄호 안의 숫자가 각도예요. delay 는 기다리는 시간, SERVO 는 핀 번호예요.
+  </Quiz>
+
+  <h2 id="knob">손잡이로 각도 조절하기</h2>
+  <p>지난 시간에 가변 저항 값(0~1023)을 밝기(0~255)로 바꿨던 <code>map()</code>을 이번에는 각도(0~180)로 바꾸는 데 써요.</p>
+  <CodeBox lang="c" code={knob} blanks title="손잡이로 각도 조절" />
+  <p><strong>기대하는 동작</strong>: 가변 저항 손잡이를 돌리는 만큼 서보모터가 따라 돌아요. 시리얼 모니터에 지금 각도가 나와요.</p>
+
+  <h2 id="gate">주차 차단기 만들기</h2>
+  <Activity title="버튼을 누르면 올라가는 차단기" time="약 18분" kind="실습">
+    <ol>
+      <li>USB를 뽑고 버튼을 브레드보드에 꽂아요. 버튼의 한쪽 다리는 <strong>5번 핀</strong>, 대각선 반대쪽 다리는 <strong>GND</strong>에 이어요(저항 없이 씁니다).</li>
+      <li>빨강 LED는 9번, 초록 LED는 11번 핀에 330Ω 저항과 함께 이어요. 서보모터는 그대로 6번이에요.</li>
+      <li>아래 스케치를 올리고 버튼을 눌러 봐요.</li>
+      <li>올라가 있는 시간, 올리는 각도를 바꿔 보고, 실제 주차장에서 불편할 점을 하나 찾아요.</li>
+    </ol>
+    <CodeBox lang="c" code={gate} blanks title="주차 차단기" />
+    <p><strong>기대하는 동작</strong>: 평소에는 빨강이 켜지고 막대가 내려가 있어요. 버튼을 누르면 초록이 켜지고 막대가 올라가 3초 뒤에 내려와요.</p>
+  </Activity>
+  <Callout title="INPUT_PULLUP 이란">
+    <p>버튼을 저항 없이 쓰도록 보드 안의 저항을 켜는 설정이에요. 이렇게 하면 <strong>버튼을 안 누를 때 HIGH, 누르면 LOW</strong>가 돼요. 그래서 "눌렸으면"을 <code>== LOW</code>로 써요.</p>
+  </Callout>
+  <Quiz q="차가 막대 아래에 멈춰 있는데 3초가 지나 막대가 내려올 수 있어요. 이 문제를 줄이려면 어떻게 고치면 좋을까요?" options={['delay(3000) 을 delay(0) 으로 바꾼다', '막대 아래에 차가 있는지 알아채는 센서(예: 조도 센서나 거리 센서)를 더해, 차가 없을 때만 내리게 한다', '서보모터를 하나 더 단다']} answer={1}>
+    정해진 시간만 기다리는 방식은 실제 상황과 어긋날 수 있어요. 센서로 상황을 확인하고 판단하게 하면 더 안전해져요. 이처럼 시험하며 찾은 문제를 고쳐 가는 것이 피지컬 컴퓨팅 작품 만들기의 중요한 단계예요.
+  </Quiz>
+  <Memo id="d12p1-test" label="시험하며 바꿔 본 것(시간, 각도)과 찾은 불편한 점, 고칠 방법을 적어요." rows={3} />
+
+  <h2 id="wrap">정리</h2>
+  <Fill q="빈칸을 채워 오늘 배운 것을 정리해 보세요.">
+    <p>서보모터를 쓰려면 <code>#include &lt;Servo.h&gt;</code>로 <Blank answer="라이브러리" label="첫째 빈칸" hint="미리 만들어 둔 코드 묶음을 부르는 말이에요." />를 불러오고, <code>attach()</code>로 핀을 알려 준 뒤 <code>write(<Blank answer="각도" label="둘째 빈칸" hint="0~180 사이의 숫자가 뜻하는 것이에요." />)</code>로 움직여요. INPUT_PULLUP 으로 정한 버튼은 누르면 <Blank answer="LOW" label="셋째 빈칸" hint="HIGH의 반대예요." />가 돼요.</p>
+  </Fill>
+  <p>다음 시간부터는 지금까지 배운 센서와 액추에이터로 예술 작품을 만드는 미디어 아트에 도전해요.</p>
+</Lesson>

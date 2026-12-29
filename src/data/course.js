@@ -93,8 +93,8 @@ const SIM = ['컴퓨터실 PC', '알지오매스·GlowScript(브라우저)'];
 // std: 성취기준 코드. 문장은 위 standards 에 있다. 학습 주제(topics)는 교과서 소단원 이름에서 가져온 초안이다.
 const list = [
   { month: '시작', code: '시작', title: '수업을 시작하며', hours: 1, textbook: '',
-    topics: ['과목과 평가 안내', '이 사이트 쓰는 법', '구글 계정·코랩 확인과 오렌지보드 미리 보기', '첫 시간 설문'], kit: COLAB, ready: true,
-    periods: [{ n: 1, title: '수업을 시작하며', desc: '다섯 단원과 평가, 이 사이트 쓰는 법, 구글 계정·코랩·Arduino IDE 확인, 오렌지보드 미리 보기, 첫 시간 설문' }] },
+    topics: ['과목과 평가 안내', '이 사이트 쓰는 법', '구글 계정·코랩·Arduino IDE 확인', '첫 시간 설문'], kit: COLAB, ready: true,
+    periods: [{ n: 1, title: '수업을 시작하며', desc: '다섯 단원과 평가, 이 사이트 쓰는 법, 구글 계정·코랩·Arduino IDE 확인, 첫 시간 설문' }] },
 
   // Ⅰ 세상을 변화시키는 소프트웨어 (교과서 8차시 → 6차시)
   { month: 'Ⅰ-01', code: 'Ⅰ-01-1', std: ['12소생01-01'], title: '소프트웨어와 사회 변화', hours: 1, textbook: '10~11쪽', topics: ['소프트웨어가 세상을 바꾼 사례', '사회 변화에 미친 영향'], kit: PC, ready: true,
@@ -111,15 +111,34 @@ const list = [
     periods: [{ n: 1, title: '학문 분야의 소프트웨어 융합', desc: '인문(디지털 인문학)·사회·과학(계산 과학)·예술의 융합 전과 후, 대기 오염을 푸는 세 방법 견주기, 융합 역량 점검, Ⅰ단원 돌아보기' }] },
 
   // Ⅱ 창작을 지원하는 소프트웨어 (16차시 → 13차시, 오렌지보드)
-  { month: 'Ⅱ-01', code: 'Ⅱ-01-1', std: ['12소생02-01'], title: '피지컬 컴퓨팅 시스템', hours: 1, textbook: '36~38쪽', topics: ['입력·처리·출력', '센서와 액추에이터', '작품의 구성과 작동 원리 분석'], kit: PC },
-  { month: 'Ⅱ-01', code: 'Ⅱ-01-2', std: ['12소생02-01'], title: '피지컬 컴퓨팅 도구 살펴보기', hours: 2, textbook: '39~43쪽', topics: ['오렌지보드와 키트 구성품', 'Arduino IDE 설치와 첫 프로그램(LED 깜박이기)', '틴커캐드 시뮬레이터'], kit: BOARD },
-  { month: 'Ⅱ-02', code: 'Ⅱ-02-1', std: ['12소생02-02'], title: 'LED 신호등 만들기', hours: 1, textbook: '44~47쪽', topics: ['디지털 출력', '신호등 순서 프로그램', '시리얼 모니터로 제어하기'], kit: BOARD },
-  { month: 'Ⅱ-02', code: 'Ⅱ-02-2', std: ['12소생02-02'], title: '스마트 가로등 만들기', hours: 1, textbook: '48~50쪽', topics: ['조도 센서와 아날로그 입력', '기준값으로 켜고 끄기'], kit: BOARD },
-  { month: 'Ⅱ-02', code: 'Ⅱ-02-3', std: ['12소생02-02'], title: '주차 차단기 만들기', hours: 1, textbook: '51~53쪽', topics: ['서보 모터', '센서로 차단기 올리고 내리기'], kit: BOARD },
-  { month: 'Ⅱ-03', code: 'Ⅱ-03-1', std: ['12소생02-03'], title: '미디어 아트와 피지컬 컴퓨팅', hours: 1, textbook: '54~56쪽', topics: ['미디어 아트의 뜻과 사례', '작품 창작 과정'], kit: PC },
-  { month: 'Ⅱ-03', code: 'Ⅱ-03-2', std: ['12소생02-03'], title: '미디어 아트 악기 창작하기', hours: 2, textbook: '57~61쪽', topics: ['피에조 부저와 음', '센서로 연주하는 악기 만들기', '작품 소개와 소프트웨어의 가치'], kit: BOARD },
-  { month: 'Ⅱ-04', code: 'Ⅱ-04-1', std: ['12소생02-04'], title: '웨어러블 장치와 피지컬 컴퓨팅', hours: 1, textbook: '62~63쪽', topics: ['웨어러블 장치의 뜻과 사례', '아이디어 구상'], kit: PC },
-  { month: 'Ⅱ-04', code: 'Ⅱ-04-2', std: ['12소생02-04'], title: '웨어러블 장치 창작하기', hours: 3, textbook: '64~71쪽', topics: ['설계와 부품 고르기', '만들고 고치기', '공유하고 피드백 받기'], kit: BOARD },
+  { month: 'Ⅱ-01', code: 'Ⅱ-01-1', std: ['12소생02-01'], title: '피지컬 컴퓨팅 시스템', hours: 1, textbook: '36~38쪽', topics: ['입력·처리·출력', '센서와 액추에이터', '작품의 구성과 작동 원리 분석'], kit: PC, ready: true,
+    periods: [{ n: 1, title: '피지컬 컴퓨팅 시스템', desc: '오렌지보드 미리 보기, 피지컬 컴퓨팅의 뜻, 입력(센서)·처리(마이크로컨트롤러)·출력(액추에이터), 자동 쓰레기통 분석, 메이커 운동, 주변 시스템 분석하기' }] },
+  { month: 'Ⅱ-01', code: 'Ⅱ-01-2', std: ['12소생02-01'], title: '피지컬 컴퓨팅 도구 살펴보기', hours: 2, textbook: '39~43쪽', topics: ['오렌지보드와 키트 구성품', 'Arduino IDE 설치와 첫 프로그램(LED 깜박이기)', '틴커캐드 시뮬레이터'], kit: BOARD, ready: true,
+    periods: [
+      { n: 1, title: '오렌지보드와 첫 스케치', desc: '오렌지보드의 핀과 키트 구성품, Arduino IDE 보드·포트 고르기, setup()과 loop(), L 불빛 깜박이기, 자주 나는 오류' },
+      { n: 2, title: '브레드보드와 외부 LED', desc: 'delay로 빠르기 바꾸기, 브레드보드·LED 방향·330Ω 저항, 9번 핀 LED 깜박이기, 핀 이름 붙이기, 틴커캐드, 도전: SOS' },
+    ] },
+  { month: 'Ⅱ-02', code: 'Ⅱ-02-1', std: ['12소생02-02'], title: 'LED 신호등 만들기', hours: 1, textbook: '44~47쪽', topics: ['디지털 출력', '신호등 순서 프로그램', '시리얼 모니터로 제어하기'], kit: BOARD, ready: true,
+    periods: [{ n: 1, title: 'LED 신호등 만들기', desc: '작품을 만드는 과정, LED 세 개 회로(9·10·11번), 신호등 프로그램, for 문으로 깜박이는 초록, 시리얼 모니터로 신호 바꾸기' }] },
+  { month: 'Ⅱ-02', code: 'Ⅱ-02-2', std: ['12소생02-02'], title: '스마트 가로등 만들기', hours: 1, textbook: '48~50쪽', topics: ['조도 센서와 아날로그 입력', '기준값으로 켜고 끄기'], kit: BOARD, ready: true,
+    periods: [{ n: 1, title: '스마트 가로등 만들기', desc: '아날로그 입력과 조도 센서 값 재기(어두울수록 큰 값), 잰 값으로 기준값 정하기, if-else로 가로등, analogWrite와 map으로 밝기 조절 스탠드' }] },
+  { month: 'Ⅱ-02', code: 'Ⅱ-02-3', std: ['12소생02-02'], title: '주차 차단기 만들기', hours: 1, textbook: '51~53쪽', topics: ['서보 모터', '센서로 차단기 올리고 내리기'], kit: BOARD, ready: true,
+    periods: [{ n: 1, title: '주차 차단기 만들기', desc: '서보모터와 Servo 라이브러리, 손잡이로 각도 조절(map), 버튼(INPUT_PULLUP)과 LED로 주차 차단기, 시험하며 문제 찾기' }] },
+  { month: 'Ⅱ-03', code: 'Ⅱ-03-1', std: ['12소생02-03'], title: '미디어 아트와 피지컬 컴퓨팅', hours: 1, textbook: '54~56쪽', topics: ['미디어 아트의 뜻과 사례', '작품 창작 과정'], kit: PC, ready: true,
+    periods: [{ n: 1, title: '미디어 아트와 피지컬 컴퓨팅', desc: '인터랙티브 작품, 미디어 아트의 입력·처리·출력, 작품 창작 과정, 3색 LED로 색 섞기(analogWrite, 함수 만들기), 도전: 천천히 바뀌는 기분 조명' }] },
+  { month: 'Ⅱ-03', code: 'Ⅱ-03-2', std: ['12소생02-03'], title: '미디어 아트 악기 창작하기', hours: 2, textbook: '57~61쪽', topics: ['피에조 부저와 음', '센서로 연주하는 악기 만들기', '작품 소개와 소프트웨어의 가치'], kit: BOARD, ready: true,
+    periods: [
+      { n: 1, title: '부저로 연주하는 악기', desc: '소리와 주파수, 피에조 부저와 tone(), 배열과 for로 음계 연주, 버튼과 가변 저항으로 음을 고르는 악기, tone과 3·11번 핀' },
+      { n: 2, title: '나만의 미디어 아트 악기', desc: '빛 테레민(조도 센서 → 소리 높이와 빛 색, constrain), 주제를 붙여 작품으로 바꾸기, 작품 소개와 소프트웨어의 가치' },
+    ] },
+  { month: 'Ⅱ-04', code: 'Ⅱ-04-1', std: ['12소생02-04'], title: '웨어러블 장치와 피지컬 컴퓨팅', hours: 1, textbook: '62~63쪽', topics: ['웨어러블 장치의 뜻과 사례', '아이디어 구상'], kit: PC, ready: true,
+    periods: [{ n: 1, title: '웨어러블 장치와 네오픽셀', desc: '웨어러블 장치의 뜻과 사례, 사용자에서 출발하기, 네오픽셀 라이브러리 설치와 링 켜기(setPixelColor, show, 밝기), 아이디어 초안' }] },
+  { month: 'Ⅱ-04', code: 'Ⅱ-04-2', std: ['12소생02-04'], title: '웨어러블 장치 창작하기', hours: 3, textbook: '64~71쪽', topics: ['설계와 부품 고르기', '만들고 고치기', '공유하고 피드백 받기'], kit: BOARD, ready: true,
+    periods: [
+      { n: 1, title: '웨어러블 설계와 핵심 기능', desc: '모둠 설계서(요구, 핵심·추가 기능, 부품과 핀, 착용 방법, 역할), 어두울수록 많이 켜지는 링(map, clear → 색 정하기 → show), 코드 남기기' },
+      { n: 2, title: '만들고 시험하고 고치기', desc: '버튼이 눌린 순간 알아채 모드 바꾸기(나머지 %), 빛 패턴 함수, 착용하고 시험·고치기 기록' },
+      { n: 3, title: '공유와 피드백', desc: '따라 만들 수 있는 공유 글, 근거 있는 피드백 주고받기, 오픈 소스와 라이선스, 공유가 넓히는 소프트웨어의 가치, Ⅱ단원 돌아보기' },
+    ] },
 
   // Ⅲ 현상을 분석하는 소프트웨어 (16차시 → 12차시, 구글 코랩)
   { month: 'Ⅲ-01', code: 'Ⅲ-01-1', std: ['12소생03-01', '12소생03-02'], title: '데이터의 가치와 수집·활용', hours: 1, textbook: '76~80쪽', topics: ['데이터의 가치', '공공·민간 데이터 플랫폼 탐색', '문제 해결을 위한 데이터 수집'], kit: PC },

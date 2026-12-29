@@ -1,0 +1,116 @@
+---
+import Lesson from '../../../layouts/Lesson.astro';
+import Callout from '../../../components/Callout.astro';
+import Quiz from '../../../components/Quiz.astro';
+import Classify from '../../../components/Classify.astro';
+import Order from '../../../components/Order.astro';
+import Fill from '../../../components/Fill.astro';
+import Blank from '../../../components/Blank.astro';
+import Memo from '../../../components/Memo.astro';
+import Activity from '../../../components/Activity.astro';
+import Checklist from '../../../components/Checklist.astro';
+import CodeBox from '../../../components/CodeBox.astro';
+
+const goals = [
+  '오렌지보드의 주요 부분(디지털 핀, 아날로그 핀, 전원, USB)과 키트 구성품을 구분할 수 있다.',
+  'Arduino IDE에서 보드와 포트를 고르고 프로그램을 올릴 수 있다.',
+  'setup()과 loop()의 차이를 알고, 보드의 LED를 깜박이는 프로그램을 읽고 실행할 수 있다.',
+];
+
+const skeleton = String.raw`void setup() {
+  // 전원을 켜면 처음에 한 번만 실행해요
+}
+
+void loop() {
+  // setup() 다음부터 전원이 꺼질 때까지 계속 되풀이해요
+}`;
+
+const blink = String.raw`void setup() {
+  pinMode(13, «OUTPUT»);     // 13번 핀(보드의 L 불빛)을 출력으로 쓰겠다고 정해요
+}
+
+void loop() {
+  digitalWrite(13, «HIGH»);  // 13번 핀에 전기를 보내요 → 불이 켜져요
+  «delay»(1000);             // 1000밀리초(=1초) 기다려요
+  digitalWrite(13, LOW);     // 전기를 끊어요 → 불이 꺼져요
+  delay(1000);               // 또 1초 기다린 뒤, loop()의 처음으로 돌아가요
+}`;
+
+const ready = [
+  { title: '오렌지보드를 USB 케이블로 PC에 꽂았다', desc: '보드의 전원(ON) 불빛이 켜지는지 봐요.' },
+  { title: 'Arduino IDE를 열었다', desc: '바탕 화면이나 시작 메뉴에 있어요.' },
+  { title: '도구 → 보드에서 "Arduino Uno"를 골랐다', desc: '오렌지보드는 우노와 같은 방식이라 우노로 골라요.' },
+  { title: '도구 → 포트에서 COM 번호를 골랐다', desc: '포트가 안 보이면 케이블을 다시 꽂거나 선생님께 알려요. 드라이버가 필요할 수 있어요.' },
+];
+---
+<Lesson day={9} period={1} goals={goals}>
+  <h2 id="board">오렌지보드 살펴보기</h2>
+  <p>오렌지보드 가운데의 검은 칩이 프로그램을 저장하고 실행하는 <strong>마이크로컨트롤러</strong>예요. 보드 가장자리의 구멍 줄(핀)에 센서와 액추에이터를 연결해요.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>부분</th><th>하는 일</th></tr></thead>
+      <tbody>
+        <tr><th>디지털 핀 0~13</th><td>켜짐/꺼짐(HIGH/LOW) 두 가지 신호를 내보내거나 읽는다. 번호 옆에 ~ 표시가 있는 3, 5, 6, 9, 10, 11번은 세기를 조절해 내보낼 수도 있다.</td></tr>
+        <tr><th>아날로그 핀 A0~A5</th><td>센서의 값을 0~1023의 숫자로 읽는다(빛의 밝기, 손잡이를 돌린 정도 등).</td></tr>
+        <tr><th>5V, GND</th><td>부품에 전기를 주는 + 쪽(5V)과 − 쪽(GND, 접지)</td></tr>
+        <tr><th>USB 단자</th><td>PC에서 프로그램을 올리고, 전원을 받고, 시리얼 통신으로 값을 주고받는다.</td></tr>
+        <tr><th>L 불빛</th><td>13번 핀에 이어져 있는 작은 LED. 부품 없이도 프로그램을 시험할 수 있다.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <Classify q="키트의 구성품을 나누어 보세요." bins={['센서(입력)', '액추에이터(출력)', '연결·보조 부품']} items={[
+    { text: '조도 센서', answer: 0 },
+    { text: '가변 저항(돌리는 손잡이)', answer: 0 },
+    { text: '3색 LED 모듈', answer: 1 },
+    { text: '피에조 부저', answer: 1 },
+    { text: '브레드보드와 점퍼선', answer: 2 },
+    { text: '330Ω 저항', answer: 2 },
+  ]}>
+    가변 저항은 손잡이를 돌린 정도를 값으로 알려 주므로 입력이에요. 저항은 LED에 너무 큰 전기가 흐르지 않게 막아 주는 보조 부품이에요. 브레드보드는 납땜 없이 부품을 꽂아 회로를 만드는 판이에요.
+  </Classify>
+
+  <h2 id="ide">Arduino IDE 준비</h2>
+  <p>오렌지보드에 올릴 프로그램은 <strong>Arduino IDE</strong>에서 써요. Arduino IDE는 Ⅰ단원에서 배운 소프트웨어 종류 가운데 <strong>개발 도구</strong>예요. 이 프로그램을 <strong>스케치</strong>라고 불러요.</p>
+  <Checklist id="d09p1-ready" items={ready} />
+
+  <h2 id="shape">스케치의 기본 모양</h2>
+  <p>모든 스케치는 두 부분으로 되어 있어요. 1학년 때 배운 파이썬과 달리 C 언어를 바탕으로 해서, 명령 끝에 <code>;</code>(세미콜론)을 붙이고 묶음을 <code>{'{ }'}</code>(중괄호)로 감싸요.</p>
+  <CodeBox lang="c" code={skeleton} title="스케치의 기본 모양" />
+  <Quiz q="'전원을 켜면 핀을 출력으로 정하는 일'은 어디에 써야 할까요?" options={['setup() 안', 'loop() 안', '둘 다 아닌 곳']} answer={0}>
+    핀의 쓰임은 처음에 한 번만 정하면 되니 setup()에 써요. 계속 되풀이할 일(켜고 끄기, 센서 읽기)은 loop()에 써요.
+  </Quiz>
+
+  <h2 id="blink">첫 스케치: L 불빛 깜박이기</h2>
+  <Activity title="스케치를 쓰고 보드에 올리기" time="약 15분" kind="실습">
+    <ol>
+      <li>Arduino IDE의 새 스케치에 아래 코드를 그대로 써요(복사해도 돼요). 주석(<code>//</code> 뒤의 글)은 설명이라 실행되지 않아요.</li>
+      <li>왼쪽 위의 <strong>✓(확인)</strong> 단추로 오류가 없는지 검사해요.</li>
+      <li><strong>→(업로드)</strong> 단추로 보드에 올려요. 아래 창에 "업로드 완료"가 나오면 성공이에요.</li>
+      <li>보드의 L 불빛이 1초 켜지고 1초 꺼지는지 봐요.</li>
+    </ol>
+    <CodeBox lang="c" code={blink} blanks title="L 불빛 깜박이기" />
+    <p><strong>기대하는 동작</strong>: 보드의 L 불빛이 1초 켜지고 1초 꺼지기를 되풀이해요.</p>
+  </Activity>
+  <Order q="스케치를 보드에서 실행하기까지의 차례대로 놓아 보세요." items={[
+    'Arduino IDE에서 스케치를 쓴다',
+    '보드와 포트를 고른다',
+    '확인(✓) 단추로 오류를 검사한다',
+    '업로드(→) 단추로 보드에 올린다',
+  ]}>
+    보드와 포트는 스케치를 쓰기 전에 골라도 돼요. 중요한 것은 업로드 전에 보드·포트를 고르고 오류를 검사하는 것이에요. 업로드한 스케치는 보드에 남아서, USB를 뽑았다가 다시 꽂아도 그대로 실행돼요.
+  </Order>
+  <Callout type="warn" title="자주 나는 오류">
+    <ul>
+      <li><code>expected ';'</code>: 줄 끝에 세미콜론을 빠뜨렸어요. 오류가 난 줄의 <strong>바로 윗줄</strong>도 살펴봐요.</li>
+      <li><code>'Delay' was not declared</code>: 대소문자가 틀렸어요. <code>delay</code>, <code>digitalWrite</code>처럼 정확히 써요.</li>
+      <li>업로드 실패(포트를 찾을 수 없음): 포트를 다시 고르거나 USB를 다시 꽂아요.</li>
+    </ul>
+  </Callout>
+  <Memo id="d09p1-error" label="오늘 만난 오류가 있었다면 오류 문장과 고친 방법을 적어요. 없었다면 '없음'이라고 적어요." rows={2} />
+
+  <h2 id="wrap">정리</h2>
+  <Fill q="빈칸을 채워 오늘 배운 것을 정리해 보세요.">
+    <p>스케치에서 처음에 한 번만 실행하는 부분은 <Blank answer="setup|setup()" label="첫째 빈칸" hint="'준비하다'라는 뜻의 영어 낱말이에요." />, 계속 되풀이하는 부분은 <Blank answer="loop|loop()" label="둘째 빈칸" hint="'고리, 되풀이'라는 뜻의 영어 낱말이에요." />예요. 핀에 전기를 보내 LED를 켜려면 <code>digitalWrite(13, <Blank answer="HIGH" label="셋째 빈칸" hint="'높다'는 뜻의 영어 대문자 낱말이에요." />)</code>을 써요.</p>
+  </Fill>
+  <p>다음 차시에는 깜박이는 빠르기를 바꾸고, 브레드보드에 LED를 직접 연결해 깜박여 봐요.</p>
+</Lesson>

@@ -1,0 +1,126 @@
+---
+import Lesson from '../../../layouts/Lesson.astro';
+import Callout from '../../../components/Callout.astro';
+import Quiz from '../../../components/Quiz.astro';
+import Order from '../../../components/Order.astro';
+import Fill from '../../../components/Fill.astro';
+import Blank from '../../../components/Blank.astro';
+import Memo from '../../../components/Memo.astro';
+import Activity from '../../../components/Activity.astro';
+import CodeBox from '../../../components/CodeBox.astro';
+
+const goals = [
+  '문제 이해 → 구상 → 부품 고르기 → 회로 → 프로그램 → 시험의 과정으로 피지컬 컴퓨팅 작품을 만들 수 있다.',
+  '여러 개의 LED를 차례로 켜고 끄는 신호등 프로그램을 만들고 고칠 수 있다.',
+  '시리얼 모니터로 보낸 글자에 따라 LED를 제어할 수 있다.',
+];
+
+const traffic = String.raw`const int RED = 9;      // 빨강 LED는 9번 핀
+const int YELLOW = 10;  // 노랑 LED는 10번 핀
+const int GREEN = 11;   // 초록 LED는 11번 핀
+
+void setup() {
+  pinMode(RED, OUTPUT);
+  pinMode(YELLOW, OUTPUT);
+  pinMode(GREEN, «OUTPUT»);
+}
+
+void loop() {
+  digitalWrite(GREEN, HIGH);   // 초록 켜고
+  delay(«5000»);               // 5초 기다렸다가
+  digitalWrite(GREEN, «LOW»);  // 초록 끄기
+
+  digitalWrite(YELLOW, HIGH);  // 노랑 2초
+  delay(2000);
+  digitalWrite(YELLOW, LOW);
+
+  digitalWrite(«RED», HIGH);   // 빨강 4초
+  delay(4000);
+  digitalWrite(RED, LOW);      // 다시 처음(초록)으로
+}`;
+
+const flash = String.raw`  for (int i = 0; i < 3; i++) {   // 아래 네 줄을 3번 되풀이해요 (i가 0, 1, 2)
+    digitalWrite(GREEN, HIGH);
+    delay(300);
+    digitalWrite(GREEN, LOW);
+    delay(300);
+  }`;
+
+const serial = String.raw`const int RED = 9;
+const int GREEN = 11;
+
+void setup() {
+  Serial.begin(9600);           // PC와 이야기를 시작해요(빠르기 9600)
+  pinMode(RED, OUTPUT);
+  pinMode(GREEN, OUTPUT);
+  digitalWrite(RED, HIGH);      // 처음에는 빨강
+}
+
+void loop() {
+  if (Serial.«available»() > 0) {       // PC에서 보낸 글자가 도착했으면
+    char c = Serial.read();             // 글자 하나를 읽어 c에 넣어요
+    if (c == '«g»') {                     // g를 받으면 초록
+      digitalWrite(RED, LOW);
+      digitalWrite(GREEN, HIGH);
+      Serial.println("초록");           // 시리얼 모니터에 알려 줘요
+    } else if (c == 'r') {              // r을 받으면 빨강
+      digitalWrite(GREEN, LOW);
+      digitalWrite(RED, HIGH);
+      Serial.println("빨강");
+    }
+  }
+}`;
+---
+<Lesson day={10} period={1} goals={goals}>
+  <h2 id="open">생각 열기: 신호등은 어떤 규칙으로 바뀔까?</h2>
+  <p>학교 앞 신호등을 떠올려 보세요. 초록 → 노랑 → 빨강 → 다시 초록으로 정해진 시간마다 바뀌어요. 이 규칙을 그대로 프로그램으로 옮기면 우리도 신호등을 만들 수 있어요.</p>
+  <Order q="피지컬 컴퓨팅 작품을 만드는 과정을 차례대로 놓아 보세요." items={[
+    '문제 상황 이해하기(무엇을 만들까?)',
+    '아이디어 구상하기(어떤 순서로 움직일까?)',
+    '쓸 부품(센서·액추에이터) 고르기',
+    '회로 만들기',
+    '프로그램 쓰기',
+    '시험하고 고치기',
+  ]}>
+    오늘 신호등도, 앞으로 만들 가로등·차단기·악기도 이 과정으로 만들어요. 마지막 "시험하고 고치기"에서 문제가 보이면 앞 단계로 돌아가 다시 해요.
+  </Order>
+
+  <h2 id="circuit">회로: LED 세 개</h2>
+  <p>지난 시간처럼 LED마다 330Ω 저항을 하나씩 달아 <strong>빨강은 9번, 노랑은 10번, 초록은 11번</strong> 핀에 이어요. 짧은 다리(−)는 모두 브레드보드의 − 줄에 모으고, 그 줄을 GND에 하나로 이어요.</p>
+  <Callout type="warn" title="연결은 USB를 뽑고">
+    <p>회로를 바꿀 때는 늘 USB를 먼저 뽑아요. 다 연결하면 짝과 함께 핀 번호를 소리 내어 확인한 뒤 꽂아요.</p>
+  </Callout>
+
+  <h2 id="traffic">신호등 프로그램</h2>
+  <CodeBox lang="c" code={traffic} blanks title="신호등" />
+  <p><strong>기대하는 동작</strong>: 초록 5초 → 노랑 2초 → 빨강 4초가 끝없이 되풀이돼요.</p>
+  <Quiz q="빨강 신호를 6초로 늘리려면 어느 줄을 고치면 될까요?" options={['delay(5000) 을 delay(6000) 으로', 'digitalWrite(RED, HIGH) 다음의 delay(4000) 을 delay(6000) 으로', 'const int RED = 9 를 6 으로']} answer={1}>
+    빨강을 켠 바로 다음의 delay 가 빨강이 켜져 있는 시간이에요. const int RED = 9 를 바꾸면 핀 번호가 바뀌어 버려요.
+  </Quiz>
+
+  <h2 id="improve">신호등 고치기: 깜박이는 초록</h2>
+  <p>실제 횡단보도 신호는 초록이 끝나기 전에 깜박여 "곧 바뀐다"고 알려 줘요. 같은 일을 여러 번 되풀이할 때는 <code>for</code> 문을 써요. 1학년 때 파이썬에서 배운 <code>for i in range(3):</code>와 같은 일을 해요.</p>
+  <CodeBox lang="c" code={flash} title="초록 깜박이기 조각" />
+  <Activity title="초록이 끝나기 전에 세 번 깜박이게 고치기" time="약 10분" kind="실습">
+    <ol>
+      <li>신호등 스케치에서 초록을 끈 줄 다음, 노랑을 켜기 전 자리에 위의 for 문을 넣어요.</li>
+      <li>업로드해 초록 → 깜박깜박깜박 → 노랑 → 빨강으로 바뀌는지 봐요.</li>
+      <li>깜박이는 횟수나 빠르기를 바꿔 보고 결과를 적어요.</li>
+    </ol>
+    <Memo id="d10p1-flash" label="for 문을 넣은 자리와, 횟수·빠르기를 바꿔 본 결과를 적어요." rows={3} />
+  </Activity>
+
+  <h2 id="serial">시리얼 모니터로 LED 켜고 끄기</h2>
+  <p><strong>시리얼 통신</strong>은 USB 선으로 PC와 보드가 글자를 주고받는 방법이에요. Arduino IDE 오른쪽 위의 돋보기 모양(시리얼 모니터)을 열면, 보드가 보낸 글자를 보고 보드에 글자를 보낼 수 있어요. 이번에는 센서 대신 <strong>사람이 보낸 글자</strong>가 입력이 돼요.</p>
+  <CodeBox lang="c" code={serial} blanks title="시리얼로 신호 바꾸기" />
+  <p><strong>기대하는 동작</strong>: 시리얼 모니터 입력 칸에 <code>g</code>를 보내면 초록, <code>r</code>을 보내면 빨강이 켜지고, 모니터에 "초록"/"빨강"이 나와요. 모니터 오른쪽 아래의 속도가 <strong>9600</strong>인지 확인해요.</p>
+  <Quiz q="'y'를 보내면 노랑이 켜지게 하려면 무엇을 더해야 할까요?" options={['YELLOW 핀 이름과 pinMode, 그리고 c == \'y\' 일 때 노랑을 켜는 else if', 'Serial.begin(9600) 을 하나 더', 'delay(2000) 만 더하기']} answer={0}>
+    노랑을 쓰려면 핀 이름을 정하고(const int YELLOW = 10), setup()에서 출력으로 정하고, 받은 글자가 'y'일 때 할 일을 else if 로 더해요.
+  </Quiz>
+
+  <h2 id="wrap">정리</h2>
+  <Fill q="빈칸을 채워 오늘 배운 것을 정리해 보세요.">
+    <p>같은 일을 정해진 횟수만큼 되풀이할 때는 <Blank answer="for" label="첫째 빈칸" hint="파이썬에서도 같은 낱말을 썼어요." /> 문을 써요. USB 선으로 PC와 보드가 글자를 주고받는 것을 <Blank answer="시리얼 통신|시리얼" label="둘째 빈칸" hint="Arduino IDE의 돋보기 창 이름에 들어 있어요." />이라고 하고, 통신을 시작할 때는 setup()에 <code>Serial.begin(<Blank answer="9600" label="셋째 빈칸" hint="네 자리 숫자예요." />)</code>을 써요.</p>
+  </Fill>
+  <p>다음 시간에는 조도 센서를 써서, 사람이 글자를 보내지 않아도 어두워지면 스스로 켜지는 가로등을 만들어요.</p>
+</Lesson>

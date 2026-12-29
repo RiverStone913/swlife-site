@@ -1,0 +1,115 @@
+---
+import Lesson from '../../../layouts/Lesson.astro';
+import Callout from '../../../components/Callout.astro';
+import Quiz from '../../../components/Quiz.astro';
+import Classify from '../../../components/Classify.astro';
+import Order from '../../../components/Order.astro';
+import Fill from '../../../components/Fill.astro';
+import Blank from '../../../components/Blank.astro';
+import Memo from '../../../components/Memo.astro';
+import Activity from '../../../components/Activity.astro';
+import CodeBox from '../../../components/CodeBox.astro';
+
+const goals = [
+  '웨어러블 장치의 뜻과 사례를 알고, 피지컬 컴퓨팅과의 관계를 설명할 수 있다.',
+  '네오픽셀 라이브러리를 설치하고 LED 하나하나의 색을 정할 수 있다.',
+  '사용자를 떠올려 웨어러블 작품의 아이디어를 구상할 수 있다.',
+];
+
+const ring = String.raw`#include <Adafruit_NeoPixel.h>        // 네오픽셀 라이브러리를 불러와요
+
+const int PIN = 6;                     // 네오픽셀의 DIN 선은 6번 핀
+const int COUNT = 12;                  // 링에 달린 LED 수
+Adafruit_NeoPixel ring(COUNT, PIN, NEO_GRB + NEO_KHZ800);   // 링 하나에 ring 이라는 이름을 붙여요
+
+void setup() {
+  ring.«begin»();                        // 네오픽셀 준비
+  ring.setBrightness(30);              // 밝기 0~255. 눈이 부시지 않게 낮게 써요
+}
+
+void loop() {
+  for (int i = 0; i < COUNT; i++) {    // 0번부터 11번 LED까지 하나씩
+    ring.setPixelColor(i, ring.Color(0, 0, «255»));   // i번 LED를 파랑으로 정하고
+    ring.«show»();                       // 정한 색을 실제로 켜요
+    delay(100);
+  }
+  ring.clear();                        // 모두 끄기로 정하고
+  ring.show();                         // 실제로 꺼요
+  delay(500);
+}`;
+---
+<Lesson day={15} period={1} goals={goals}>
+  <h2 id="open">생각 열기: 몸에 지니는 컴퓨터</h2>
+  <p>손목의 스마트 워치는 걸음 수와 심장 박동을 재고, 무선 이어폰은 귀에서 빠지면 음악을 멈춰요. 이처럼 <strong>몸에 입거나 지니고 다니며 쓰는 컴퓨팅 장치</strong>를 <strong>웨어러블 장치</strong>라고 해요. 몸의 움직임, 심장 박동, 주변 빛 같은 정보를 센서로 재고, 빛·소리·진동으로 알려 주는 피지컬 컴퓨팅 시스템이에요.</p>
+  <Classify q="웨어러블 장치에서 각 부분이 입력·출력 가운데 무엇인지 나누어 보세요." bins={['입력(센서)', '출력(액추에이터)']} items={[
+    { text: '팔목의 심장 박동 센서', answer: 0 },
+    { text: '손목을 떨게 해 알림을 주는 진동 모터', answer: 1 },
+    { text: '밤길에 옷에서 빛나는 LED', answer: 1 },
+    { text: '넘어진 것을 알아채는 움직임 센서', answer: 0 },
+  ]}>
+    웨어러블 장치도 입력·처리·출력의 같은 구조예요. 다른 점은 몸에 지니기 때문에 작고 가볍고, 전원이 오래가고, 착용한 사람에게 불편하지 않아야 한다는 것이에요.
+  </Classify>
+
+  <h2 id="cases">사례와 고려할 점</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>분야</th><th>예</th></tr></thead>
+      <tbody>
+        <tr><th>건강</th><td>심장 박동과 수면을 재는 밴드, 어르신이 넘어지면 가족에게 알리는 장치</td></tr>
+        <tr><th>안전</th><td>밤에 빛을 내는 자전거 헬멧과 가방, 위험할 때 누르는 비상 버튼</td></tr>
+        <tr><th>패션·예술</th><td>음악에 맞춰 빛나는 무대 의상, 기분에 따라 색이 바뀌는 액세서리</td></tr>
+        <tr><th>도움</th><td>시각 장애인에게 장애물을 진동으로 알려 주는 장치</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <Quiz q="웨어러블 작품을 설계할 때 가장 먼저 생각할 것으로 알맞은 것은?" options={['LED를 최대한 많이 다는 것', '누가, 언제, 어떤 불편함 때문에 이 장치를 쓰는지', '가장 비싼 부품을 쓰는 것']} answer={1}>
+    웨어러블 장치는 사람이 몸에 지니는 것이라 사용자에게서 출발해야 해요. 쓰는 사람과 상황이 정해져야 어떤 센서와 출력이 필요한지, 무게와 밝기는 어느 정도가 알맞은지 정할 수 있어요.
+  </Quiz>
+
+  <h2 id="neopixel">네오픽셀 처음 다루기</h2>
+  <p><strong>네오픽셀</strong>은 LED마다 색과 밝기를 따로 정할 수 있는 LED 묶음이에요. 링 모양에는 LED 12개가 달려 있고, 선 세 가닥(5V, GND, DIN 신호)만으로 모두 제어해요. 몸에 달기 좋아 웨어러블 작품에 많이 써요.</p>
+  <Order q="네오픽셀을 처음 쓰기까지의 차례대로 놓아 보세요." items={[
+    'Arduino IDE의 라이브러리 관리자에서 "Adafruit NeoPixel"을 찾아 설치한다',
+    'USB를 뽑고 네오픽셀의 5V·GND·DIN(6번 핀)을 잇는다',
+    '스케치 맨 위에 #include <Adafruit_NeoPixel.h> 를 쓴다',
+    '스케치를 올리고 LED가 차례로 켜지는지 본다',
+  ]}>
+    서보모터 라이브러리는 처음부터 들어 있었지만, 네오픽셀 라이브러리는 직접 설치해야 해요. 컴퓨터실 PC가 다시 켜질 때 지워졌다면 다시 설치해요.
+  </Order>
+  <Activity title="네오픽셀 링 켜 보기" time="약 15분" kind="실습">
+    <ol>
+      <li>Arduino IDE 왼쪽의 책 모양(라이브러리 관리자)에서 <strong>Adafruit NeoPixel</strong>을 찾아 설치해요.</li>
+      <li>USB를 뽑고 네오픽셀 링의 <strong>5V → 5V, GND → GND, DIN(또는 IN) → 6번 핀</strong>으로 이어요. DOUT(OUT)에는 잇지 않아요.</li>
+      <li>아래 스케치를 올려 LED가 하나씩 파랗게 켜지는지 봐요.</li>
+      <li><code>ring.Color(빨강, 초록, 파랑)</code>의 값을 바꿔 다른 색으로 해 봐요.</li>
+    </ol>
+    <CodeBox lang="c" code={ring} blanks title="네오픽셀 링 차례로 켜기" />
+    <p><strong>기대하는 동작</strong>: LED가 0번부터 11번까지 0.1초마다 하나씩 파랗게 켜지고, 모두 꺼졌다가 다시 시작해요.</p>
+  </Activity>
+  <Callout type="warn" title="밝기는 낮게">
+    <p>네오픽셀은 아주 밝고, 모두 하얗게 켜면 USB 전원으로 감당하기 어려울 수 있어요. <code>setBrightness()</code>는 30~60 정도로 쓰고, LED를 눈에 가까이 대고 보지 않아요.</p>
+  </Callout>
+  <Quiz q="setPixelColor() 로 색을 정했는데 LED가 켜지지 않아요. 무엇을 빠뜨렸을까요?" options={['show()', 'delay()', 'Serial.begin()']} answer={0}>
+    setPixelColor() 는 "이렇게 켜겠다"고 정해 두기만 해요. show() 를 불러야 정한 색이 실제로 LED에 보내져요.
+  </Quiz>
+
+  <h2 id="idea">웨어러블 아이디어 구상</h2>
+  <Activity title="사용자에서 출발하는 아이디어" time="약 10분" kind="짝 활동">
+    <ol>
+      <li>이 작품을 쓸 <strong>사람</strong>과 <strong>상황</strong>을 정해요(예: 밤에 자전거로 학원에 가는 친구, 운동할 때 심장이 너무 빨리 뛰는지 궁금한 사람).</li>
+      <li>그 사람이 겪는 불편함을 한 문장으로 적어요.</li>
+      <li>어떤 센서로 무엇을 알아채고, 네오픽셀(과 부저)로 어떻게 알려 줄지 적어요. 몸의 어디에 달지도 정해요.</li>
+    </ol>
+    <Memo id="d15p1-idea" label="웨어러블 아이디어 초안" rows={6} placeholder={`사용자와 상황:
+불편함:
+입력(센서와 알아챌 것):
+출력(네오픽셀 색·움직임, 소리):
+달 곳(손목, 가방, 모자 등):`} />
+  </Activity>
+
+  <h2 id="wrap">정리</h2>
+  <Fill q="빈칸을 채워 오늘 배운 것을 정리해 보세요.">
+    <p>몸에 입거나 지니고 다니며 쓰는 컴퓨팅 장치를 <Blank answer="웨어러블|웨어러블 장치" label="첫째 빈칸" hint="'입을 수 있는'이라는 뜻의 영어 낱말이에요." /> 장치라고 해요. 네오픽셀은 setPixelColor()로 색을 정한 뒤 <Blank answer="show|show()" label="둘째 빈칸" hint="'보여 주다'라는 뜻의 영어 낱말이에요." />()를 불러야 실제로 켜져요. 네오픽셀을 쓰려면 <Blank answer="라이브러리|Adafruit NeoPixel" label="셋째 빈칸" hint="서보모터 때도 #include 로 불러온 것이에요." />를 먼저 설치해요.</p>
+  </Fill>
+  <p>다음 시간부터 세 차시 동안 아이디어를 다듬어 웨어러블 작품을 직접 만들고 공유해요.</p>
+</Lesson>

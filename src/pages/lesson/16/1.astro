@@ -1,0 +1,101 @@
+---
+import Lesson from '../../../layouts/Lesson.astro';
+import Callout from '../../../components/Callout.astro';
+import Quiz from '../../../components/Quiz.astro';
+import Order from '../../../components/Order.astro';
+import Fill from '../../../components/Fill.astro';
+import Blank from '../../../components/Blank.astro';
+import Memo from '../../../components/Memo.astro';
+import Activity from '../../../components/Activity.astro';
+import CodeBox from '../../../components/CodeBox.astro';
+
+const goals = [
+  '사용자의 요구를 바탕으로 웨어러블 작품의 기능과 부품을 설계할 수 있다.',
+  '센서 값에 따라 네오픽셀이 켜지는 개수를 바꾸는 핵심 기능을 만들 수 있다.',
+  '설계를 바탕으로 작업 순서와 역할을 정할 수 있다.',
+];
+
+const level = String.raw`#include <Adafruit_NeoPixel.h>
+
+const int PIN = 6;
+const int COUNT = 12;
+const int CDS = A0;
+const int BRIGHT = 250;      // 밝을 때 값(내가 잰 값으로)
+const int DARK = 900;        // 어두울 때 값(내가 잰 값으로)
+Adafruit_NeoPixel ring(COUNT, PIN, NEO_GRB + NEO_KHZ800);
+
+void setup() {
+  Serial.begin(9600);
+  ring.begin();
+  ring.setBrightness(40);
+}
+
+void loop() {
+  int value = analogRead(CDS);
+  value = constrain(value, BRIGHT, DARK);
+  int on = «map»(value, BRIGHT, DARK, 0, «COUNT»);   // 어두울수록 많이 켜요(0~12개)
+  Serial.println(on);
+
+  ring.clear();
+  for (int i = 0; i < «on»; i++) {                 // 0번부터 on개만
+    ring.setPixelColor(i, ring.Color(255, 120, 0));   // 주황
+  }
+  ring.show();
+  delay(100);
+}`;
+---
+<Lesson day={16} period={1} goals={goals}>
+  <h2 id="open">생각 열기: 좋은 웨어러블의 조건</h2>
+  <p>지난 시간에 적은 아이디어를 짝과 다시 읽어 봐요. 좋은 웨어러블 작품은 <strong>사용자의 불편함을 풀고</strong>, <strong>몸에 지니기 편하고</strong>, <strong>알려 주는 방법이 한눈에 알아보기 쉬워요</strong>. 이번 세 차시 동안 설계 → 만들고 고치기 → 공유하기를 해요.</p>
+
+  <h2 id="design">설계하기</h2>
+  <Activity title="웨어러블 작품 설계서" time="약 15분" kind="모둠 활동(2~3명)">
+    <ol>
+      <li>모둠원의 아이디어 가운데 하나를 고르거나 합쳐요.</li>
+      <li>사용자의 요구를 "○○한 사람이 ○○할 때 ○○하면 좋겠다"로 적어요.</li>
+      <li>꼭 있어야 할 기능 하나(핵심 기능)와, 시간이 되면 더할 기능(추가 기능)을 나눠요.</li>
+      <li>쓸 부품과 핀, 몸의 어디에 어떻게 달지 정해요. 오렌지보드와 USB 보조 배터리를 어디에 둘지도 생각해요.</li>
+    </ol>
+    <Memo id="d16p1-design" label="우리 모둠의 웨어러블 설계서" rows={9} placeholder={`작품 이름:
+사용자의 요구(○○한 사람이 ○○할 때 ○○하면 좋겠다):
+핵심 기능:
+추가 기능:
+입력 부품과 핀:
+출력 부품과 핀:
+달 곳과 고정 방법:
+역할 나누기(회로 / 프로그램 / 착용 형태·디자인):`} />
+  </Activity>
+  <Quiz q="'밤에 걸어서 귀가하는 친구가 차에 잘 보이면 좋겠다'는 요구에 가장 알맞은 핵심 기능은?" options={['어두워지면 가방의 네오픽셀이 저절로 밝게 켜진다', '버튼을 누르면 음악이 나온다', '심장 박동을 화면에 보여 준다']} answer={0}>
+    요구는 "어두울 때 잘 보이기"예요. 조도 센서(입력)로 어두움을 알아채 네오픽셀(출력)을 켜는 것이 요구와 바로 이어져요. 음악이나 심장 박동은 이 요구와 관계가 멀어요.
+  </Quiz>
+
+  <h2 id="core">핵심 기능 만들기: 어두울수록 더 많이 켜지는 링</h2>
+  <p>여러 작품에 두루 쓸 수 있는 예시 기능이에요. 조도 센서 값에 따라 켜지는 LED 수를 0~12개로 바꿔요. 우리 모둠의 설계에 맞게 센서·색·개수를 바꿔 써요.</p>
+  <CodeBox lang="c" code={level} blanks title="어두울수록 많이 켜지는 링" />
+  <p><strong>기대하는 동작</strong>: 밝을 때는 거의 꺼져 있고, 손으로 센서를 덮어 어둡게 할수록 주황 LED가 하나씩 더 켜져요.</p>
+  <Order q="이 스케치가 loop() 를 한 번 도는 차례대로 놓아 보세요." items={[
+    '조도 센서 값을 읽고 잰 범위 안으로 자른다',
+    'map() 으로 켤 LED 수(0~12)를 구한다',
+    'clear() 로 모두 끄기로 정한다',
+    'for 문으로 0번부터 그 수만큼 색을 정한다',
+    'show() 로 실제로 켠다',
+  ]}>
+    clear() 를 먼저 하지 않으면, 어두웠다가 밝아질 때 이미 켜졌던 LED가 꺼지지 않고 남아 있어요. "모두 끄고 → 필요한 것만 켜고 → 보여 주기"가 네오픽셀의 기본 흐름이에요.
+  </Order>
+  <Memo id="d16p1-core" label="우리 작품의 핵심 기능을 만들며 바꾼 부분(센서, 색, 개수, 기준값)과 결과를 적어요." rows={3} />
+
+  <h2 id="plan">다음 차시 준비</h2>
+  <Callout title="다음 차시에 할 일">
+    <ul>
+      <li>핵심 기능이 되면 추가 기능을 하나 더해요(버튼으로 모드 바꾸기, 깜박이는 패턴 등).</li>
+      <li>작품을 실제로 몸에 달 수 있게 고정 방법을 정해요(밴드, 고무줄, 테이프, 천).</li>
+      <li>코드는 PC를 끄면 사라지니, 오늘 코드를 사이트 메모나 클래스룸에 꼭 붙여 넣어 남겨요.</li>
+    </ul>
+  </Callout>
+  <Memo id="d16p1-code" label="오늘 우리 모둠의 스케치 전체를 붙여 넣어 두세요(다음 시간에 다시 씀)." rows={8} />
+
+  <h2 id="wrap">정리</h2>
+  <Fill q="빈칸을 채워 오늘 배운 것을 정리해 보세요.">
+    <p>웨어러블 작품의 설계는 <Blank answer="사용자|사용자의 요구" label="첫째 빈칸" hint="작품을 쓸 사람이에요." />의 요구에서 출발하고, 꼭 필요한 <Blank answer="핵심 기능|핵심" label="둘째 빈칸" hint="'추가 기능'과 짝이 되는 말이에요." />부터 만들어요. 네오픽셀은 모두 끄고(clear) → 필요한 것만 색을 정하고 → <Blank answer="show|show()" label="셋째 빈칸" hint="실제로 켜는 함수예요." />로 보여 줘요.</p>
+  </Fill>
+</Lesson>

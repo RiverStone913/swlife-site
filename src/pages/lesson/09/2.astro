@@ -1,0 +1,106 @@
+---
+import Lesson from '../../../layouts/Lesson.astro';
+import Callout from '../../../components/Callout.astro';
+import Quiz from '../../../components/Quiz.astro';
+import Order from '../../../components/Order.astro';
+import Fill from '../../../components/Fill.astro';
+import Blank from '../../../components/Blank.astro';
+import Memo from '../../../components/Memo.astro';
+import Activity from '../../../components/Activity.astro';
+import CodeBox from '../../../components/CodeBox.astro';
+
+const goals = [
+  'delay()의 값을 바꿔 깜박이는 빠르기와 모양을 바꿀 수 있다.',
+  '브레드보드에 LED와 저항을 바르게 연결할 수 있다.',
+  '핀 번호에 이름을 붙여(변수) 외부 LED를 제어할 수 있다.',
+];
+
+const fast = String.raw`void loop() {
+  digitalWrite(13, HIGH);
+  delay(200);              // 0.2초만 켜고
+  digitalWrite(13, LOW);
+  delay(200);              // 0.2초만 꺼요 → 빠르게 깜박여요
+}`;
+
+const ext = String.raw`const int LED = «9»;          // LED를 꽂은 핀 번호에 LED라는 이름을 붙여요
+
+void setup() {
+  pinMode(LED, OUTPUT);       // 이제 13 대신 LED라고 쓰면 돼요
+}
+
+void loop() {
+  digitalWrite(LED, «HIGH»);
+  delay(500);
+  digitalWrite(LED, «LOW»);
+  delay(500);
+}`;
+
+const sos = String.raw`// 점(짧게) 하나: 0.2초 켜고 0.2초 끄기
+digitalWrite(LED, HIGH);
+delay(200);
+digitalWrite(LED, LOW);
+delay(200);
+// 선(길게) 하나: 0.6초 켜고 0.2초 끄기
+digitalWrite(LED, HIGH);
+delay(600);
+digitalWrite(LED, LOW);
+delay(200);`;
+---
+<Lesson day={9} period={2} goals={goals}>
+  <h2 id="speed">깜박이는 빠르기 바꾸기</h2>
+  <p>지난 차시의 스케치에서 <code>delay()</code> 괄호 안의 숫자는 기다리는 시간이에요. 단위는 <strong>밀리초(ms)</strong>로, 1000밀리초가 1초예요.</p>
+  <CodeBox lang="c" code={fast} title="빠르게 깜박이기" />
+  <Quiz q="켜짐 1초, 꺼짐 0.2초로 '길게 켜지고 짧게 꺼지는' 깜박임을 만들려면 두 delay 의 값은?" options={['delay(1000) 다음 delay(200)', 'delay(200) 다음 delay(1000)', 'delay(1) 다음 delay(0.2)']} answer={0}>
+    digitalWrite(HIGH) 바로 다음의 delay 가 켜져 있는 시간, LOW 다음의 delay 가 꺼져 있는 시간이에요. 단위가 밀리초라 1초는 1000, 0.2초는 200으로 써요.
+  </Quiz>
+  <Memo id="d09p2-speed" label="delay 값을 두 가지 이상 바꿔 보고, 넣은 값과 깜박임이 어떻게 달라졌는지 적어요." rows={2} placeholder="예: 켜짐 100, 꺼짐 100 → 아주 빠르게 떨리듯 깜박였다" />
+
+  <h2 id="breadboard">브레드보드에 LED 연결하기</h2>
+  <p><strong>브레드보드</strong>는 납땜 없이 부품을 꽂아 회로를 만드는 판이에요. 가운데 부분은 <strong>세로 다섯 구멍</strong>이 안쪽에서 하나로 이어져 있고, 양 옆의 긴 줄(+, −)은 가로로 길게 이어져 있어요.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>부품</th><th>알아 둘 것</th></tr></thead>
+      <tbody>
+        <tr><th>LED</th><td>다리가 긴 쪽이 +(애노드), 짧은 쪽이 −(캐소드)예요. 거꾸로 꽂으면 켜지지 않아요.</td></tr>
+        <tr><th>330Ω 저항</th><td>LED에 너무 큰 전기가 흘러 타지 않게 막아요. 방향은 상관없어요.</td></tr>
+        <tr><th>점퍼선</th><td>보드의 핀과 브레드보드를 이어요.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <Activity title="빨간 LED를 9번 핀에 연결하기" time="약 10분" kind="실습">
+    <ol>
+      <li><strong>USB를 뽑은 상태</strong>에서 연결해요(전원이 들어간 채로 꽂으면 부품이 상할 수 있어요).</li>
+      <li>LED의 긴 다리와 330Ω 저항의 한쪽 다리를 <strong>같은 세로줄</strong>에 꽂아요.</li>
+      <li>저항의 다른 쪽 다리가 있는 줄을 점퍼선으로 보드의 <strong>9번 핀</strong>에 이어요.</li>
+      <li>LED의 짧은 다리가 있는 줄을 점퍼선으로 보드의 <strong>GND</strong>에 이어요.</li>
+      <li>짝과 서로 회로를 확인한 뒤 USB를 꽂아요.</li>
+    </ol>
+  </Activity>
+  <Order q="전기가 흐르는 길을 9번 핀에서부터 차례대로 놓아 보세요." items={[
+    '보드의 9번 핀',
+    '330Ω 저항',
+    'LED의 긴 다리(+) → 짧은 다리(−)',
+    '보드의 GND',
+  ]}>
+    전기는 핀에서 나와 저항과 LED를 지나 GND로 돌아가야 해요. 이렇게 한 바퀴 이어진 길이 있어야 회로가 동작해요. 저항은 LED의 앞이나 뒤 어디에 있어도 돼요.
+  </Order>
+
+  <h2 id="ext">9번 핀의 LED 깜박이기</h2>
+  <p>핀 번호를 숫자로 여러 번 쓰면 나중에 핀을 바꿀 때 모두 고쳐야 해요. 그래서 맨 위에 <code>const int LED = 9;</code>처럼 핀 번호에 <strong>이름</strong>을 붙여 두고 그 이름을 써요. 핀을 바꾸면 이 한 줄만 고치면 돼요.</p>
+  <CodeBox lang="c" code={ext} blanks title="9번 핀 LED 깜박이기" />
+  <p><strong>기대하는 동작</strong>: 브레드보드의 빨간 LED가 0.5초마다 켜졌다 꺼져요. 켜지지 않으면 LED 방향, 같은 줄에 꽂았는지, GND 연결을 차례로 확인해요.</p>
+  <Callout title="키트가 모자라거나 집에서 해 보고 싶다면">
+    <p>틴커캐드(tinkercad.com)의 Circuits에서는 화면 속 가상 아두이노와 LED로 같은 회로를 만들고 같은 코드를 실행해 볼 수 있어요.</p>
+  </Callout>
+
+  <h2 id="sos">도전: LED로 SOS 보내기</h2>
+  <p>구조 신호 SOS는 모스 부호로 <strong>짧게 세 번(···) – 길게 세 번(−−−) – 짧게 세 번(···)</strong>이에요. 아래 조각을 이어 붙여 loop() 안에 SOS를 만들고, 한 번 보낸 뒤 2초 쉬게 해 봐요.</p>
+  <CodeBox lang="c" code={sos} title="SOS 조각" />
+  <Memo id="d09p2-sos" label="SOS를 만들면서 몇 줄이 필요했는지, 더 짧게 쓸 방법이 있을지 생각한 것을 적어요." rows={2} />
+
+  <h2 id="wrap">정리</h2>
+  <Fill q="빈칸을 채워 오늘 배운 것을 정리해 보세요.">
+    <p>delay() 의 단위는 <Blank answer="밀리초|ms" label="첫째 빈칸" hint="1초를 1000으로 나눈 단위예요." />이고, 1초는 1000이에요. LED는 다리가 <Blank answer="긴|길다|긴 쪽" label="둘째 빈칸" hint="+쪽 다리의 길이를 떠올려 봐요." /> 쪽이 +이고, 너무 큰 전기가 흐르지 않게 <Blank answer="저항|330Ω 저항" label="셋째 빈칸" hint="330Ω이라고 적힌 부품이에요." />을 함께 연결해요.</p>
+  </Fill>
+  <p>다음 시간에는 LED 세 개로 신호등을 만들고, 시리얼 모니터에서 글자를 보내 LED를 켜고 꺼 봐요.</p>
+</Lesson>

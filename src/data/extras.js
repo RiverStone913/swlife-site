@@ -11,6 +11,127 @@
 export const CH_NOTE = '실행해 본 코드와 결과(시리얼 모니터 값, 코랩 출력, 시뮬레이션 화면 설명)를 붙여 넣어도 돼요.';
 
 export const SYNTAX = {
+  'c-pc-system': {
+    kind: '개념', title: '입력 → 처리 → 출력',
+    body: '피지컬 컴퓨팅 시스템은 현실의 정보를 감지하는 <b>센서</b>(입력), 신호를 받아 판단하는 <b>마이크로컨트롤러</b>(처리), 빛·소리·움직임으로 반응하는 <b>액추에이터</b>(출력)로 이루어져요. 같은 부품이라도 프로그램을 바꾸면 다르게 움직여요.',
+    q: 'LED, 부저, 서보모터를 묶어 부르는 말은?', answer: '액추에이터',
+    explain: '현실에 빛·소리·움직임을 내보내는 출력 장치예요.',
+  },
+  's-setup-loop': {
+    title: 'setup() 과 loop()',
+    body: '<b>setup()</b>은 전원을 켜면 처음에 한 번, <b>loop()</b>는 그다음부터 계속 되풀이해요. 핀의 쓰임 정하기, 시리얼 시작은 setup()에, 켜고 끄기·센서 읽기는 loop()에 써요. 명령 끝에는 <code>;</code>을 붙여요.',
+    code: 'void setup() {\n  pinMode(13, OUTPUT);   // 한 번만\n}\nvoid loop() {\n  digitalWrite(13, HIGH); // 계속\n}',
+    q: 'Serial.begin(9600); 은 setup() 과 loop() 가운데 어디에 쓰나요?', answer: 'setup|setup()',
+    explain: '통신은 처음에 한 번만 시작하면 돼요.',
+  },
+  's-digital-out': {
+    title: 'pinMode · digitalWrite · delay',
+    body: '<code>pinMode(핀, OUTPUT)</code>으로 출력으로 정하고, <code>digitalWrite(핀, HIGH)</code>로 켜고 <code>LOW</code>로 꺼요. <code>delay(1000)</code>은 1000밀리초(1초) 기다려요. 핀 번호에는 <code>const int LED = 9;</code>처럼 이름을 붙여 두면 고치기 쉬워요.',
+    code: 'const int LED = 9;\nvoid setup() { pinMode(LED, OUTPUT); }\nvoid loop() {\n  digitalWrite(LED, HIGH); delay(500);\n  digitalWrite(LED, LOW);  delay(500);\n}',
+    q: '0.3초 기다리려면 delay( ) 안에 얼마를 쓰나요?', answer: '300',
+    explain: '단위가 밀리초라 0.3초는 300이에요.',
+  },
+  'c-breadboard': {
+    kind: '개념', title: '브레드보드와 LED',
+    body: '브레드보드 가운데는 <b>세로 다섯 구멍</b>이 하나로 이어져 있어요. LED는 다리가 <b>긴 쪽이 +</b>, 짧은 쪽이 −이고, 너무 큰 전기가 흐르지 않게 <b>330Ω 저항</b>을 함께 연결해요. 회로는 늘 <b>USB를 뽑고</b> 바꿔요.',
+    q: 'LED의 + 쪽 다리는 긴 쪽일까요, 짧은 쪽일까요?', answer: '긴|긴 쪽|긴쪽|길다',
+    explain: '거꾸로 꽂으면 켜지지 않아요.',
+  },
+  's-for': {
+    title: 'for 문으로 되풀이하기',
+    body: '정해진 횟수만큼 되풀이할 때 써요. <code>for (int i = 0; i &lt; 3; i++)</code>는 i를 0에서 시작해, 3보다 작은 동안, 한 번 돌 때마다 1씩 늘려요. 파이썬의 <code>for i in range(3):</code>와 같아요.',
+    code: 'for (int i = 0; i < 3; i++) {\n  digitalWrite(LED, HIGH); delay(300);\n  digitalWrite(LED, LOW);  delay(300);\n}',
+    q: 'for (int i = 0; i < 5; i++) 는 몇 번 되풀이하나요?', answer: '5|5번|다섯 번',
+    explain: 'i가 0, 1, 2, 3, 4일 때 모두 다섯 번이에요.',
+  },
+  's-serial': {
+    title: '시리얼 모니터로 글자 주고받기',
+    body: '<code>Serial.begin(9600)</code>으로 시작하고, <code>Serial.println(값)</code>으로 PC에 보내요. PC에서 보낸 글자는 <code>Serial.available() &gt; 0</code>일 때 <code>Serial.read()</code>로 하나씩 읽어요. 글자는 작은따옴표로 <code>\'g\'</code>처럼 써요.',
+    code: "if (Serial.available() > 0) {\n  char c = Serial.read();\n  if (c == 'g') digitalWrite(GREEN, HIGH);\n}",
+    q: '시리얼 모니터의 속도(보드레이트)는 스케치의 Serial.begin( ) 값과 같아야 할까요? (예/아니요)', answer: '예|네|같아야|o|O',
+    explain: '속도가 다르면 글자가 깨져 보여요.',
+  },
+  's-analog-in': {
+    title: 'analogRead 와 기준값',
+    body: '<code>analogRead(A0)</code>는 센서 값을 <b>0~1023</b>으로 읽어요. 우리 키트의 조도 센서 회로는 <b>어두울수록 값이 커요</b>. 밝을 때와 어두울 때 값을 직접 재고, 그 사이를 기준값으로 정해 <code>if (value &gt; LIMIT)</code>처럼 견줘요.',
+    code: 'int value = analogRead(A0);\nif (value > 600) {\n  digitalWrite(LED, HIGH);  // 어두우면 켜기\n} else {\n  digitalWrite(LED, LOW);\n}',
+    q: '밝을 때 280, 어두울 때 820이 나왔어요. 기준값으로 알맞은 것은? (100 / 550 / 1000)', answer: '550',
+    explain: '두 값의 가운데쯤이 알맞아요.',
+  },
+  's-map': {
+    title: 'map 과 analogWrite',
+    body: '<code>map(값, 원래최소, 원래최대, 새최소, 새최대)</code>는 한 범위의 값을 다른 범위의 같은 위치로 옮겨요. <code>analogWrite(핀, 0~255)</code>는 ~ 표시 핀(3, 5, 6, 9, 10, 11)에서 세기를 조절해요.',
+    code: 'int knob = analogRead(A1);           // 0~1023\nint bright = map(knob, 0, 1023, 0, 255);\nanalogWrite(9, bright);',
+    q: 'map(1023, 0, 1023, 0, 180) 의 결과는?', answer: '180',
+    explain: '원래 범위의 끝은 새 범위의 끝으로 옮겨져요.',
+  },
+  's-servo': {
+    title: '서보모터와 라이브러리',
+    body: '<code>#include &lt;Servo.h&gt;</code>로 라이브러리를 불러와 <code>Servo bar;</code>로 이름을 붙이고, setup()에서 <code>bar.attach(6)</code>, loop()에서 <code>bar.write(각도)</code>로 0~180도를 움직여요.',
+    code: '#include <Servo.h>\nServo bar;\nvoid setup() { bar.attach(6); }\nvoid loop() { bar.write(90); }',
+    q: '서보모터를 45도로 움직이는 명령은? (bar.write(  );)', answer: 'bar.write(45);|bar.write(45)|45',
+    explain: 'write() 괄호 안의 숫자가 각도예요.',
+  },
+  's-button': {
+    title: 'INPUT_PULLUP 버튼',
+    body: '<code>pinMode(5, INPUT_PULLUP)</code>로 정하면 저항 없이 버튼을 쓸 수 있어요. 이때 <b>안 누르면 HIGH, 누르면 LOW</b>예요. 그래서 "눌렸으면"은 <code>digitalRead(5) == LOW</code>로 써요.',
+    code: 'pinMode(5, INPUT_PULLUP);\n...\nif (digitalRead(5) == LOW) {\n  // 눌렸을 때 할 일\n}',
+    q: 'INPUT_PULLUP 버튼을 누르고 있을 때 digitalRead 의 값은? (HIGH/LOW)', answer: 'LOW|low',
+    explain: '누르면 GND와 이어져 LOW가 돼요.',
+  },
+  's-function': {
+    title: '함수 만들기',
+    body: '자주 쓰는 여러 줄을 한 이름으로 묶어요. <code>void setColor(int red, int green, int blue) { … }</code>처럼 만들고 <code>setColor(255, 0, 0);</code>으로 불러요. 파이썬의 <code>def</code>와 같아요.',
+    code: 'void setColor(int r, int g, int b) {\n  analogWrite(9, r); analogWrite(10, g); analogWrite(11, b);\n}\n// 쓰기: setColor(255, 255, 0);  → 노랑',
+    q: '빨강과 초록을 모두 255로 켜면 어떤 색이 되나요?', answer: '노랑|노란색|노랑색',
+    explain: '빛은 섞을수록 밝아져요. 빨강 + 초록 = 노랑이에요.',
+  },
+  's-tone': {
+    title: 'tone 과 배열',
+    body: '<code>tone(핀, 주파수, 길이)</code>로 소리를 내고 <code>noTone(핀)</code>으로 멈춰요. 가운데 도는 262Hz예요. 여러 음을 <code>int notes[8] = {262, 294, …};</code>처럼 <b>배열</b>에 담으면 <code>notes[i]</code>로 차례로 꺼내 쓸 수 있어요(번호는 0부터).',
+    code: 'int notes[3] = {262, 330, 392};\nfor (int i = 0; i < 3; i++) {\n  tone(8, notes[i], 250);\n  delay(300);\n}',
+    q: 'int notes[8] 배열의 마지막 칸의 번호는?', answer: '7',
+    explain: '번호가 0부터 시작하니 여덟 칸의 마지막은 7이에요.',
+  },
+  's-constrain': {
+    title: 'constrain 으로 범위 가두기',
+    body: '<code>constrain(값, 최솟값, 최댓값)</code>은 값이 범위를 벗어나면 끝값으로 잘라요. 센서 값을 map()으로 바꾸기 전에 쓰면, 결과가 정한 범위(예: 소리 높이, 밝기 0~255)를 벗어나지 않아요.',
+    code: 'value = constrain(value, 250, 900);\nint pitch = map(value, 250, 900, 262, 1047);',
+    q: 'constrain(1000, 250, 900) 의 결과는?', answer: '900',
+    explain: '최댓값 900보다 크니 900으로 잘려요.',
+  },
+  's-neopixel': {
+    title: '네오픽셀 기본',
+    body: '라이브러리를 설치하고 <code>Adafruit_NeoPixel ring(12, 6, NEO_GRB + NEO_KHZ800);</code>로 만들어요. <code>ring.setPixelColor(i, ring.Color(r, g, b))</code>로 색을 정하고 <b><code>ring.show()</code>를 불러야 실제로 켜져요</b>. <code>clear()</code>는 모두 끄기로 정해요. 밝기는 <code>setBrightness(30~60)</code>로 낮게 써요.',
+    code: 'ring.clear();\nfor (int i = 0; i < 4; i++) ring.setPixelColor(i, ring.Color(255, 0, 0));\nring.show();',
+    q: '색을 정한 뒤 실제로 LED를 켜는 함수는?', answer: 'show|show()|ring.show()|ring.show();',
+    explain: 'setPixelColor 는 정해 두기만 해요.',
+  },
+  's-edge': {
+    title: '버튼이 눌린 순간 알아채기',
+    body: '바로 전 상태를 <code>last</code>에 기억해 두고, <b>전에는 HIGH, 지금은 LOW</b>일 때만 반응하면 누르고 있어도 한 번만 바뀌어요. 0, 1, 2를 돌려 쓰려면 <code>mode = (mode + 1) % 3</code>처럼 나머지를 써요.',
+    code: 'int now = digitalRead(BTN);\nif (last == HIGH && now == LOW) {\n  mode = (mode + 1) % 3;\n}\nlast = now;',
+    q: 'mode 가 2일 때 mode = (mode + 1) % 3 을 하면?', answer: '0',
+    explain: '3을 3으로 나눈 나머지는 0이에요.',
+  },
+  'c-media-art': {
+    kind: '개념', title: '미디어 아트와 창작 과정',
+    body: '<b>미디어 아트</b>는 영상, 빛, 소리, 센서 같은 기술을 재료로 만드는 예술이에요. 피지컬 컴퓨팅을 더하면 관객에게 반응하는 인터랙티브 작품이 돼요. 창작 과정: 주제 정하기 → 표현 방법 구상 → 센서·액추에이터 고르기 → 회로와 프로그램 → 전시하며 고치기.',
+    q: '미디어 아트 창작 과정에서 맨 처음 할 일은? (주제 정하기 / 회로 만들기)', answer: '주제 정하기|주제',
+    explain: '관객에게 무엇을 느끼게 할지가 먼저 정해져야 해요.',
+  },
+  'c-wearable': {
+    kind: '개념', title: '웨어러블 장치',
+    body: '몸에 입거나 지니고 다니며 쓰는 컴퓨팅 장치예요(스마트 워치, 빛나는 안전 가방). 작고 가볍고, 전원이 오래가고, 착용한 사람에게 불편하지 않아야 해요. 설계는 <b>누가, 언제, 어떤 불편함</b> 때문에 쓰는지에서 출발해요.',
+    q: '웨어러블 장치를 설계할 때 가장 먼저 생각할 것은? (사용자 / 부품 가격)', answer: '사용자|사용자의 요구|사용자 요구',
+    explain: '쓰는 사람과 상황이 정해져야 필요한 센서와 출력이 정해져요.',
+  },
+  'c-open-source': {
+    kind: '개념', title: '공유와 오픈 소스',
+    body: '코드를 공개해 누구나 쓰고 고치고 다시 나눌 수 있게 하는 것을 <b>오픈 소스</b>라고 해요. Servo, NeoPixel 라이브러리도 오픈 소스예요. 남의 코드를 쓸 때는 <b>출처를 밝히고 사용 조건(라이선스)을 지켜요</b>. 좋은 피드백은 구체적이고, 근거가 있고, 고칠 방향을 함께 말해요.',
+    q: '공개된 코드를 쓸 때 꼭 밝혀야 하는 것은? (출처 / 내 이름)', answer: '출처',
+    explain: '만든 사람과 주소를 밝히는 것이 공유 문화를 지키는 방법이에요.',
+  },
   'c-orient': {
     kind: '개념', title: '이 웹 교과서로 배우는 법',
     body: '한 학기 <b>48차시</b> 동안 Ⅰ(세상을 바꾼 소프트웨어) → Ⅱ(오렌지보드로 작품 만들기) → Ⅲ(코랩으로 데이터 분석) → Ⅳ(시뮬레이션) → Ⅴ(소프트웨어 스타트업) 순서로 배워요. 학번으로 들어오면 푼 문제가 선생님께 가고, 차시 끝 <b>더 해 보기</b>에서 기본 다지기와 심화 도전을 골라요. 쓴 메모는 그 PC에만 남으니 끝날 때 PDF로 저장해 클래스룸에 올려요.',
@@ -86,8 +207,90 @@ export const PAGE_SYNTAX = {
   d05p1: ['c-aicbm', 'c-hyper'],
   d06p1: ['c-fusion'],
   d07p1: ['c-fusion-field'],
+  d08p1: ['c-pc-system'],
+  d09p1: ['s-setup-loop', 's-digital-out'],
+  d09p2: ['c-breadboard', 's-digital-out'],
+  d10p1: ['s-for', 's-serial'],
+  d11p1: ['s-analog-in', 's-map'],
+  d12p1: ['s-servo', 's-button'],
+  d13p1: ['c-media-art', 's-function'],
+  d14p1: ['s-tone'],
+  d14p2: ['s-constrain', 's-map'],
+  d15p1: ['c-wearable', 's-neopixel'],
+  d16p1: ['s-neopixel'],
+  d16p2: ['s-edge'],
+  d16p3: ['c-open-source'],
 };
 export const CHALLENGE = {
+  d08p1: {
+    title: '피지컬 컴퓨팅 작품 재설계',
+    task: '오늘 분석한 시스템(또는 자동 쓰레기통)에 <b>센서를 하나 바꾸거나 더해</b> 더 편리하게 만드는 아이디어를 내요. 바뀐 입력·처리·출력을 적고, 프로그램이 어떤 규칙으로 판단해야 하는지 "만약 ○○이면 ○○한다" 꼴로 두 줄 이상 적어요.',
+    check: '입력·처리·출력이 이어지는가, 판단 규칙이 구체적인가',
+  },
+  d09p1: {
+    title: '심장 박동처럼 깜박이기',
+    task: 'L 불빛(13번)이 사람 심장처럼 <b>"두근-두근 ... 쉬고"</b>(짧게 두 번 켜지고 길게 쉬기)로 깜박이게 스케치를 고쳐요. 고친 loop() 전체와 각 delay 값을 그렇게 정한 까닭을 적어요.',
+    starter: 'void setup() {\n  pinMode(13, OUTPUT);\n}\n\nvoid loop() {\n  // 여기를 고쳐요\n}',
+    check: 'HIGH/LOW와 delay 의 짝, 두 번 깜박인 뒤 긴 쉼, 값의 근거',
+  },
+  d09p2: {
+    title: '내 이름 첫 글자를 모스 부호로',
+    task: '내 이름 영문 첫 글자를 모스 부호로 찾아(예: K = −·−), 9번 핀 LED로 보내는 스케치를 만들어요. 점은 0.2초, 선은 0.6초 켜고, 신호 사이 0.2초, 한 글자를 다 보내면 2초 쉬어요.',
+    starter: 'const int LED = 9;\n\nvoid setup() {\n  pinMode(LED, OUTPUT);\n}\n\nvoid loop() {\n  // 점과 선을 차례로\n}',
+    check: '점·선·쉼의 길이 비율, 글자 끝의 긴 쉼, 모스 부호가 맞는가',
+  },
+  d10p1: {
+    title: '보행자 버튼 신호등',
+    task: '평소에는 자동차 신호(초록)만 켜져 있다가, 시리얼 모니터에 <b>p</b>를 보내면(보행자가 버튼을 누른 것) 초록 → 노랑(2초) → 빨강(5초, 보행자가 건너는 시간) → 다시 초록이 되는 신호등을 만들어요.',
+    starter: 'const int RED = 9;\nconst int YELLOW = 10;\nconst int GREEN = 11;\n\nvoid setup() {\n  Serial.begin(9600);\n  // 핀 정하기, 처음에는 초록\n}\n\nvoid loop() {\n  // p 를 받으면 차례대로\n}',
+    check: 'Serial.available/read, p 일 때만 순서 실행, 끝나면 초록으로 돌아오는가',
+  },
+  d11p1: {
+    title: '3단계 가로등',
+    task: '조도 센서 값을 <b>밝음 / 어스름 / 어둠</b> 세 구간으로 나눠, LED를 꺼짐 / 약하게(analogWrite 60) / 밝게(255)로 켜는 가로등을 만들어요. 구간을 나눈 두 값과 그렇게 정한 근거(잰 값)를 적어요.',
+    check: 'if / else if / else 순서, 큰 값(어두움)부터 견주는가, 근거가 된 측정값',
+  },
+  d12p1: {
+    title: '차단기가 천천히 움직이게',
+    task: '막대가 0도에서 90도로 한 번에 휙 올라가지 않고, <b>1도씩 천천히</b> 올라가고 내려오게 주차 차단기 스케치를 고쳐요. 한 번 올라가는 데 걸리는 시간을 계산해 적어요.',
+    check: 'for 로 각도를 1씩 바꾸기, 한 칸마다 짧은 delay, 걸리는 시간 계산(90 × delay)',
+  },
+  d13p1: {
+    title: '무지개 조명',
+    task: '3색 LED로 <b>빨강 → 주황 → 노랑 → 초록 → 파랑 → 남색 → 보라</b> 일곱 색이 1초씩 바뀌는 무지개 조명을 만들어요. 색마다 정한 (R, G, B) 값을 표로 적어요.',
+    check: 'setColor 함수 재사용, 일곱 색의 값, 비슷한 색을 구별되게 정했는가',
+  },
+  d14p1: {
+    title: '곡 하나를 배열로 연주하기',
+    task: '짧은 곡(학교종, 생일 축하 노래 앞부분 등)을 <b>음 배열</b>과 <b>길이 배열</b> 두 개로 적어, for 문으로 연주하는 스케치를 만들어요. 길이 배열에는 음마다 몇 밀리초 낼지 적어요.',
+    starter: 'const int BUZ = 8;\nint melody[] = {392, 392, 440, 440, 392, 392, 330};\nint beats[]  = {300, 300, 300, 300, 300, 300, 600};\n\nvoid setup() {\n  pinMode(BUZ, OUTPUT);\n}\n\nvoid loop() {\n  // for 로 melody[i] 를 beats[i] 동안\n}',
+    check: '두 배열을 같은 번호로 함께 쓰기, 음 사이의 짧은 쉼, 곡이 알아볼 수 있는가',
+  },
+  d14p2: {
+    title: '음계에 딱 맞는 테레민',
+    task: '빛 테레민이 아무 높이나 내지 않고, <b>도레미파솔라시도 여덟 음 가운데 하나만</b> 내도록 고쳐요. 센서 값을 여덟 칸으로 나누는 방법과 고친 부분을 적어요.',
+    check: 'constrain 뒤 map 으로 0~7 칸 나누기, notes[n] 사용, 경계에서 음이 바뀌는가',
+  },
+  d15p1: {
+    title: '돌아가는 빛',
+    task: '네오픽셀 링에서 <b>불빛 하나가 원을 따라 계속 돌아가게</b> 만들어요(한 번에 하나만 켜짐). 그다음 꼬리처럼 뒤따르는 불빛을 하나 더 어둡게 붙여 봐요.',
+    check: 'clear → 한 칸 켜기 → show → 다음 칸, 번호가 11 다음 0으로 돌아오는가(%)',
+  },
+  d16p1: {
+    title: '센서 값에 따라 색도 바뀌게',
+    task: '"어두울수록 많이 켜지는 링"을 고쳐, 켜지는 <b>개수</b>뿐 아니라 <b>색</b>도 바뀌게 만들어요(예: 적게 켜질 때 초록 → 많이 켜질 때 빨강). 색을 바꾼 규칙을 적어요.',
+    check: 'map 을 두 번(개수, 색) 쓰기, 색 규칙이 사용자에게 의미 있는가',
+  },
+  d16p2: {
+    title: '넘어짐·흔들림 알림 아이디어',
+    task: '우리 작품에 "사용자가 위험할 때"를 알려 주는 모드를 하나 설계해요. 어떤 입력으로 위험을 알아챌지, 어떤 빛·소리로 누구에게 알릴지 정하고, 그 모드의 loop() 부분을 의사 코드(우리말 순서)나 실제 코드로 적어요.',
+    check: '위험 상황과 입력의 연결, 알림 방법이 사용자에게 알맞은가, 코드나 순서의 흐름',
+  },
+  d16p3: {
+    title: '오픈 소스 라이브러리 조사',
+    task: 'Ⅱ단원에서 쓴 라이브러리(Servo, Adafruit NeoPixel) 가운데 하나를 골라, <b>누가 만들었고, 어디에 공개되어 있고, 어떤 라이선스인지</b> 찾아 적어요. 우리 작품의 코드를 공개한다면 어떤 조건을 붙이고 싶은지도 적어요.',
+    check: '출처와 라이선스를 실제로 찾았는가, 공유 조건에 대한 자기 생각',
+  },
   d02p1: {
     title: '우리 집 소프트웨어 지도',
     task: '우리 집(또는 교실)에서 소프트웨어가 들어 있는 기기를 <b>여덟 가지 이상</b> 찾아, 기기마다 들어 있는 소프트웨어의 종류(시스템·응용·개발 도구·보안·임베디드)를 적어요. 그 가운데 하나는 소프트웨어가 없다면 어떻게 동작할지(또는 못 할지) 한두 문장으로 적어요.',
@@ -120,6 +323,58 @@ export const CHALLENGE = {
   },
 };
 export const CH_HELP = {
+  d08p1: {
+    hints: ['오늘 분석한 표의 "입력" 칸에서 센서를 하나 골라 다른 센서로 바꿔 생각해요(예: 움직임 센서 → 소리 센서).', '판단 규칙은 "만약 ○○ 값이 ○○보다 크면 ○○를 한다"처럼 숫자나 상태를 넣어 적어요.'],
+    example: '<p>시스템: 자동 쓰레기통<br>더한 센서: 쓰레기 높이를 재는 거리 센서<br>규칙 ① 만약 손이 다가오면 뚜껑을 연다<br>규칙 ② 만약 쓰레기가 가득 찼으면(거리가 5cm보다 짧으면) ○○</p>',
+  },
+  d09p1: {
+    hints: ['"두근"은 짧게 켜졌다 꺼지는 것 한 번이에요. 그것을 두 번 쓰고 마지막에 긴 delay 를 둬요.', '켜짐 100~150, 짧은 꺼짐 100~150, 긴 쉼 700~800 정도로 시작해 보고 고쳐요.'],
+    example: '<p>digitalWrite(13, HIGH); delay(120);<br>digitalWrite(13, LOW);  delay(○○);<br>(한 번 더)<br>delay(○○);  // 긴 쉼</p>',
+  },
+  d09p2: {
+    hints: ['모스 부호 표는 "모스 부호 알파벳"으로 검색하면 나와요.', '수업의 SOS 조각에서 점 하나, 선 하나 묶음을 그대로 복사해 내 글자 순서대로 붙여요.', '글자를 다 보낸 뒤 delay(2000) 을 잊지 말아요.'],
+    example: '<p>K = − · −<br>선(0.6초 켜고 0.2초 끄기) → 점(0.2초 켜고 0.2초 끄기) → 선 → delay(2000);</p>',
+  },
+  d10p1: {
+    hints: ['setup() 끝에서 초록을 켜 두면 "평소" 상태가 돼요.', 'loop() 에서 Serial.available() 이 있을 때 글자를 읽고, p 이면 수업의 신호등 순서(노랑 → 빨강)를 한 번만 실행해요.', '빨강이 끝나면 초록을 다시 켜야 평소로 돌아와요.'],
+    example: "<p>if (c == 'p') {<br>&nbsp;&nbsp;초록 끄기 → 노랑 2초 → 빨강 5초 → ○○<br>}</p>",
+  },
+  d11p1: {
+    hints: ['세 상황(밝음, 어스름, 어둠)의 값을 시리얼 모니터로 먼저 재요. 어스름은 손을 센서 위 10cm쯤에 둬요.', '어두울수록 값이 크니 가장 큰 쪽부터 견줘요: if (value > 어둠기준) … else if (value > 어스름기준) … else …', '약하게 켤 때는 analogWrite(LED, 60) 처럼 ~ 표시 핀을 써요.'],
+    example: '<p>잰 값: 밝음 280, 어스름 560, 어둠 860 → 기준 ○○, ○○<br>if (value > ○○) analogWrite(LED, 255);<br>else if (value > ○○) analogWrite(LED, 60);<br>else analogWrite(LED, 0);</p>',
+  },
+  d12p1: {
+    hints: ['for (int a = 0; a <= 90; a++) 처럼 각도를 1씩 늘리며 bar.write(a) 를 해요.', '한 칸마다 delay(15) 정도를 두면 천천히 움직여요. 내려올 때는 a-- 로 거꾸로 돌려요.'],
+    example: '<p>for (int a = 0; a <= 90; a++) {<br>&nbsp;&nbsp;bar.write(a);<br>&nbsp;&nbsp;delay(○○);<br>}<br>걸리는 시간 = 91칸 × ○○ms ≈ ○○초</p>',
+  },
+  d13p1: {
+    hints: ['수업의 setColor() 함수를 그대로 쓰고 loop() 에서 일곱 번 부르면 돼요.', '주황은 빨강 255 + 초록 조금(약 80~120), 보라는 빨강 조금 + 파랑 255예요.'],
+    example: '<table><tr><th>색</th><th>R</th><th>G</th><th>B</th></tr><tr><td>빨강</td><td>255</td><td>0</td><td>0</td></tr><tr><td>주황</td><td>255</td><td>○○</td><td>0</td></tr><tr><td>…</td><td></td><td></td><td></td></tr></table>',
+  },
+  d14p1: {
+    hints: ['시작 코드의 두 배열은 "학교종" 앞부분이에요. 이것으로 먼저 소리를 내 본 뒤 내 곡으로 바꿔요.', 'for (int i = 0; i < 7; i++) 안에서 tone(BUZ, melody[i], beats[i]); 다음에 delay(beats[i] + 50); 을 해요.', '배열의 칸 수와 for 의 횟수가 같아야 해요.'],
+    example: '<p>for (int i = 0; i < ○○; i++) {<br>&nbsp;&nbsp;tone(BUZ, melody[i], beats[i]);<br>&nbsp;&nbsp;delay(beats[i] + 50);<br>}</p>',
+  },
+  d14p2: {
+    hints: ['Ⅱ-03-2 1차시(15차시)의 손잡이 악기에서 map(value, 0, 1024, 0, 8) 로 여덟 칸을 나눈 방법을 떠올려요.', '센서는 범위가 BRIGHT~DARK 이니 map(value, BRIGHT, DARK + 1, 0, 8) 처럼 써요. 먼저 constrain 으로 가둬요.'],
+    example: '<p>value = constrain(value, BRIGHT, DARK);<br>int n = map(value, BRIGHT, DARK + 1, 0, 8);<br>tone(BUZ, notes[○○]);</p>',
+  },
+  d15p1: {
+    hints: ['전역 변수 int pos = 0; 을 두고, loop() 마다 clear → pos 칸만 켜기 → show → delay 를 해요.', '다음 칸은 pos = (pos + 1) % 12; 로 바꾸면 11 다음에 0으로 돌아와요.', '꼬리는 (pos + 11) % 12 칸을 더 어두운 같은 색으로 켜요.'],
+    example: '<p>ring.clear();<br>ring.setPixelColor(pos, ring.Color(0, 0, 255));<br>ring.show();<br>pos = (pos + 1) % ○○;<br>delay(80);</p>',
+  },
+  d16p1: {
+    hints: ['개수를 구한 map 과 같은 꼴로 빨강 세기를 하나 더 구해요: int red = map(value, BRIGHT, DARK, 0, 255);', '초록은 255 - red 로 두면 적을 때 초록, 많을 때 빨강이 돼요.'],
+    example: '<p>int red = map(value, BRIGHT, DARK, 0, 255);<br>ring.setPixelColor(i, ring.Color(red, ○○, 0));</p>',
+  },
+  d16p2: {
+    hints: ['위험 상황을 먼저 한 문장으로 정해요(예: 밤길에서 사용자가 버튼을 길게 누르면 도움이 필요하다는 뜻).', '알림은 누가 알아채야 하는지(본인, 주변 사람, 자동차)에 따라 빛·소리를 골라요.', '모드 번호를 하나 늘려(% 4) 그 모드에서 할 일을 else if 로 더해요.'],
+    example: '<p>위험: 밤길에 도움이 필요할 때<br>입력: 버튼을 2초 이상 누름<br>알림: 네오픽셀 전체 빨강 빠른 깜박임 + 부저 경고음<br>코드: else if (mode == 3) { ○○ }</p>',
+  },
+  d16p3: {
+    hints: ['Arduino IDE 라이브러리 관리자에서 라이브러리 이름 아래의 "More info" 를 누르면 공개된 곳(GitHub)으로 가요.', 'GitHub 저장소의 LICENSE 파일이나 README 에서 라이선스 이름(MIT, LGPL 등)을 찾아요.'],
+    example: '<p>라이브러리: Adafruit NeoPixel<br>만든 곳: ○○<br>공개된 곳: (주소)<br>라이선스: ○○<br>우리 코드에 붙이고 싶은 조건: 출처를 밝히면 누구나 고쳐 써도 된다</p>',
+  },
   d02p1: {
     hints: ['방마다 전기를 쓰는 기기를 먼저 적어 봐요. 화면이나 버튼이 있으면 대개 소프트웨어가 들어 있어요.', '스마트폰 하나에도 운영 체제(시스템)와 앱(응용)이 함께 있어요. 세탁기·전자레인지는 그 기계만 제어하니 임베디드예요.', '하나를 골라 "소프트웨어가 없다면 버튼을 눌러도 ○○하지 못할 것이다"처럼 적어 봐요.'],
     example: '<table><tr><th>기기</th><th>소프트웨어 종류</th></tr><tr><td>스마트폰</td><td>시스템(운영 체제), 응용(메신저)</td></tr><tr><td>전기밥솥</td><td>임베디드(취사 시간 제어)</td></tr><tr><td>…</td><td>…</td></tr></table><p>밥솥에 소프트웨어가 없다면 ○○ …</p>',

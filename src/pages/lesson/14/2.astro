@@ -1,0 +1,94 @@
+---
+import Lesson from '../../../layouts/Lesson.astro';
+import Callout from '../../../components/Callout.astro';
+import Quiz from '../../../components/Quiz.astro';
+import Fill from '../../../components/Fill.astro';
+import Blank from '../../../components/Blank.astro';
+import Memo from '../../../components/Memo.astro';
+import Activity from '../../../components/Activity.astro';
+import CodeBox from '../../../components/CodeBox.astro';
+
+const goals = [
+  '센서 값을 소리의 높이와 빛의 색으로 바꾸는 미디어 아트 악기를 만들 수 있다.',
+  '주제와 표현 방법을 정하고, 그에 맞게 센서·액추에이터와 프로그램을 고칠 수 있다.',
+  '작품을 소개하고, 창작에 쓰인 소프트웨어의 가치를 설명할 수 있다.',
+];
+
+const theremin = String.raw`const int BUZ = 8;
+const int CDS = A0;          // 조도 센서
+const int R = 9;             // 3색 LED 빨강 (9, 10번은 tone과 함께 써도 돼요)
+const int G = 10;            // 3색 LED 초록
+const int DARK = 900;        // 손으로 덮었을 때의 값(내가 잰 값으로)
+const int BRIGHT = 250;      // 그대로 둘 때의 값(내가 잰 값으로)
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(BUZ, OUTPUT);
+  pinMode(R, OUTPUT);
+  pinMode(G, OUTPUT);
+}
+
+void loop() {
+  int value = analogRead(CDS);
+  value = «constrain»(value, BRIGHT, DARK);          // 잰 범위 밖의 값은 끝값으로 잘라요
+  int pitch = map(value, BRIGHT, DARK, 262, «1047»);  // 손이 가까울수록(어두울수록) 높은 소리
+  int red = map(value, BRIGHT, DARK, 0, 255);       // 어두울수록 빨강이 진해지고
+  analogWrite(R, red);
+  analogWrite(G, «255» - red);                        // 밝을수록 초록이 진해져요
+  tone(BUZ, pitch);
+  Serial.println(pitch);
+  delay(20);
+}`;
+---
+<Lesson day={14} period={2} goals={goals}>
+  <h2 id="open">생각 열기: 손대지 않고 연주하는 악기</h2>
+  <p><strong>테레민</strong>은 손을 악기에 대지 않고 허공에서 움직여 연주하는 전자 악기예요. 손과 안테나 사이의 거리에 따라 소리의 높이가 바뀌어요. 오늘은 조도 센서로 비슷한 악기를 만들어요. 센서 위에서 손을 움직이면 그림자의 짙기에 따라 소리의 높이와 빛의 색이 함께 바뀌어요.</p>
+
+  <h2 id="build">빛 테레민 만들기</h2>
+  <Activity title="소리와 빛이 함께 바뀌는 악기" time="약 15분" kind="실습">
+    <ol>
+      <li>USB를 뽑고 조도 센서(5V → 10kΩ → A0 → 센서 → GND), 부저(8번), 3색 LED 모듈(R 9번, G 10번, − GND)을 이어요. B는 쓰지 않아요.</li>
+      <li>스케치를 올리기 전에 Ⅱ-02-2에서처럼 조도 센서 값을 재어, 그대로 둘 때(<code>BRIGHT</code>)와 손으로 덮을 때(<code>DARK</code>)의 값을 넣어요.</li>
+      <li>센서 위에서 손을 천천히 내렸다 올려 봐요.</li>
+    </ol>
+    <CodeBox lang="c" code={theremin} blanks title="빛 테레민" />
+    <p><strong>기대하는 동작</strong>: 손을 센서에 가까이 할수록 소리가 높아지고 빛이 빨갛게, 멀리 할수록 소리가 낮아지고 빛이 초록으로 바뀌어요.</p>
+  </Activity>
+  <Callout title="constrain() 은 왜 필요할까">
+    <p>센서 값이 내가 잰 범위(BRIGHT~DARK)를 벗어나면 map()의 결과도 정한 범위를 벗어나, 너무 높거나 낮은 소리, 0보다 작은 밝기가 나와요. <code>constrain(값, 최솟값, 최댓값)</code>은 값을 그 범위 안으로 잘라 줘요.</p>
+  </Callout>
+  <Quiz q="손을 대지 않았는데도 계속 높은 소리가 난다면 가장 먼저 확인할 것은?" options={['부저를 새것으로 바꾼다', 'BRIGHT 와 DARK 가 지금 교실의 실제 값과 맞는지 시리얼 모니터로 다시 잰다', 'delay 를 늘린다']} answer={1}>
+    교실의 불빛이 바뀌면(창가, 형광등) 센서 값도 달라져요. 기준이 되는 값을 그 자리에서 다시 재는 것이 먼저예요.
+  </Quiz>
+
+  <h2 id="create">나만의 미디어 아트 악기로 바꾸기</h2>
+  <p>이제 이 악기를 출발점으로 삼아 <strong>나만의 작품</strong>으로 바꿔요. 아래 가운데 하나 이상을 골라 고쳐요.</p>
+  <ul>
+    <li><strong>음을 고르게</strong>: 어떤 소리가 나든 도레미파솔라시도 가운데 가까운 음만 나게(배열 + map으로 여덟 칸)</li>
+    <li><strong>연주 방법 더하기</strong>: 버튼을 누를 때만 소리가 나게, 또는 버튼으로 낮은 음역·높은 음역 바꾸기</li>
+    <li><strong>빛 연출</strong>: 음마다 다른 색, 소리가 커질 때 깜박이기</li>
+    <li><strong>주제 붙이기</strong>: "밤과 낮", "비 오는 날", "내 마음의 온도"처럼 작품의 주제에 맞게 소리와 빛을 정하기</li>
+  </ul>
+  <Activity title="작품 설계와 만들기" time="약 20분" kind="짝 활동">
+    <Memo id="d14p2-design" label="우리 작품 설계" rows={7} placeholder={`작품 이름:
+주제(관객이 무엇을 느끼게 할까):
+입력(센서와 관객의 행동):
+출력(소리·빛을 어떻게):
+프로그램에서 고친 부분:
+시험해 보고 다시 고친 점:`} />
+  </Activity>
+
+  <h2 id="share">작품 소개와 소프트웨어의 가치</h2>
+  <p>짝끼리 작품을 바꿔 연주해 보고 서로 느낌을 말해 줘요. 같은 부품이라도 <strong>프로그램을 어떻게 짰느냐</strong>에 따라 전혀 다른 작품이 된다는 점을 확인해요.</p>
+  <Memo id="d14p2-value" label="이 작품에서 소프트웨어가 한 일(소프트웨어가 없으면 할 수 없는 표현)과, 친구 작품에서 인상 깊었던 점을 적어요." rows={4} placeholder={`우리 작품에서 소프트웨어가 한 일:
+친구 작품에서 인상 깊었던 점:`} />
+  <Quiz q="미디어 아트에서 소프트웨어의 가치를 가장 잘 설명한 것은?" options={['부품을 더 싸게 만들어 준다', '같은 부품으로도 프로그램에 따라 다양한 반응과 표현을 만들고, 관객과 상호 작용하는 작품을 가능하게 한다', '작품을 무겁고 튼튼하게 만든다']} answer={1}>
+    소프트웨어는 센서 값을 어떻게 소리와 빛으로 바꿀지 정하는 "표현의 규칙"이에요. 규칙을 바꾸면 작품이 바뀌고, 관객의 행동이 작품을 완성하게 만들어요.
+  </Quiz>
+
+  <h2 id="wrap">정리</h2>
+  <Fill q="빈칸을 채워 오늘 배운 것을 정리해 보세요.">
+    <p>센서 값을 소리의 높이로 바꿀 때는 범위를 바꾸는 <Blank answer="map" label="첫째 빈칸" hint="두 번이나 쓴 범위 바꾸기 함수예요." />()을 쓰고, 값이 정한 범위를 벗어나지 않게 <Blank answer="constrain" label="둘째 빈칸" hint="'가두다, 제한하다'라는 뜻의 영어 낱말이에요." />()으로 잘라요. 같은 부품이라도 <Blank answer="프로그램|소프트웨어" label="셋째 빈칸" hint="작품의 표현 규칙을 정하는 것이에요." />에 따라 전혀 다른 작품이 돼요.</p>
+  </Fill>
+  <p>다음 시간에는 몸에 지니는 웨어러블 장치를 알아보고, 네오픽셀 LED를 처음 다뤄요.</p>
+</Lesson>

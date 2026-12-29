@@ -70,3 +70,58 @@ export function skeleton(source) {
     return { indent, code: BLANK, comment: own || (say ? `# ${say}` : '') };
   });
 }
+
+// ── 아두이노(C) 코드의 뼈대 [2026-12-29, 소프트웨어와 생활 Ⅱ단원] ──
+// 줄 수와 들여쓰기는 그대로 둔다. #include, #define, 맨 바깥의 변수·객체 만들기, 함수의 머리와 닫는 중괄호, else 는 그대로 보인다.
+// if/for/while 줄은 괄호 안만 빈 곳으로, 그 밖의 줄은 빈 곳(____;)으로 바꾼다. 주석(// …)은 그대로 두고, 없으면 짧은 설명을 붙인다.
+const C_ABOUT = [
+  [/^pinMode\b/, '핀의 쓰임(입력/출력) 정하기'],
+  [/^digitalWrite\b/, '핀에 HIGH/LOW 내보내기'],
+  [/^analogWrite\b/, '세기(0~255) 내보내기'],
+  [/digitalRead\b/, '버튼 같은 디지털 값 읽기'],
+  [/analogRead\b/, '센서 값(0~1023) 읽기'],
+  [/^delay\b/, '기다리기'],
+  [/^Serial\.begin\b/, '시리얼 통신 시작하기'],
+  [/^Serial\.print/, '시리얼 모니터에 출력하기'],
+  [/Serial\.read\b/, '시리얼로 받은 글자 읽기'],
+  [/^(no)?[tT]one\b/, '소리 내기/끄기'],
+  [/\.attach\b/, '서보모터 핀 연결하기'],
+  [/\.write\b/, '서보모터 각도 바꾸기'],
+  [/\.begin\b/, '장치 준비하기'],
+  [/\.setPixelColor\b/, 'LED 하나의 색 정하기'],
+  [/\.show\b/, '정한 색을 실제로 켜기'],
+  [/\.clear\b/, '모두 끄기'],
+  [/\bmap\s*\(/, '값의 범위 바꾸기'],
+];
+function cAbout(code) {
+  for (const [re, say] of C_ABOUT) if (re.test(code)) return say;
+  const m = code.match(/^(?:(?:int|long|float|char|bool|byte|unsigned\s+\w+)\s+)?([\w\[\]]+)\s*([+\-*/%])?=(?!=)/);
+  if (m) return m[2] || /^\w+\s*[+\-]{2}/.test(code) ? `${m[1]} 바꾸기` : `${m[1]} 정하기`;
+  if (/^\w+\s*(\+\+|--)/.test(code)) return '값 바꾸기';
+  if (/^return\b/.test(code)) return '값 돌려주기';
+  if (/^[\w.]+\s*\(.*\)\s*;$/.test(code)) return `${code.replace(/\s*\(.*$/, '')} 부르기`;
+  return '';
+}
+export function skeletonC(source) {
+  const lines = Array.isArray(source) ? source : String(source).replace(/\r/g, '').split('\n');
+  let depth = 0;
+  return lines.map((raw) => {
+    const indent = raw.match(/^\s*/)[0];
+    const body = raw.slice(indent.length);
+    if (!body.trim()) return { indent: '', code: '', comment: '' };
+    const c = body.indexOf('//');
+    const own = c >= 0 ? body.slice(c).trim() : '';
+    const code = (c >= 0 ? body.slice(0, c) : body).trim();
+    const bare = code.replace(/'.'|"[^"]*"/g, '');
+    const before = depth;
+    depth = Math.max(0, depth + (bare.match(/\{/g) || []).length - (bare.match(/\}/g) || []).length);
+    if (!code) return { indent, code: '', comment: own };
+    if (/^#/.test(code) || before === 0) return { indent, code, comment: own }; // 맨 바깥(라이브러리, 핀 이름, 함수 머리)
+    if (/^\}/.test(code) && !/\belse\b/.test(code)) return { indent, code, comment: own };
+    if (/^(\}\s*)?else\s*\{?$/.test(code)) return { indent, code, comment: own };
+    const k = code.match(/^(\}\s*else\s+)?(if|for|while)\s*\(.*\)\s*(\{?)$/);
+    if (k) return { indent, code: `${k[1] || ''}${k[2]} (${BLANK}) ${k[3]}`.trim(), comment: own || `// ${k[2] === 'if' ? '조건이 참이면' : '되풀이하기'}` };
+    const say = cAbout(code);
+    return { indent, code: `${BLANK};`, comment: own || (say ? `// ${say}` : '') };
+  });
+}

@@ -6,8 +6,9 @@
 //   「인공지능과 피지컬 컴퓨팅」 사이트(aipc-site)의 빈칸 판을 이 사이트의 모양에 맞춰 가져왔다.
 // title 은 화면에는 숨겼을 때만 나오고, 교사용 목록에서 이 코드를 가리키는 이름이다. 한 쪽 안에서 겹치면 안 된다.
 import { codeId, pageOf } from '../lib/codes.js';
-import { skeleton } from '../lib/skeleton.js';
-const { code, title, blanks = false } = Astro.props;
+import { skeleton, skeletonC } from '../lib/skeleton.js';
+// lang: 'python'(기본) | 'c'(아두이노 스케치, 뼈대를 C 문법으로 만든다)
+const { code, title, blanks = false, lang = 'python' } = Astro.props;
 const page = pageOf(Astro.url.pathname);
 const id = page && title ? codeId(page, 'box', title) : '';
 
@@ -17,7 +18,7 @@ if (blanks && !has) throw new Error(`<CodeBox blanks title="${title}">: 코드 �
 if (!blanks && has) throw new Error(`<CodeBox title="${title}">: 코드에 «답» 이 있어요. 빈칸 판으로 쓰려면 blanks 를 붙여 주세요.`);
 if (blanks && !id) throw new Error('<CodeBox blanks>: 빈칸 판은 수업 쪽(lesson/NN/P)에서 title 과 함께만 쓸 수 있어요.');
 const full = code.replace(MARK, (_, a) => a.split('|')[0]);
-const skel = id && !blanks ? skeleton(full) : [];
+const skel = id && !blanks ? (lang === 'c' ? skeletonC(full) : skeleton(full)) : [];
 
 // 빈칸 판: 코드를 조각(글 / 빈칸)으로 나눈다. 빈칸마다 힌트 세 단계(글자 수 → 첫 글자 → 첫 글자와 끝 글자)를 붙인다.
 const parts = [];

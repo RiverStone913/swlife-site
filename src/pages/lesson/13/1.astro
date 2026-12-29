@@ -1,0 +1,113 @@
+---
+import Lesson from '../../../layouts/Lesson.astro';
+import Callout from '../../../components/Callout.astro';
+import Quiz from '../../../components/Quiz.astro';
+import Classify from '../../../components/Classify.astro';
+import Order from '../../../components/Order.astro';
+import Fill from '../../../components/Fill.astro';
+import Blank from '../../../components/Blank.astro';
+import Memo from '../../../components/Memo.astro';
+import Activity from '../../../components/Activity.astro';
+import CodeBox from '../../../components/CodeBox.astro';
+
+const goals = [
+  '미디어 아트의 뜻을 알고, 피지컬 컴퓨팅이 예술 표현을 어떻게 넓히는지 설명할 수 있다.',
+  '피지컬 컴퓨팅으로 작품을 창작하는 과정을 말할 수 있다.',
+  '3색 LED의 세 빛을 섞어 원하는 색을 만들 수 있다.',
+];
+
+const mix = String.raw`const int R = 9;     // 3색 LED 모듈의 빨강
+const int G = 10;    // 초록
+const int B = 11;    // 파랑
+
+void setup() {
+  pinMode(R, OUTPUT);
+  pinMode(G, OUTPUT);
+  pinMode(B, OUTPUT);
+}
+
+void setColor(int red, int green, int blue) {   // 색을 정하는 함수를 직접 만들어요
+  analogWrite(R, red);      // 각 빛의 세기 0~255
+  analogWrite(G, green);
+  analogWrite(B, blue);
+}
+
+void loop() {
+  setColor(255, 0, 0);      // 빨강
+  delay(1000);
+  setColor(255, «255», 0);    // 빨강 + 초록 = 노랑
+  delay(1000);
+  setColor(0, 0, «255»);      // 파랑
+  delay(1000);
+  setColor(«255», 0, 255);    // 빨강 + 파랑 = 자주
+  delay(1000);
+}`;
+
+const mood = String.raw`void loop() {
+  for (int v = 0; v <= 255; v++) {   // 0에서 255까지 하나씩 올리며
+    setColor(v, 0, 255 - v);         // 파랑은 점점 어두워지고 빨강은 점점 밝아져요
+    delay(10);
+  }
+  for (int v = 255; v >= 0; v--) {   // 거꾸로 내려오며 다시 파랑으로
+    setColor(v, 0, 255 - v);
+    delay(10);
+  }
+}`;
+---
+<Lesson day={13} period={1} goals={goals}>
+  <h2 id="open">생각 열기: 관객이 다가가면 피어나는 꽃</h2>
+  <p>어떤 전시관에서는 관객이 벽 앞에 서면 그 자리에 꽃이 피고, 손을 휘저으면 꽃잎이 흩날려요. 관객의 움직임을 센서가 알아채고, 프로그램이 그림과 빛을 바꿔요. 관객이 그저 보는 사람이 아니라 <strong>작품을 함께 완성하는 사람</strong>이 돼요.</p>
+
+  <h2 id="concept">미디어 아트와 피지컬 컴퓨팅</h2>
+  <p><strong>미디어 아트</strong>는 영상, 빛, 소리, 컴퓨터, 센서 같은 기술을 재료로 삼아 만드는 예술이에요. 여기에 피지컬 컴퓨팅이 더해지면, 작품이 관객의 움직임·소리·빛에 <strong>반응하는 인터랙티브 작품</strong>을 만들 수 있어요. 예술가는 표현할 수 있는 범위가 넓어지고, 기술은 사람의 마음을 움직이는 새로운 쓰임을 얻어요.</p>
+  <Classify q="미디어 아트 작품에서 각 부분이 입력·처리·출력 가운데 무엇에 해당하는지 나누어 보세요." bins={['입력', '처리', '출력']} items={[
+    { text: '관객이 다가오는 것을 감지하는 거리 센서', answer: 0 },
+    { text: '거리가 가까울수록 빛을 밝게 하라고 정한 프로그램', answer: 1 },
+    { text: '천장에서 색이 바뀌며 빛나는 LED', answer: 2 },
+    { text: '관객의 박수 소리를 듣는 소리 센서', answer: 0 },
+    { text: '소리가 날 때마다 회전하는 모터 조각', answer: 2 },
+  ]}>
+    예술 작품도 피지컬 컴퓨팅 시스템과 같은 구조예요. 다른 점은 "무엇을 느끼게 할까?"라는 표현의 목적이 먼저 있다는 것이에요.
+  </Classify>
+
+  <h2 id="process">작품 창작 과정</h2>
+  <Order q="피지컬 컴퓨팅으로 미디어 아트 작품을 만드는 과정을 차례대로 놓아 보세요." items={[
+    '주제 정하기: 관객에게 무엇을 느끼게 할까?',
+    '표현 방법 구상하기: 빛, 소리, 움직임을 어떻게 쓸까?',
+    '센서와 액추에이터 고르기',
+    '회로와 프로그램 만들기',
+    '전시하고 감상하며 고치기',
+  ]}>
+    신호등을 만들 때의 과정과 비슷하지만, 맨 앞이 "문제"가 아니라 "주제와 표현"이에요. 다음 차시에는 이 과정으로 미디어 아트 악기를 만들어요.
+  </Order>
+
+  <h2 id="rgb">빛의 재료: 3색 LED로 색 만들기</h2>
+  <p>3색 LED 모듈 안에는 빨강(R)·초록(G)·파랑(B) LED가 함께 들어 있어요. 세 빛의 세기를 0~255로 정해 섞으면 여러 색을 만들 수 있어요. 빛은 섞을수록 밝아져서, 셋을 모두 가장 밝게 켜면 흰색에 가까워져요.</p>
+  <Activity title="3색 LED 모듈로 색 섞기" time="약 15분" kind="실습">
+    <ol>
+      <li>USB를 뽑고 3색 LED 모듈의 R을 9번, G를 10번, B를 11번, −(GND)를 GND에 이어요. (모듈에 저항이 들어 있어 따로 달지 않아요.)</li>
+      <li>아래 스케치를 올려 네 가지 색이 차례로 나오는지 봐요.</li>
+      <li><code>setColor()</code>의 세 숫자를 바꿔 내가 좋아하는 색을 하나 만들고 그 값을 적어요.</li>
+    </ol>
+    <CodeBox lang="c" code={mix} blanks title="3색 LED 색 섞기" />
+    <p><strong>기대하는 동작</strong>: 빨강 → 노랑 → 파랑 → 자주가 1초씩 되풀이돼요.</p>
+    <Memo id="d13p1-color" label="내가 만든 색의 이름과 세 값(R, G, B)을 적어요." rows={2} placeholder="예: 하늘색 = (0, 150, 255)" />
+  </Activity>
+  <Callout title="함수를 직접 만들었어요">
+    <p><code>void setColor(int red, int green, int blue)</code>는 세 줄의 analogWrite를 한 이름으로 묶은 <strong>함수</strong>예요. 1학년 때 파이썬에서 <code>def</code>로 함수를 만든 것과 같아요. 자주 쓰는 일을 함수로 묶으면 loop()가 짧고 읽기 쉬워져요.</p>
+  </Callout>
+  <Quiz q="setColor(0, 255, 255) 를 실행하면 어떤 색에 가장 가까울까요?" options={['빨강', '청록(하늘빛 초록)', '검정']} answer={1}>
+    초록과 파랑을 함께 켜면 청록(시안)이 돼요. 빛의 세 가지 기본색을 섞는 방식은 화면의 픽셀과 같아요.
+  </Quiz>
+
+  <h2 id="mood">도전: 천천히 바뀌는 기분 조명</h2>
+  <p>for 문으로 세기를 조금씩 바꾸면 색이 부드럽게 바뀌어요. setColor() 함수는 그대로 두고 loop()만 아래처럼 바꿔 봐요.</p>
+  <CodeBox lang="c" code={mood} title="천천히 바뀌는 조명" />
+  <Memo id="d13p1-idea" label="이 조명을 미디어 아트 작품으로 만든다면 어떤 주제로, 관객의 무엇(움직임·소리·빛)에 반응하게 하고 싶은지 적어요." rows={3} />
+
+  <h2 id="wrap">정리</h2>
+  <Fill q="빈칸을 채워 오늘 배운 것을 정리해 보세요.">
+    <p>영상, 빛, 소리, 센서 같은 기술을 재료로 만드는 예술을 <Blank answer="미디어 아트|미디어아트" label="첫째 빈칸" hint="'미디어'와 '예술'을 합친 말이에요." />라고 해요. 3색 LED는 빨강, 초록, <Blank answer="파랑|파란색" label="둘째 빈칸" hint="빛의 세 가지 기본색 가운데 남은 하나예요." />의 세기를 0~255로 정해 색을 섞고, 세기는 <Blank answer="analogWrite" label="셋째 빈칸" hint="지난 시간 LED 스탠드에서 밝기를 조절한 함수예요." />로 정해요.</p>
+  </Fill>
+  <p>다음 시간에는 부저로 소리를 내고, 센서로 연주하는 미디어 아트 악기를 만들어요.</p>
+</Lesson>

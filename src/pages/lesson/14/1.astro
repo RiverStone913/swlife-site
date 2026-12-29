@@ -1,0 +1,120 @@
+---
+import Lesson from '../../../layouts/Lesson.astro';
+import Callout from '../../../components/Callout.astro';
+import Quiz from '../../../components/Quiz.astro';
+import Fill from '../../../components/Fill.astro';
+import Blank from '../../../components/Blank.astro';
+import Memo from '../../../components/Memo.astro';
+import Activity from '../../../components/Activity.astro';
+import CodeBox from '../../../components/CodeBox.astro';
+
+const goals = [
+  '피에조 부저와 tone()으로 원하는 높이의 소리를 낼 수 있다.',
+  '배열과 for 문으로 음계를 연주할 수 있다.',
+  '버튼과 가변 저항으로 음을 고르는 악기를 만들 수 있다.',
+];
+
+const beep = String.raw`const int BUZ = 8;          // 피에조 부저는 8번 핀
+
+void setup() {
+  pinMode(BUZ, OUTPUT);
+}
+
+void loop() {
+  tone(BUZ, «262», 300);      // 262Hz(도)를 0.3초 동안
+  delay(500);
+  tone(BUZ, 330, 300);      // 330Hz(미)
+  delay(500);
+  tone(BUZ, «392», 300);      // 392Hz(솔)
+  delay(1500);
+}`;
+
+const scale = String.raw`const int BUZ = 8;
+int notes[8] = {262, 294, 330, 349, 392, 440, 494, 523};  // 도레미파솔라시도
+
+void setup() {
+  pinMode(BUZ, OUTPUT);
+}
+
+void loop() {
+  for (int i = 0; i < «8»; i++) {   // i = 0, 1, …, 7 → 여덟 칸을 차례로
+    tone(BUZ, notes[«i»], 250);
+    delay(300);
+  }
+  delay(1500);
+}`;
+
+const inst = String.raw`const int BUZ = 8;
+const int BTN = 5;           // 누르는 동안만 소리가 나요
+const int POT = A1;          // 손잡이로 음을 골라요
+int notes[8] = {262, 294, 330, 349, 392, 440, 494, 523};
+
+void setup() {
+  pinMode(BUZ, OUTPUT);
+  pinMode(BTN, INPUT_PULLUP);
+}
+
+void loop() {
+  if (digitalRead(BTN) == LOW) {             // 버튼을 누르고 있으면
+    int value = analogRead(POT);             // 0~1023
+    int n = «map»(value, 0, 1024, 0, 8);       // 0~7 가운데 하나로 나눠요(여덟 칸)
+    tone(BUZ, notes[n]);                     // 그 칸의 음을 내요
+  } else {
+    «noTone»(BUZ);                             // 떼면 소리를 멈춰요
+  }
+  delay(10);
+}`;
+---
+<Lesson day={14} period={1} goals={goals}>
+  <h2 id="open">생각 열기: 소리도 숫자예요</h2>
+  <p>소리는 공기의 떨림이에요. 1초에 몇 번 떨리는지를 <strong>주파수</strong>라고 하고 단위는 헤르츠(Hz)예요. 많이 떨릴수록 높은 소리가 나요. 가운데 '도'는 1초에 약 262번 떨려요. 그러니 "도를 내라"는 명령은 "262번 떨게 하라"는 숫자 명령이 돼요.</p>
+
+  <h2 id="tone">피에조 부저로 소리 내기</h2>
+  <p><strong>피에조 부저</strong>는 전기 신호에 따라 얇은 판이 떨려 소리를 내는 액추에이터예요. <code>tone(핀, 주파수, 길이)</code>로 소리를 내고, <code>noTone(핀)</code>으로 멈춰요.</p>
+  <Activity title="부저 연결하고 첫 소리 내기" time="약 8분" kind="실습">
+    <ol>
+      <li>USB를 뽑고 부저의 +(긴 다리 또는 + 표시)를 <strong>8번 핀</strong>, −를 GND에 이어요.</li>
+      <li>아래 스케치를 올려 "도-미-솔"이 들리는지 봐요. 소리가 너무 크면 부저 구멍을 테이프로 살짝 덮어요.</li>
+    </ol>
+    <CodeBox lang="c" code={beep} blanks title="도미솔" />
+  </Activity>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>음</th><th>도</th><th>레</th><th>미</th><th>파</th><th>솔</th><th>라</th><th>시</th><th>높은 도</th></tr></thead>
+      <tbody><tr><th>주파수(Hz)</th><td>262</td><td>294</td><td>330</td><td>349</td><td>392</td><td>440</td><td>494</td><td>523</td></tr></tbody>
+    </table>
+  </div>
+  <Quiz q="높은 도(523Hz)는 가운데 도(262Hz)와 어떤 관계일까요?" options={['약 두 배', '약 절반', '아무 관계 없음']} answer={0}>
+    한 옥타브 위의 같은 음은 주파수가 두 배예요. 그래서 낮은 도는 약 131Hz예요.
+  </Quiz>
+
+  <h2 id="scale">배열과 for 문으로 음계 연주하기</h2>
+  <p>여덟 음의 주파수를 하나씩 쓰는 대신 <strong>배열</strong>에 담으면 for 문으로 차례로 꺼내 쓸 수 있어요. 배열은 1학년 때 파이썬에서 배운 리스트와 비슷해요. 번호는 0부터 시작해서 <code>notes[0]</code>이 도, <code>notes[7]</code>이 높은 도예요.</p>
+  <CodeBox lang="c" code={scale} blanks title="음계 연주" />
+  <p><strong>기대하는 동작</strong>: 도부터 높은 도까지 차례로 올라간 뒤 1.5초 쉬기를 되풀이해요.</p>
+  <Memo id="d14p1-song" label="배열의 음을 바꿔 짧은 곡(예: 학교종, 생일 축하 노래 앞부분)을 만들어 보고, 쓴 음의 차례를 적어요." rows={2} placeholder="예: 솔 솔 라 라 솔 솔 미" />
+
+  <h2 id="inst">버튼과 손잡이로 연주하는 악기</h2>
+  <p>이제 사람이 연주하게 만들어요. <strong>가변 저항으로 음을 고르고, 버튼을 누르는 동안 소리가 나는</strong> 악기예요. 가변 저항의 값(0~1023)을 여덟 칸으로 나눠 칸마다 한 음을 내요.</p>
+  <Activity title="손잡이 악기 만들기" time="약 15분" kind="실습">
+    <ol>
+      <li>부저(8번)는 그대로 두고, 버튼을 5번 핀과 GND에, 가변 저항의 가운데 다리를 A1에 이어요(양쪽 다리는 5V와 GND).</li>
+      <li>아래 스케치를 올리고, 손잡이를 돌려 가며 버튼을 눌러 봐요.</li>
+      <li>짝과 함께 이 악기로 짧은 곡을 연주해 봐요.</li>
+    </ol>
+    <CodeBox lang="c" code={inst} blanks title="손잡이 악기" />
+    <p><strong>기대하는 동작</strong>: 버튼을 누르는 동안 손잡이 위치에 따라 도~높은 도 가운데 한 음이 나고, 떼면 멈춰요.</p>
+  </Activity>
+  <Quiz q="map(value, 0, 1024, 0, 8) 에서 끝값을 1023이 아니라 1024, 8로 쓴 까닭은?" options={['소리를 크게 하려고', '0~1023을 여덟 칸으로 고르게 나눠 결과가 0~7이 되게 하려고', '아무 까닭 없음']} answer={1}>
+    map 은 소수점 아래를 버려요. 0~1024를 0~8로 나누면 1023까지가 0~7의 여덟 칸으로 고르게 나뉘어, 배열 번호(0~7) 밖으로 나가지 않아요.
+  </Quiz>
+  <Callout type="warn" title="tone()과 함께 쓸 수 없는 핀">
+    <p>tone()이 소리를 내는 동안에는 3번과 11번 핀의 analogWrite(세기 조절)가 제대로 되지 않아요. 다음 차시에 소리와 빛을 함께 쓸 때는 빛의 세기 조절에 9번·10번 핀을 써요.</p>
+  </Callout>
+
+  <h2 id="wrap">정리</h2>
+  <Fill q="빈칸을 채워 오늘 배운 것을 정리해 보세요.">
+    <p>소리의 높이는 1초에 떨리는 횟수인 <Blank answer="주파수" label="첫째 빈칸" hint="단위는 헤르츠(Hz)예요." />로 정해져요. 부저로 소리를 낼 때는 <Blank answer="tone" label="둘째 빈칸" hint="'음, 소리'라는 뜻의 영어 낱말이에요." />(), 멈출 때는 noTone()을 써요. 여러 값을 한 이름에 차례로 담는 것을 <Blank answer="배열" label="셋째 빈칸" hint="파이썬의 리스트와 비슷한 것이에요." />이라고 하고, 번호는 0부터 시작해요.</p>
+  </Fill>
+  <p>다음 차시에는 센서로 소리와 빛을 함께 바꾸는 나만의 미디어 아트 악기를 창작해요.</p>
+</Lesson>

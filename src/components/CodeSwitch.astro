@@ -13,7 +13,7 @@ const d = getDay(day);
 const periods = (d?.periods || [])
   .map((p) => ({ ...p, codes: list.filter((c) => c.period === p.n) }))
   .filter((p) => p.codes.length > 0);
-const KIND = { trace: '한 줄씩 실행', box: '코랩 코드' };
+const KIND = { trace: '한 줄씩 실행', box: '코드 상자' };
 ---
 {list.length > 0 && (
   <div class="code-switch" data-code-switch data-day={day}>

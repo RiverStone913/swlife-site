@@ -1,7 +1,8 @@
 ---
 import Base from '../../layouts/Base.astro';
 import Callout from '../../components/Callout.astro';
-import { days } from '../../data/course.js';
+import AssessSwitch from '../../components/AssessSwitch.astro';
+import { days, assessments } from '../../data/course.js';
 import { noteDays } from '../../data/teacherNotes.js';
 import { u, pad } from '../../lib/url.js';
 import { current } from '../../data/versions.js';
@@ -25,10 +26,19 @@ const withNotes = days.filter((d) => noteDays.includes(d.n));
     <li><a href={u('teacher/prep/')}><strong>학기 전 준비</strong></a> — 학생 계정과 코랩 확인, 클래스룸 게시물, 기록 서버와 학기 설정</li>
     <li><a href={u('teacher/forms/')}>설문지 연결</a> — 첫 시간 설문과 활동 기록(구글 설문지)의 주소와 문항을 봐요.</li>
     <li><a href={u('teacher/schedule/')}><strong>일정 고치기</strong></a> — 학사 일정에 맞춰 주마다 수업 시수를 넣으면 <a href={u('guide/schedule/')}>진도 계획</a>과 평가 시기가 다시 계산돼요. 소단원별 차시 수는 <code>src/data/course.js</code>에서 고쳐요.</li>
-    <li><a href={u('teacher/codes/')}><strong>예제 코드 공개</strong></a> — 수업 쪽의 예제 코드(한 줄씩 실행, 코랩 코드)를 하나씩 학생 화면에 전체를 보일지 뼈대(빈 곳과 주석)만 보일지 골라요.</li>
+    <li><a href={u('teacher/codes/')}><strong>예제 코드 공개</strong></a> — 수업 쪽의 예제 코드(한 줄씩 실행, 코드 상자)를 하나씩 학생 화면에 전체를 보일지 뼈대(빈 곳과 주석)만 보일지 골라요.</li>
     <li><a href={u('teacher/worksheet/')}><strong>학습지 만들기</strong></a> — 차시(또는 소단원 전체)의 수업 쪽을 인쇄용 학습지로 바꿔 PDF로 저장해요. 학생용과 교사용(정답·해설)이 있어요.</li>
     <li><a href={u('teacher/versions/')}>버전 기록</a> — 지금 버전은 <strong>{current.v}</strong>({current.date})이에요. 사이트가 언제 어떻게 바뀌었는지 적어요.</li>
   </ul>
+
+  <h2 id="assess">수행평가 안내 공개</h2>
+  <p>수행평가 차시 쪽(20·32·42차시)의 학생용 안내(무엇을 하나요, 관련 성취기준, 어떻게 보나요, 평가 시간의 약속)는 아래 단추로 공개해야 학생에게 보여요. 반영 비율과 시기를 적은 첫 줄은 늘 보여요. 교사용 열쇠가 있어야 바뀌고, 학생 화면은 30초 안에 반영돼요. 문항과 채점 기준은 사이트에 없고 사이트 밖 수행평가 문서에 있어요.</p>
+  {[1, 2, 3].map((no) => (
+    <>
+      <h3>수행평가 {assessments[no].no} {assessments[no].name}</h3>
+      <AssessSwitch no={no} />
+    </>
+  ))}
 
   <h2 id="notes">소단원별·차시별 교사 안내</h2>
   <p>수업 전에 선생님이 할 일, 차시별 시간 배분과 운영 메모, 학생이 자주 막히는 곳을 적어 두었어요. 수업 쪽의 오른쪽 위 "교사용 기기" 단추를 누르면 그 차시의 안내로 바로 와요.</p>

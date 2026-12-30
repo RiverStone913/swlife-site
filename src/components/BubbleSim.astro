@@ -1,0 +1,73 @@
+---
+// 필터 버블 시뮬레이션(Ⅰ-01-2): 추천 글을 누를수록 추천 소프트웨어가 그 주제를 더 많이 보여 주고,
+// 화면에 보이는 주제가 한쪽으로 좁아진다. "새로운 주제 섞기"를 켜면 덜 좁아진다.
+const { id = 'bubble', title = '시뮬레이션: 누를수록 좁아지는 추천' } = Astro.props;
+---
+<div class="widget bubblesim" data-bubble={id}>
+  <p class="widget__q">{title}</p>
+  <p class="bubblesim__hint">관심 가는 글을 눌러 보세요. 누를 때마다 추천이 새로 고쳐져요.</p>
+  <div class="bubblesim__feed" data-feed></div>
+  <div class="bubblesim__ctl">
+    <label><input type="checkbox" data-explore /> 새로운 주제 섞기(추천의 30%는 고르게)</label>
+    <button type="button" class="btn btn--ghost" data-reset>처음으로</button>
+  </div>
+  <p class="bubblesim__cap">추천 소프트웨어가 생각하는 내 관심(주제별 비율)</p>
+  <div class="bubblesim__bars" data-bars></div>
+  <p class="fb" data-say aria-live="polite"></p>
+</div>
+
+<style is:global>
+  .bubblesim__hint, .bubblesim__cap { margin: 0 0 6px; font-size: 0.9rem; color: var(--text-soft); }
+  .bubblesim__feed { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; margin-bottom: 8px; }
+  .bubblesim__feed button { text-align: left; border: 1px solid var(--line); border-radius: 8px; padding: 8px; background: #fff; font-size: 0.86rem; cursor: pointer; }
+  .bubblesim__feed button small { display: block; font-weight: 700; margin-bottom: 2px; }
+  .bubblesim__ctl { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin-bottom: 8px; font-size: 0.9rem; }
+  .bubblesim__bars { display: grid; gap: 3px; font-size: 0.84rem; }
+  .bubblesim__bar { display: grid; grid-template-columns: 52px 1fr 44px; gap: 6px; align-items: center; }
+  .bubblesim__bar span { height: 12px; border-radius: 3px; display: block; }
+  .bubblesim__bar em { font-style: normal; text-align: right; font-variant-numeric: tabular-nums; }
+</style>
+
+<script>
+  function setup(root) {
+    const $ = (s) => root.querySelector(s);
+    const T = [
+      ['스포츠', '#1a7f86', ['어제 경기 하이라이트', '이적 시장 소식', '홈런 모음', '마라톤 대회 후기']],
+      ['음악', '#8e44ad', ['새 앨범 미리 듣기', '공연 무대 영상', '노래 연습 팁', '악기 처음 배우기']],
+      ['과학', '#1f5fa8', ['우주 망원경 새 사진', '기후 변화 그래프', '실험실 브이로그', '공룡 화석 발견']],
+      ['게임', '#c0392b', ['신작 게임 소개', '공략 영상', '대회 결승전', '게임 개발 이야기']],
+      ['요리', '#e67e22', ['10분 아침 메뉴', '자취 요리', '빵 굽기 실패담', '세계의 길거리 음식']],
+      ['사회', '#2e7d32', ['우리 동네 소식', '청소년 정책 정리', '봉사 활동 모집', '선거 제도 알아보기']],
+    ];
+    let w, clicks;
+    const pick = (explore) => {
+      const sum = w.reduce((a, b) => a + b, 0);
+      if (explore && Math.random() < 0.3) return Math.floor(Math.random() * T.length);
+      let r = Math.random() * sum; for (let i = 0; i < w.length; i++) { r -= w[i]; if (r <= 0) return i; } return w.length - 1;
+    };
+    function feed() {
+      const box = $('[data-feed]'); box.innerHTML = '';
+      const ex = $('[data-explore]').checked;
+      for (let k = 0; k < 6; k++) {
+        const i = pick(ex), [name, col, titles] = T[i], b = document.createElement('button');
+        b.type = 'button'; b.innerHTML = `<small style="color:${col}">${name}</small>${titles[Math.floor(Math.random() * titles.length)]}`;
+        b.addEventListener('click', () => { w[i] += 3; clicks++; feed(); });
+        box.append(b);
+      }
+      bars();
+    }
+    function bars() {
+      const sum = w.reduce((a, b) => a + b, 0), p = w.map((x) => x / sum);
+      $('[data-bars]').innerHTML = T.map(([n, c], i) => `<div class="bubblesim__bar"><b>${n}</b><span style="width:${Math.max(2, p[i] * 100)}%;background:${c}"></span><em>${Math.round(p[i] * 100)}%</em></div>`).join('');
+      const top = Math.max(...p), seen = [...$('[data-feed]').querySelectorAll('small')].map((s) => s.textContent), kinds = new Set(seen).size;
+      $('[data-say]').textContent = clicks === 0 ? '처음에는 여섯 주제가 고르게 추천돼요.'
+        : top > 0.6 ? `${clicks}번 눌렀더니 한 주제가 ${Math.round(top * 100)}%가 되었어요. 지금 화면의 추천 6개는 ${kinds}가지 주제뿐이에요. 내가 고른 것만 더 보여 주다 보니 다른 주제를 만날 기회가 줄어요. 이것이 필터 버블이에요.`
+        : `${clicks}번 눌렀어요. 지금 화면의 추천 6개는 ${kinds}가지 주제예요. 같은 주제를 몇 번 더 눌러 보세요.`;
+    }
+    function reset() { w = T.map(() => 1); clicks = 0; feed(); }
+    $('[data-reset]').addEventListener('click', reset);
+    $('[data-explore]').addEventListener('change', feed);
+    reset();
+  }
+  document.querySelectorAll('[data-bubble]').forEach(setup);
+</script>

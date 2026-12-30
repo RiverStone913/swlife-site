@@ -12,6 +12,7 @@ const goals = [
   '결측치, 중복치, 이상치를 찾아 어떻게 처리할지 판단할 수 있다.',
   '목적에 맞는 시각화 방법을 고를 수 있다.',
 ];
+import PrepSim from '../../../components/PrepSim.astro';
 ---
 <Lesson day={18} period={1} goals={goals}>
   <h2 id="open">생각 열기: 셀카 분석은 어떻게 할까?</h2>
@@ -64,7 +65,9 @@ const goals = [
     <p>분석 방법이 아무리 뛰어나도 데이터가 엉망이면 결론도 엉망이 돼요. 그래서 실제 분석에서는 전처리에 가장 많은 시간을 써요. 다만 데이터를 너무 많이 지우면 남은 데이터가 현상을 제대로 보여 주지 못하니, <strong>되도록 적게 잃으면서</strong> 다듬어요.</p>
   </Callout>
 
-  <h2 id="viz">시각화: 목적에 맞는 그래프 고르기</h2>
+  <PrepSim id="l18p1-prep" />
+
+<h2 id="viz">시각화: 목적에 맞는 그래프 고르기</h2>
   <div class="table-wrap">
     <table>
       <thead><tr><th>그래프</th><th>잘 보여 주는 것</th><th>예</th></tr></thead>

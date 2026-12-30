@@ -1,0 +1,105 @@
+---
+// 신호등 시간표 시뮬레이션(Ⅱ-02-1): loop() 안의 delay 세 값을 바꾸면 세 LED가 켜지는 시간 띠가 바뀐다.
+// "실행"을 누르면 코드의 지금 줄이 표시되며 불빛이 함께 바뀐다. 핀: 빨강 9, 초록 10, 노랑 11.
+const { id = 'traffic', title = '시뮬레이션: delay 값과 신호등 시간표' } = Astro.props;
+---
+<div class="widget trafficsim" data-traffic={id}>
+  <p class="widget__q">{title}</p>
+  <div class="trafficsim__wrap">
+    <div class="trafficsim__lamp" aria-label="신호등">
+      <span data-l="RED"></span><span data-l="YELLOW"></span><span data-l="GREEN"></span>
+    </div>
+    <pre class="trafficsim__code" data-code></pre>
+    <div class="trafficsim__side">
+      <label>초록 delay <input type="number" min="0" max="20000" step="500" value="5000" data-d="GREEN" /> ms</label>
+      <label>노랑 delay <input type="number" min="0" max="20000" step="500" value="2000" data-d="YELLOW" /> ms</label>
+      <label>빨강 delay <input type="number" min="0" max="20000" step="500" value="4000" data-d="RED" /> ms</label>
+      <div class="trafficsim__btns">
+        <button type="button" class="btn" data-run>실행(빠르게 보기 ×4)</button>
+        <button type="button" class="btn btn--ghost" data-stop>멈춤</button>
+      </div>
+    </div>
+  </div>
+  <canvas width="640" height="70" data-cv aria-label="한 바퀴(loop 한 번) 동안의 시간 띠"></canvas>
+  <p class="fb" data-say aria-live="polite"></p>
+</div>
+
+<style is:global>
+  .trafficsim__wrap { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-start; margin-bottom: 8px; }
+  .trafficsim__lamp { display: flex; flex-direction: column; gap: 8px; background: #333; padding: 10px; border-radius: 12px; }
+  .trafficsim__lamp span { width: 38px; height: 38px; border-radius: 50%; background: #555; transition: background 0.1s; }
+  .trafficsim__lamp span.on[data-l='RED'] { background: #ff3b30; box-shadow: 0 0 14px #ff3b30; }
+  .trafficsim__lamp span.on[data-l='YELLOW'] { background: #ffcc00; box-shadow: 0 0 14px #ffcc00; }
+  .trafficsim__lamp span.on[data-l='GREEN'] { background: #34c759; box-shadow: 0 0 14px #34c759; }
+  .trafficsim__code { margin: 0; padding: 8px 10px; background: var(--code-bg, #222); color: #f3f4f6; border-radius: 6px; font-family: var(--mono, monospace); font-size: 0.8rem; line-height: 1.45; flex: 1 1 260px; white-space: pre; overflow-x: auto; }
+  .trafficsim__code .cur { background: rgba(255, 255, 0, 0.28); display: inline-block; width: 100%; }
+  .trafficsim__side { display: grid; gap: 6px; font-size: 0.9rem; }
+  .trafficsim__side input { width: 80px; }
+  .trafficsim__btns { display: flex; gap: 6px; flex-wrap: wrap; }
+  .trafficsim canvas { width: 100%; height: auto; display: block; background: #fff; border: 1px solid var(--line); border-radius: 6px; }
+</style>
+
+<script>
+  function setup(root) {
+    const $ = (s) => root.querySelector(s), cv = $('[data-cv]'), g = cv.getContext('2d'), W = cv.width, H = cv.height;
+    const COL = { GREEN: '#34c759', YELLOW: '#ffcc00', RED: '#ff3b30' }, NAME = { GREEN: '초록', YELLOW: '노랑', RED: '빨강' };
+    const ORDER = ['GREEN', 'YELLOW', 'RED'];
+    let timer = 0, step = -1;
+    const dval = (c) => Math.max(0, Math.min(20000, Math.round(+root.querySelector(`[data-d="${c}"]`).value || 0)));
+    // 줄 목록: [글, 켜진 색(이 줄 실행 뒤), 기다림 ms]
+    function lines() {
+      const L = [['void loop() {', null, 0]];
+      ORDER.forEach((c, k) => {
+        L.push([`  digitalWrite(${c}, HIGH);`, c, 0]);
+        L.push([`  delay(${dval(c)});`, c, dval(c)]);
+        L.push([`  digitalWrite(${c}, LOW);`, null, 0]);
+        if (k < 2) L.push(['', null, 0]);
+      });
+      L.push(['}', null, 0]);
+      return L;
+    }
+    function showCode(cur) {
+      const L = lines();
+      $('[data-code]').innerHTML = L.map((l, i) => (i === cur ? `<span class="cur">${l[0] || ' '}</span>` : l[0])).join('\n');
+    }
+    function lamp(c) { root.querySelectorAll('[data-l]').forEach((s) => s.classList.toggle('on', s.dataset.l === c)); }
+    function band(tNow) {
+      const total = ORDER.reduce((a, c) => a + dval(c), 0) || 1, pl = 10, pw = W - 20;
+      g.clearRect(0, 0, W, H); g.font = '11px sans-serif';
+      let x = pl;
+      ORDER.forEach((c) => {
+        const w = (dval(c) / total) * pw; g.fillStyle = COL[c]; g.fillRect(x, 12, w, 26);
+        g.fillStyle = '#222'; if (w > 50) g.fillText(`${NAME[c]} ${(dval(c) / 1000).toFixed(1)}초`, x + 4, 30); x += w;
+      });
+      g.fillStyle = '#555'; g.fillText(`한 바퀴(loop 한 번) = ${(total / 1000).toFixed(1)}초`, pl, 58);
+      if (tNow != null) { const px = pl + (tNow / total) * pw; g.fillStyle = '#000'; g.fillRect(px - 1, 6, 2, 38); }
+      return total;
+    }
+    function say() {
+      const z = ORDER.filter((c) => dval(c) === 0);
+      $('[data-say]').textContent = z.length ? `${z.map((c) => NAME[c]).join(', ')}의 delay가 0이라 켜자마자 꺼져서 눈에 보이지 않아요. 불빛이 보이는 시간은 켠 줄 바로 다음의 delay가 정해요.`
+        : `delay(${dval('GREEN')})는 초록을 켠 채 ${(dval('GREEN') / 1000).toFixed(1)}초 기다리라는 뜻이에요. 켜진 시간 = 켠 줄 바로 다음의 delay 값이에요.`;
+    }
+    function stop() { clearTimeout(timer); timer = 0; step = -1; lamp(null); showCode(-1); band(null); }
+    function run() {
+      stop(); const L = lines(); let t = 0; step = 0;
+      const next = () => {
+        if (step >= L.length) step = 1, t = 0;
+        const [, c, wait] = L[step]; showCode(step); lamp(c); band(t);
+        const ms = wait / 4; t += wait; step++;
+        if (wait > 0) {
+          const t0 = performance.now(), base = t - wait;
+          const tick = () => { const e = (performance.now() - t0) * 4; if (e < wait && timer) { band(base + e); requestAnimationFrame(tick); } };
+          requestAnimationFrame(tick);
+        }
+        timer = setTimeout(next, wait > 0 ? ms : 120);
+      };
+      timer = setTimeout(next, 0);
+    }
+    root.querySelectorAll('[data-d]').forEach((i) => i.addEventListener('input', () => { if (timer) stop(); showCode(-1); band(null); say(); }));
+    $('[data-run]').addEventListener('click', run);
+    $('[data-stop]').addEventListener('click', stop);
+    showCode(-1); band(null); say();
+  }
+  document.querySelectorAll('[data-traffic]').forEach(setup);
+</script>

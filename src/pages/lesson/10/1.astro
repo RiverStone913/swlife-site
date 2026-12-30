@@ -70,6 +70,7 @@ void loop() {
     }
   }
 }`;
+import TrafficSim from '../../../components/TrafficSim.astro';
 ---
 <Lesson day={10} period={1} goals={goals}>
   <h2 id="open">생각 열기: 신호등은 어떤 규칙으로 바뀔까?</h2>
@@ -98,7 +99,9 @@ void loop() {
     빨강을 켠 바로 다음의 delay 가 빨강이 켜져 있는 시간이에요. const int RED = 9 를 바꾸면 핀 번호가 바뀌어 버려요.
   </Quiz>
 
-  <h2 id="improve">신호등 고치기: 깜박이는 초록</h2>
+  <TrafficSim id="l10p1-traffic" />
+
+<h2 id="improve">신호등 고치기: 깜박이는 초록</h2>
   <p>실제 횡단보도 신호는 초록이 끝나기 전에 깜박여 "곧 바뀐다"고 알려 줘요. 같은 일을 여러 번 되풀이할 때는 <code>for</code> 문을 써요. 1학년 때 파이썬에서 배운 <code>for i in range(3):</code>와 같은 일을 해요.</p>
   <CodeBox lang="c" code={flash} title="초록 깜박이기 조각" />
   <Activity title="초록이 끝나기 전에 세 번 깜박이게 고치기" time="약 10분" kind="실습">

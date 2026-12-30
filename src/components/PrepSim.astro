@@ -1,0 +1,60 @@
+---
+// 전처리 시뮬레이션(Ⅲ-01-2): 걸음 수 표(연습용)의 결측치·중복치·이상치를 처리 방법별로 바꾸며
+// 행 수와 평균이 어떻게 달라지는지 본다. 데이터 과학의 CleanSim을 소생 쪽 표(중복 포함)에 맞춰 새로 만든 것.
+const { id = 'prep', title = '시뮬레이션: 전처리 방법에 따라 평균이 어떻게 바뀔까?' } = Astro.props;
+const ROWS = [
+  [1, '가람', 7200], [2, '나래', null], [3, '다온', 8100], [3, '다온', 8100], [4, '라희', 81000],
+  [5, '마루', 6900], [6, '바다', 7600], [7, '사랑', null], [8, '아라', 7400], [9, '자람', 8300], [10, '하늘', 7000],
+];
+---
+<div class="widget prepsim" data-prep={id} data-rows={JSON.stringify(ROWS)}>
+  <p class="widget__q">{title}</p>
+  <div class="prepsim__ctl">
+    <label>결측치 <select data-na><option value="keep">그대로(계산에서 빠짐)</option><option value="drop">그 행 빼기</option><option value="mean">평균으로 채우기</option><option value="zero">0으로 채우기</option></select></label>
+    <label>중복치 <select data-dup><option value="keep">그대로</option><option value="drop">하나만 남기기</option></select></label>
+    <label>이상치 <select data-out><option value="keep">그대로</option><option value="drop">빼기</option></select></label>
+  </div>
+  <div class="table-wrap"><table><thead><tr><th>번호</th><th>이름</th><th>걸음 수</th><th>처리</th></tr></thead><tbody data-tb></tbody></table></div>
+  <div class="table-wrap"><table><tbody><tr><th>남은 행</th><td data-n></td></tr><tr><th>걸음 수 평균</th><td data-mean></td></tr></tbody></table></div>
+  <p class="fb" data-say aria-live="polite"></p>
+</div>
+
+<style is:global>
+  .prepsim__ctl { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-bottom: 8px; font-size: 0.9rem; }
+  .prepsim td { text-align: center; font-variant-numeric: tabular-nums; }
+  .prepsim tr.is-off td { text-decoration: line-through; color: var(--text-soft); }
+  .prepsim tr.is-fill td:nth-child(3) { color: var(--orange, #e67e22); font-weight: 700; }
+</style>
+
+<script>
+  function setup(root) {
+    const $ = (s) => root.querySelector(s), R = JSON.parse(root.dataset.rows);
+    const fmt = (v) => (v == null ? '(빈칸)' : Math.round(v).toLocaleString('ko-KR'));
+    function update() {
+      const na = $('[data-na]').value, dup = $('[data-dup]').value, out = $('[data-out]').value;
+      const seen = new Set();
+      const rows = R.map((r) => {
+        const key = r.join('|'), isDup = seen.has(key); seen.add(key);
+        return { r, v: r[2], off: false, note: '', isDup, isOut: r[2] != null && r[2] > 30000, isNa: r[2] == null };
+      });
+      rows.forEach((x) => {
+        if (x.isDup && dup === 'drop') { x.off = true; x.note = '중복 지움'; }
+        if (x.isOut && out === 'drop') { x.off = true; x.note = '이상치 뺌'; }
+        if (x.isNa && na === 'drop') { x.off = true; x.note = '결측 행 뺌'; }
+      });
+      const known = rows.filter((x) => !x.off && !x.isNa).map((x) => x.v), m0 = known.reduce((a, b) => a + b, 0) / known.length;
+      rows.forEach((x) => { if (x.isNa && !x.off) { if (na === 'mean') { x.v = m0; x.note = '평균으로 채움'; x.fill = true; } else if (na === 'zero') { x.v = 0; x.note = '0으로 채움'; x.fill = true; } else x.note = '계산에서 빠짐'; } });
+      const live = rows.filter((x) => !x.off), vals = live.filter((x) => x.v != null).map((x) => x.v), mean = vals.reduce((a, b) => a + b, 0) / vals.length;
+      $('[data-tb]').innerHTML = rows.map((x) => `<tr class="${x.off ? 'is-off' : x.fill ? 'is-fill' : ''}"><td>${x.r[0]}</td><td>${x.r[1]}</td><td>${fmt(x.v)}</td><td>${x.note || (x.isDup ? '중복' : x.isOut ? '이상치?' : '')}</td></tr>`).join('');
+      $('[data-n]').textContent = `${live.length}행 (처음 ${R.length}행)`;
+      $('[data-mean]').textContent = `${Math.round(mean).toLocaleString('ko-KR')}보`;
+      $('[data-say]').textContent = out === 'keep' ? `라희의 81,000 하나 때문에 평균이 ${Math.round(mean).toLocaleString('ko-KR')}보로 크게 올라갔어요. 입력 실수인지 먼저 확인해 보세요.`
+        : na === 'zero' ? '빈칸을 0으로 채우면 "하루에 한 걸음도 안 걸었다"는 거짓 값이 들어가 평균이 내려가요. 빈칸을 무엇으로 채울지는 까닭을 따져 정해요.'
+        : dup === 'keep' ? '다온의 행이 두 번 들어 있어 다온의 값이 두 번 계산돼요. 중복을 지워 보세요.'
+        : `지금 평균은 ${Math.round(mean).toLocaleString('ko-KR')}보예요. 처리 방법을 바꿀 때마다 "왜 이렇게 바꾸는지"를 함께 적어요. 너무 많이 지우면 남은 데이터가 현상을 제대로 보여 주지 못해요.`;
+    }
+    root.querySelectorAll('select').forEach((s) => s.addEventListener('change', update));
+    update();
+  }
+  document.querySelectorAll('[data-prep]').forEach(setup);
+</script>

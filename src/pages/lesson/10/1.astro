@@ -1,4 +1,5 @@
 ---
+import VideoClip from '../../../components/VideoClip.astro';
 import Lesson from '../../../layouts/Lesson.astro';
 import Callout from '../../../components/Callout.astro';
 import Quiz from '../../../components/Quiz.astro';
@@ -74,6 +75,7 @@ import TrafficSim from '../../../components/TrafficSim.astro';
 ---
 <Lesson day={10} period={1} goals={goals}>
   <h2 id="open">생각 열기: 신호등은 어떤 규칙으로 바뀔까?</h2>
+  <VideoClip id="4R_gNIy5unE" start={0} end={129} title="갈수록 똑똑해지는 신호등, AI 신호등" channel="SBS 뉴스" ask="정해진 시간마다 바뀌는 신호등과 무엇이 다를까요?" />
   <p>학교 앞 신호등을 떠올려 보세요. 초록 → 노랑 → 빨강 → 다시 초록으로 정해진 시간마다 바뀌어요. 이 규칙을 그대로 프로그램으로 옮기면 우리도 신호등을 만들 수 있어요.</p>
   <Order q="피지컬 컴퓨팅 작품을 만드는 과정을 차례대로 놓아 보세요." items={[
     '문제 상황 이해하기(무엇을 만들까?)',

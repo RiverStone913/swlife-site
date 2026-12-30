@@ -1,4 +1,5 @@
 ---
+import VideoClip from '../../../components/VideoClip.astro';
 import Lesson from '../../../layouts/Lesson.astro';
 import Callout from '../../../components/Callout.astro';
 import Quiz from '../../../components/Quiz.astro';
@@ -28,6 +29,7 @@ const goals = [
   </div>
 
   <h2 id="open">생각 열기: 셀카로 무엇을 알 수 있을까?</h2>
+  <VideoClip id="HVdLqbgYUqY" start={0} end={96} title="기업들의 빅데이터 활용법" channel="KBS Entertain" ask="쌓인 데이터로 어떤 흐름을 찾을 수 있을까요?" />
   <p>세계 여러 도시에서 사람들이 SNS에 올린 셀카 수십만 장을 모았다고 해 봐요. 얼굴 각도, 웃는 정도, 찍은 시간, 도시 이름 같은 정보가 함께 있어요.</p>
   <Memo id="d17p1-selfie" label="이 셀카 데이터를 분석하면 알아낼 수 있는 것을 두 가지 이상 적어 보세요." rows={2} placeholder="예: 도시마다 머리를 기울이는 방향이 다를까?" />
 

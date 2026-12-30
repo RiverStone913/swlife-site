@@ -1,0 +1,90 @@
+---
+// 급식 줄 시뮬레이션(Ⅳ-01 시뮬레이션의 이해): 쪽에서 정한 "객체(학생, 배식대)와 규칙(도착, 배식)"을 바로 돌려 본다.
+// 규칙: 학생은 평균 n초마다 한 명씩 도착(조금씩 들쭉날쭉), 배식대 k곳, 한 명 배식에 평균 m초. 점심 시작 뒤 20분 동안을 빠르게 돌린다.
+const { id = 'queue', title = '시뮬레이션: 점심시간 급식 줄은 왜 길어질까?' } = Astro.props;
+---
+<div class="widget queuesim" data-queue={id}>
+  <p class="widget__q">{title}</p>
+  <div class="queuesim__ctl">
+    <label>학생 도착 간격(평균) <input type="range" min="2" max="15" value="6" data-arr /> <b data-arrv></b>초</label>
+    <label>한 명 배식 시간(평균) <input type="range" min="5" max="30" value="15" data-srv /> <b data-srvv></b>초</label>
+    <label>배식대 수 <select data-k><option>1</option><option selected>2</option><option>3</option><option>4</option></select></label>
+    <label><input type="checkbox" data-rush /> 4교시 끝나자마자 몰림(처음 3분은 2배로 도착)</label>
+  </div>
+  <div class="queuesim__btns">
+    <button type="button" class="btn" data-run>20분 돌리기</button>
+    <button type="button" class="btn btn--ghost" data-stop>멈춤</button>
+    <span class="queuesim__clock" data-clock></span>
+  </div>
+  <canvas width="640" height="120" data-scene aria-label="위에서 본 급식실: 줄과 배식대"></canvas>
+  <canvas width="640" height="160" data-plot aria-label="시간에 따른 줄 길이"></canvas>
+  <div class="table-wrap"><table><tbody>
+    <tr><th>도착한 학생</th><td data-n></td><th>가장 긴 줄</th><td data-max></td></tr>
+    <tr><th>평균 기다린 시간</th><td data-wait></td><th>가장 오래 기다린 시간</th><td data-wmax></td></tr>
+  </tbody></table></div>
+  <p class="fb" data-say aria-live="polite"></p>
+</div>
+
+<style is:global>
+  .queuesim__ctl { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 4px 14px; margin-bottom: 8px; font-size: 0.9rem; }
+  .queuesim__ctl input[type=range] { width: 120px; vertical-align: middle; }
+  .queuesim__btns { display: flex; gap: 6px; align-items: center; margin-bottom: 8px; flex-wrap: wrap; }
+  .queuesim__clock { font-family: var(--mono, monospace); font-weight: 700; }
+  .queuesim canvas { width: 100%; height: auto; display: block; background: #fff; border: 1px solid var(--line); border-radius: 6px; margin-bottom: 8px; }
+  .queuesim td { text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; }
+</style>
+
+<script>
+  function setup(root) {
+    const $ = (s) => root.querySelector(s), sc = $('[data-scene]'), gs = sc.getContext('2d'), pc = $('[data-plot]'), gp = pc.getContext('2d');
+    const END = 1200; let st = null, timer = 0;
+    // 들쭉날쭉: 평균의 0.5~1.5배 사이에서 고른다(학생들이 이해하기 쉬운 고른 분포)
+    const jitter = (m) => m * (0.5 + Math.random());
+    function init() {
+      const arr = +$('[data-arr]').value, srv = +$('[data-srv]').value, k = +$('[data-k]').value, rush = $('[data-rush]').checked;
+      st = { t: 0, arr, srv, k, rush, nextA: 0, queue: [], desks: Array(k).fill(null), waits: [], n: 0, hist: [], max: 0 };
+    }
+    function step() {
+      const s = st;
+      while (s.nextA <= s.t) { s.queue.push(s.nextA); s.n++; s.nextA += jitter(s.rush && s.nextA < 180 ? s.arr / 2 : s.arr); }
+      s.desks = s.desks.map((d) => (d && d.until <= s.t ? null : d));
+      s.desks.forEach((d, i) => { if (!d && s.queue.length) { const a = s.queue.shift(); s.waits.push(s.t - a); s.desks[i] = { until: s.t + jitter(s.srv) }; } });
+      s.max = Math.max(s.max, s.queue.length); s.hist.push(s.queue.length); s.t++;
+    }
+    function draw() {
+      const s = st; gs.clearRect(0, 0, 640, 120); gs.font = '11px sans-serif';
+      s.desks.forEach((d, i) => { const y = 14 + i * (92 / s.k); gs.fillStyle = d ? '#e67e22' : '#ccc'; gs.fillRect(560, y, 60, Math.min(22, 92 / s.k - 4)); gs.fillStyle = '#333'; gs.fillText(`배식대 ${i + 1}`, 564, y + 14); });
+      const n = s.queue.length;
+      for (let i = 0; i < Math.min(n, 60); i++) { const x = 540 - (i % 30) * 17, y = 50 + Math.floor(i / 30) * 20; gs.fillStyle = '#1a7f86'; gs.beginPath(); gs.arc(x, y, 6, 0, 7); gs.fill(); }
+      if (n > 60) { gs.fillStyle = '#c0392b'; gs.fillText(`… 외 ${n - 60}명`, 10, 100); }
+      gs.fillStyle = '#333'; gs.fillText(`줄 ${n}명`, 10, 16);
+      gp.clearRect(0, 0, 640, 160); gp.font = '11px sans-serif';
+      const top = Math.max(10, s.max), X = (t) => 40 + (t / END) * 590, Y = (v) => 140 - (v / top) * 125;
+      gp.strokeStyle = '#eee'; gp.fillStyle = '#666';
+      for (let m = 0; m <= 20; m += 5) { gp.beginPath(); gp.moveTo(X(m * 60), 10); gp.lineTo(X(m * 60), 140); gp.stroke(); gp.fillText(m + '분', X(m * 60) - 8, 155); }
+      gp.fillText(String(top), 6, 18); gp.fillText('0', 20, 142); gp.fillText('줄 길이(명)', 46, 20);
+      gp.strokeStyle = '#1a7f86'; gp.lineWidth = 2; gp.beginPath(); s.hist.forEach((v, t) => (t ? gp.lineTo(X(t), Y(v)) : gp.moveTo(X(t), Y(v)))); gp.stroke(); gp.lineWidth = 1;
+      const mm = Math.floor(s.t / 60), ss = String(s.t % 60).padStart(2, '0'); $('[data-clock]').textContent = `12:${String(10 + mm).padStart(2, '0')}:${ss}`;
+      const w = s.waits, avg = w.length ? w.reduce((a, b) => a + b, 0) / w.length : 0;
+      $('[data-n]').textContent = `${s.n}명`; $('[data-max]').textContent = `${s.max}명`;
+      $('[data-wait]').textContent = `${Math.floor(avg / 60)}분 ${Math.round(avg % 60)}초`; $('[data-wmax]').textContent = w.length ? `${Math.floor(Math.max(...w) / 60)}분 ${Math.round(Math.max(...w) % 60)}초` : '-';
+    }
+    function say() {
+      const s = st, cap = s.k / s.srv, inflow = 1 / s.arr;
+      $('[data-say]').textContent = s.t === 0 ? '값을 정하고 "20분 돌리기"를 누르세요. 같은 값으로 여러 번 돌리면 결과가 조금씩 달라요(도착과 배식이 들쭉날쭉하니까요).'
+        : inflow > cap ? `1분에 약 ${(60 * inflow).toFixed(0)}명이 오는데 배식대 ${s.k}곳이 1분에 약 ${(60 * cap).toFixed(0)}명만 배식해서 줄이 계속 길어져요. 배식대를 늘리거나 배식 시간을 줄이거나, 도착을 나눠(학년별 시차 배식) 보세요.`
+        : `배식하는 빠르기(1분에 약 ${(60 * cap).toFixed(0)}명)가 오는 빠르기(약 ${(60 * inflow).toFixed(0)}명)보다 빨라서 줄이 길어지지 않아요. 몰림을 켜면 어떻게 될까요?`;
+    }
+    function run() {
+      clearInterval(timer); init();
+      timer = setInterval(() => { for (let i = 0; i < 12; i++) if (st.t < END) step(); draw(); if (st.t >= END) { clearInterval(timer); timer = 0; say(); } }, 30);
+      say();
+    }
+    root.querySelectorAll('input,select').forEach((e) => e.addEventListener('input', () => { $('[data-arrv]').textContent = $('[data-arr]').value; $('[data-srvv]').textContent = $('[data-srv]').value; }));
+    $('[data-run]').addEventListener('click', run);
+    $('[data-stop]').addEventListener('click', () => { clearInterval(timer); timer = 0; say(); });
+    $('[data-arrv]').textContent = $('[data-arr]').value; $('[data-srvv]').textContent = $('[data-srv]').value;
+    init(); draw(); say();
+  }
+  document.querySelectorAll('[data-queue]').forEach(setup);
+</script>

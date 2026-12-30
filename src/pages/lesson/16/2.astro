@@ -54,6 +54,7 @@ void loop() {
     delay(200);
   }
 }`;
+import ButtonSim from '../../../components/ButtonSim.astro';
 ---
 <Lesson day={16} period={2} goals={goals}>
   <h2 id="open">생각 열기: 하나의 장치, 여러 모드</h2>
@@ -70,7 +71,9 @@ void loop() {
     <p>깜박임 모드에서는 delay() 동안 버튼을 읽지 못해서, 아주 짧게 누르면 놓칠 수 있어요. 조금 길게 누르거나, delay 를 줄여 보세요. 더 나아가 millis()로 시간을 재는 방법도 있어요(도전).</p>
   </Callout>
 
-  <h2 id="build">만들고 시험하고 고치기</h2>
+  <ButtonSim id="l16p2-button" mode="mode" title="시뮬레이션: 버튼으로 모드 바꾸기" />
+
+<h2 id="build">만들고 시험하고 고치기</h2>
   <Activity title="작품 완성하기" time="약 25분" kind="모둠 활동">
     <ol>
       <li>지난 시간에 남긴 스케치를 다시 올려 핵심 기능이 되는지 확인해요.</li>

@@ -22,6 +22,7 @@ dx = «0.01»                                   # 한 번 반복할 때마다 �
 while True:                                 # 계속 되풀이
     «rate»(10)                                # 1초에 많아야 10번만 반복(너무 빠르지 않게)
     my_sphere.pos.x = my_sphere.pos.x + dx    # 구의 x 위치를 dx 만큼 오른쪽으로`;
+import QueueSim from '../../../components/QueueSim.astro';
 ---
 <Lesson day={22} period={1} goals={goals}>
   <h2 id="unit">Ⅳ단원을 시작하며: 모의 실험하는 소프트웨어</h2>
@@ -62,7 +63,9 @@ while True:                                 # 계속 되풀이
 뺀 것: 메뉴 종류, 학생의 키 …`} />
   </Activity>
 
-  <h2 id="parts">시뮬레이션 프로그램의 구성 요소</h2>
+  <QueueSim id="l22p1-queue" />
+
+<h2 id="parts">시뮬레이션 프로그램의 구성 요소</h2>
   <div class="table-wrap">
     <table>
       <thead><tr><th>구성 요소</th><th>뜻</th><th>급식실의 예</th></tr></thead>

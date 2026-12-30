@@ -78,6 +78,7 @@ void loop() {
     digitalWrite(RED, HIGH);
   }
 }`;
+import ServoSim from '../../../components/ServoSim.astro';
 ---
 <Lesson day={12} period={1} goals={goals}>
   <h2 id="open">생각 열기: 주차장 입구</h2>
@@ -107,7 +108,9 @@ void loop() {
   <CodeBox lang="c" code={knob} blanks title="손잡이로 각도 조절" />
   <p><strong>기대하는 동작</strong>: 가변 저항 손잡이를 돌리는 만큼 서보모터가 따라 돌아요. 시리얼 모니터에 지금 각도가 나와요.</p>
 
-  <h2 id="gate">주차 차단기 만들기</h2>
+  <ServoSim id="l12p1-servo" mode="knob" title="시뮬레이션: 손잡이로 각도 정하기" />
+
+<h2 id="gate">주차 차단기 만들기</h2>
   <Activity title="버튼을 누르면 올라가는 차단기" time="약 18분" kind="실습">
     <ol>
       <li>USB를 뽑고 버튼을 브레드보드에 꽂아요. 버튼의 한쪽 다리는 <strong>3번 핀</strong>, 대각선 반대쪽 다리는 <strong>GND</strong>에 이어요(저항 없이 씁니다).</li>

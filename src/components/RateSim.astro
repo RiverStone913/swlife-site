@@ -1,0 +1,76 @@
+---
+// rate와 dt 시뮬레이션(Ⅳ-04-1 1차시): 반복 한 번에 시뮬레이션 시간 dt가 흐르고, rate(n)은 1초에 많아야 n번 반복한다.
+// 그래서 실제 1초 동안 흐르는 시뮬레이션 시간 = n × dt. 같은 공을 두 설정으로 나란히 떨어뜨려 실제 시계와 견준다.
+// 공의 움직임 규칙은 쪽의 코드와 같다(속도 += g·dt, 위치 += 속도·dt, 바닥에서 속도 × −0.8).
+const { id = 'rate', title = '시뮬레이션: rate × dt 와 실제 시간' } = Astro.props;
+---
+<div class="widget ratesim" data-rate={id}>
+  <p class="widget__q">{title}</p>
+  <div class="ratesim__cols">
+    <div class="ratesim__col" data-side="0"><b>공 ①</b>
+      <label>rate( <select data-r><option>25</option><option>50</option><option selected>100</option><option>200</option></select> )</label>
+      <label>dt = <select data-d><option>0.005</option><option selected>0.01</option><option>0.02</option><option>0.04</option></select></label>
+      <p data-info></p></div>
+    <div class="ratesim__col" data-side="1"><b>공 ②</b>
+      <label>rate( <select data-r><option>25</option><option selected>50</option><option>100</option><option>200</option></select> )</label>
+      <label>dt = <select data-d><option>0.005</option><option selected>0.01</option><option>0.02</option><option>0.04</option></select></label>
+      <p data-info></p></div>
+  </div>
+  <div class="ratesim__btns"><button type="button" class="btn" data-go>함께 떨어뜨리기</button><button type="button" class="btn btn--ghost" data-stop>멈춤</button></div>
+  <canvas width="640" height="260" data-cv aria-label="나란히 떨어지는 두 공과 시계"></canvas>
+  <p class="fb" data-say aria-live="polite"></p>
+</div>
+
+<style is:global>
+  .ratesim__cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; margin-bottom: 8px; }
+  .ratesim__col { border: 1px solid var(--line); border-radius: 8px; padding: 8px; display: grid; gap: 4px; font-size: 0.9rem; }
+  .ratesim__col p { margin: 0; color: var(--text-soft); font-size: 0.85rem; }
+  .ratesim__btns { display: flex; gap: 6px; margin-bottom: 8px; }
+  .ratesim canvas { width: 100%; height: auto; display: block; background: #fff; border: 1px solid var(--line); border-radius: 6px; }
+</style>
+
+<script>
+  function setup(root) {
+    const $ = (s) => root.querySelector(s), cv = $('[data-cv]'), g = cv.getContext('2d'), W = cv.width, H = cv.height;
+    const sides = [...root.querySelectorAll('[data-side]')], G = -9.8, TOP = 4, FLOOR = -4.5, Y = (y) => 20 + ((TOP + 0.5 - y) / (TOP + 0.5 - FLOOR + 0.3)) * (H - 40);
+    let balls = [], t0 = 0, raf = 0;
+    const cfg = (el) => ({ r: +el.querySelector('[data-r]').value, d: +el.querySelector('[data-d]').value });
+    function info() { sides.forEach((el) => { const { r, d } = cfg(el), k = r * d; el.querySelector('[data-info]').textContent = `실제 1초 동안 반복 ${r}번 × ${d}초 = 시뮬레이션 ${+k.toFixed(3)}초 ${k === 1 ? '(실제와 같은 빠르기)' : k < 1 ? `(실제보다 ${(1 / k).toFixed(1)}배 느리게)` : `(실제보다 ${k.toFixed(1)}배 빠르게)`}`; }); }
+    function reset() { balls = sides.map((el) => ({ ...cfg(el), y: TOP, v: 0, t: 0, n: 0, hit: null })); }
+    function draw(real) {
+      g.clearRect(0, 0, W, H); g.font = '12px sans-serif';
+      g.fillStyle = '#1f5fa8'; g.fillRect(0, Y(FLOOR) + 8, W, 6);
+      balls.forEach((b, i) => {
+        const x = 140 + i * 260; g.fillStyle = i ? '#e67e22' : '#c0392b'; g.beginPath(); g.arc(x, Y(b.y), 12, 0, 7); g.fill();
+        g.fillStyle = '#333'; g.fillText(`공 ${i ? '②' : '①'}  rate(${b.r}), dt=${b.d}`, x - 60, 16);
+        g.fillText(`반복 ${b.n}번, 시뮬레이션 시간 ${b.t.toFixed(2)}초`, x - 60, H - 8);
+        if (b.hit != null) { g.fillStyle = '#2e7d32'; g.fillText(`바닥에 처음 닿음: 실제 ${b.hit.toFixed(2)}초`, x - 60, 34); }
+      });
+      g.fillStyle = '#000'; g.font = 'bold 14px sans-serif'; g.fillText(`실제 시계 ${real.toFixed(2)}초`, W / 2 - 50, H / 2);
+    }
+    function frame(now) {
+      const real = (now - t0) / 1000;
+      balls.forEach((b) => {
+        const want = Math.floor(real * b.r); // rate(n): 실제 1초에 n번까지만 반복
+        while (b.n < want && b.t < 20) {
+          b.v = b.v + G * b.d; b.y = b.y + b.v * b.d;
+          if (b.y < FLOOR) { b.v = -b.v * 0.8; b.y = FLOOR; if (b.hit == null) b.hit = real; }
+          b.t += b.d; b.n++;
+        }
+      });
+      draw(real);
+      if (real < 10) raf = requestAnimationFrame(frame); else { raf = 0; say(); }
+    }
+    function say() {
+      const k = balls.map((b) => b.r * b.d);
+      $('[data-say]').textContent = !raf && balls.every((b) => b.n === 0) ? '두 공의 rate와 dt를 정하고 "함께 떨어뜨리기"를 눌러 보세요.'
+        : k[0] === k[1] ? `두 공 모두 rate × dt = ${+k[0].toFixed(3)}이라 같은 빠르기로 떨어져요. dt를 작게 하고 rate를 크게 하면 반복은 많아지지만 보이는 빠르기는 같아요.`
+        : `rate × dt가 ${+k[0].toFixed(3)}과 ${+k[1].toFixed(3)}로 달라서 보이는 빠르기가 달라요. 튀는 높이(운동 자체)는 거의 같고, 실제 시계로 잰 시간만 달라져요.`;
+    }
+    root.querySelectorAll('select').forEach((s) => s.addEventListener('change', () => { info(); if (!raf) { reset(); draw(0); } }));
+    $('[data-go]').addEventListener('click', () => { cancelAnimationFrame(raf); reset(); t0 = performance.now(); raf = requestAnimationFrame(frame); say(); });
+    $('[data-stop]').addEventListener('click', () => { cancelAnimationFrame(raf); raf = 0; say(); });
+    info(); reset(); draw(0); say();
+  }
+  document.querySelectorAll('[data-rate]').forEach(setup);
+</script>

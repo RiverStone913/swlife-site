@@ -53,6 +53,7 @@ const c5 = `df['합계'] = df['소설'] + df['과학'] + df['만화']   # 새 �
 plt.«bar»(df['월'], df['합계'])                    # 막대그래프
 plt.title('월별 전체 대출 권수')
 plt.show()`;
+import FilterSim from '../../../components/FilterSim.astro';
 ---
 <Lesson day={18} period={2} goals={goals}>
   <h2 id="open">생각 열기: 1학년 때 배운 것 꺼내기</h2>
@@ -89,7 +90,9 @@ plt.show()`;
     <p>"그리고"는 <code>&amp;</code>, "또는"은 <code>|</code>를 쓰고, 조건마다 괄호로 감싸요. 예: <code>df[(df['소설'] &gt; 130) &amp; (df['과학'] &gt; 60)]</code> → 10월, 11월. 다음 차시의 빙하 분석에서 바로 써요.</p>
   </Callout>
 
-  <h2 id="plot">그래프 그리기</h2>
+  <FilterSim id="l18p2-filter" />
+
+<h2 id="plot">그래프 그리기</h2>
   <CodeBox blanks title="선 그래프" code={c4} />
   <CodeBox blanks title="새 열 만들고 막대그래프" code={c5} />
   <Memo id="d18p2-read" label="두 그래프를 보고 알게 된 것을 하나 적어 보세요. (예: 어느 달에 어떤 책이 많이 나가는지, 그 까닭이 무엇일지)" rows={2} />

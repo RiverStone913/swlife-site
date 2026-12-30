@@ -53,6 +53,7 @@ const mood = String.raw`void loop() {
     delay(10);
   }
 }`;
+import RgbSim from '../../../components/RgbSim.astro';
 ---
 <Lesson day={13} period={1} goals={goals}>
   <h2 id="open">생각 열기: 관객이 다가가면 피어나는 꽃</h2>
@@ -100,7 +101,9 @@ const mood = String.raw`void loop() {
     초록과 파랑을 함께 켜면 청록(시안)이 돼요. 빛의 세 가지 기본색을 섞는 방식은 화면의 픽셀과 같아요.
   </Quiz>
 
-  <h2 id="mood">도전: 천천히 바뀌는 기분 조명</h2>
+  <RgbSim id="l13p1-rgb" pins="9,11,10" />
+
+<h2 id="mood">도전: 천천히 바뀌는 기분 조명</h2>
   <p>for 문으로 세기를 조금씩 바꾸면 색이 부드럽게 바뀌어요. setColor() 함수는 그대로 두고 loop()만 아래처럼 바꿔 봐요.</p>
   <CodeBox lang="c" code={mood} title="천천히 바뀌는 조명" />
   <Memo id="d13p1-idea" label="이 조명을 미디어 아트 작품으로 만든다면 어떤 주제로, 관객의 무엇(움직임·소리·빛)에 반응하게 하고 싶은지 적어요." rows={3} />

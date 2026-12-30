@@ -1,0 +1,58 @@
+---
+// 월-일 평균 시뮬레이션(Ⅲ-03 3차시): 여러 해의 날짜별 모기 지수(연습용)를 '월-일'로 묶어 평균을 낸다.
+// pivot_table(index='월-일', values=…, aggfunc='mean')이 하는 일을 한 줄씩: 같은 월-일의 값들을 모아 평균 → 해마다의 들쭉날쭉이 줄고 되풀이되는 모양이 드러난다.
+const { id = 'daymean', title = '시뮬레이션: 여러 해를 월-일로 묶어 평균 내기' } = Astro.props;
+const DAYS = ['07-01', '07-08', '07-15', '07-22', '07-29', '08-05', '08-12', '08-19', '08-26', '09-02'];
+const YEARS = { 2022: [38, 52, 61, 74, 68, 80, 66, 58, 41, 30], 2023: [45, 47, 70, 66, 83, 72, 75, 49, 47, 26], 2024: [31, 58, 55, 80, 77, 69, 82, 61, 35, 33] };
+---
+<div class="widget dmsim" data-daymean={id} data-days={JSON.stringify(DAYS)} data-years={JSON.stringify(YEARS)}>
+  <p class="widget__q">{title}</p>
+  <pre class="dmsim__code">df['월-일'] = df['모기지수 발생일'].dt.strftime('%m-%d')
+df1 = df.pivot_table(index='월-일', values='모기지수', aggfunc='mean')</pre>
+  <div class="dmsim__btns">
+    <button type="button" class="btn" data-step>월-일 하나 묶기</button>
+    <button type="button" class="btn btn--ghost" data-all>모두 묶기</button>
+    <button type="button" class="btn btn--ghost" data-reset>처음으로</button>
+  </div>
+  <canvas width="640" height="220" data-cv aria-label="해마다의 선과 월-일 평균 선"></canvas>
+  <div class="table-wrap"><table data-t></table></div>
+  <p class="fb" data-say aria-live="polite"></p>
+</div>
+
+<style is:global>
+  .dmsim__code { margin: 0 0 8px; padding: 8px 10px; background: var(--code-bg, #222); color: #f3f4f6; border-radius: 6px; font-family: var(--mono, monospace); font-size: 0.82rem; white-space: pre-wrap; }
+  .dmsim__btns { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+  .dmsim canvas { width: 100%; height: auto; display: block; background: #fff; border: 1px solid var(--line); border-radius: 6px; margin-bottom: 8px; }
+  .dmsim td, .dmsim th { text-align: center; font-size: 0.8rem; font-variant-numeric: tabular-nums; }
+  .dmsim td.now, .dmsim th.now { background: #fff3c4; font-weight: 700; }
+  .dmsim tr.mean td { font-weight: 700; color: #c0392b; border-top: 2px solid var(--line); }
+</style>
+
+<script>
+  function setup(root) {
+    const $ = (s) => root.querySelector(s), cv = $('[data-cv]'), g = cv.getContext('2d'), W = cv.width, H = cv.height;
+    const D = JSON.parse(root.dataset.days), Y = JSON.parse(root.dataset.years), YS = Object.keys(Y), COL = ['#9bb7d4', '#a8d5b5', '#e0c08a'];
+    let done = 0;
+    const mean = (j) => YS.reduce((a, y) => a + Y[y][j], 0) / YS.length;
+    function draw() {
+      const X = (j) => 50 + (j / (D.length - 1)) * (W - 70), V = (v) => 190 - (v / 100) * 170;
+      g.clearRect(0, 0, W, H); g.font = '11px sans-serif';
+      [0, 25, 50, 75, 100].forEach((v) => { g.strokeStyle = '#eee'; g.beginPath(); g.moveTo(50, V(v)); g.lineTo(W - 20, V(v)); g.stroke(); g.fillStyle = '#666'; g.fillText(String(v), 20, V(v) + 4); });
+      D.forEach((d, j) => { g.fillStyle = '#666'; g.fillText(d, X(j) - 14, H - 10); });
+      YS.forEach((y, k) => { g.strokeStyle = COL[k]; g.lineWidth = 2; g.beginPath(); Y[y].forEach((v, j) => (j ? g.lineTo(X(j), V(v)) : g.moveTo(X(j), V(v)))); g.stroke(); g.fillStyle = COL[k]; g.fillText(y + '년', W - 60, 20 + k * 14); });
+      if (done > 0) { g.strokeStyle = '#c0392b'; g.lineWidth = 3; g.beginPath(); for (let j = 0; j < done; j++) (j ? g.lineTo(X(j), V(mean(j))) : g.moveTo(X(j), V(mean(j)))); g.stroke(); g.lineWidth = 1;
+        for (let j = 0; j < done; j++) { g.fillStyle = '#c0392b'; g.beginPath(); g.arc(X(j), V(mean(j)), 4, 0, 7); g.fill(); } g.fillText('월-일 평균', W - 72, 20 + YS.length * 14); }
+      if (done > 0 && done <= D.length) { const j = done - 1; g.strokeStyle = 'rgba(230,126,34,0.5)'; g.setLineDash([3, 3]); g.beginPath(); g.moveTo(X(j), 15); g.lineTo(X(j), 195); g.stroke(); g.setLineDash([]); }
+      $('[data-t]').innerHTML = `<thead><tr><th>연도</th>${D.map((d, j) => `<th class="${j === done - 1 ? 'now' : ''}">${d}</th>`).join('')}</tr></thead><tbody>${YS.map((y) => `<tr><th>${y}</th>${Y[y].map((v, j) => `<td class="${j === done - 1 ? 'now' : ''}">${v}</td>`).join('')}</tr>`).join('')}<tr class="mean"><th>평균</th>${D.map((_, j) => `<td>${j < done ? mean(j).toFixed(1) : ''}</td>`).join('')}</tr></tbody>`;
+      const j = done - 1;
+      $('[data-say]').textContent = done === 0 ? '세 해의 선이 해마다 조금씩 달라요. "월-일 하나 묶기"를 눌러 같은 월-일의 값을 모아 평균을 내 보세요.'
+        : done < D.length ? `'${D[j]}'인 행이 해마다 하나씩, 모두 ${YS.length}개예요: ${YS.map((y) => Y[y][j]).join(', ')} → 평균 ${mean(j).toFixed(1)}. 연도는 빼고 월-일만 같으면 한 무리로 묶여요.`
+        : `모두 묶었어요. 빨간 평균 선은 해마다의 들쭉날쭉이 줄어 매년 되풀이되는 모양(7월 말~8월 중순에 높음)이 더 또렷해요. 평균이 가장 높은 날은 ${D[D.map((_, k) => mean(k)).indexOf(Math.max(...D.map((_, k) => mean(k))))]}예요.`;
+    }
+    $('[data-step]').addEventListener('click', () => { if (done < D.length) done++; draw(); });
+    $('[data-all]').addEventListener('click', () => { done = D.length; draw(); });
+    $('[data-reset]').addEventListener('click', () => { done = 0; draw(); });
+    draw();
+  }
+  document.querySelectorAll('[data-daymean]').forEach(setup);
+</script>

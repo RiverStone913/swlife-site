@@ -1,0 +1,60 @@
+---
+// 숫자처럼 보이는 글자 시뮬레이션(Ⅲ-04 2차시): 한 열에 글자가 하나라도 섞이면 판다스가 열 전체를 글자(object)로 다루는 것,
+// 글자끼리 더하면 이어 붙여지는 것, pd.to_numeric(errors='coerce')로 숫자(float64)로 바꾸면 '-'는 NaN이 되는 것을 본다.
+// 칸을 눌러 값을 고칠 수 있다(연습용 값).
+const { id = 'type', title = '시뮬레이션: 숫자처럼 보이는 글자' } = Astro.props;
+const VALS = ['100.25', '101.3', '-', '99.8', '102.1'];
+---
+<div class="widget typesim" data-typesim={id} data-vals={JSON.stringify(VALS)}>
+  <p class="widget__q">{title}</p>
+  <div class="typesim__ctl">
+    <label><input type="checkbox" data-conv /> pd.to_numeric(df['달걀'], errors='coerce') 적용</label>
+  </div>
+  <div class="typesim__grid">
+    <div><p class="typesim__cap">df['달걀'] (칸을 눌러 고치기)</p><div class="typesim__cells" data-cells></div></div>
+    <pre class="typesim__out" data-out></pre>
+  </div>
+  <p class="fb" data-say aria-live="polite"></p>
+</div>
+
+<style is:global>
+  .typesim__ctl { margin-bottom: 8px; font-size: 0.92rem; font-family: var(--mono, monospace); }
+  .typesim__grid { display: grid; grid-template-columns: minmax(160px, 0.8fr) minmax(240px, 1.4fr); gap: 10px; align-items: start; }
+  .typesim__cap { margin: 0 0 4px; font-weight: 700; font-size: 0.88rem; }
+  .typesim__cells { display: grid; gap: 3px; }
+  .typesim__cells input { font-family: var(--mono, monospace); width: 110px; padding: 3px 6px; border: 1px solid var(--line); border-radius: 4px; }
+  .typesim__cells input.str { background: #fdf2e9; }
+  .typesim__cells input.nan { background: #fde8e6; color: var(--red, #c0392b); }
+  .typesim__out { margin: 0; padding: 8px 10px; background: var(--code-bg, #222); color: #f3f4f6; border-radius: 6px; font-family: var(--mono, monospace); font-size: 0.82rem; white-space: pre-wrap; }
+  @media (max-width: 600px) { .typesim__grid { grid-template-columns: 1fr; } }
+</style>
+
+<script>
+  function setup(root) {
+    const $ = (s) => root.querySelector(s); let V = JSON.parse(root.dataset.vals);
+    const isNum = (s) => /^\s*-?\d+(\.\d+)?\s*$/.test(s);
+    $('[data-cells]').innerHTML = V.map((v, i) => `<input type="text" value="${v}" data-i="${i}" aria-label="${i}번 값" />`).join('');
+    const inputs = [...root.querySelectorAll('[data-i]')];
+    inputs.forEach((inp) => inp.addEventListener('input', () => { V[+inp.dataset.i] = inp.value; update(); }));
+    function update() {
+      const conv = $('[data-conv]').checked, allNum = V.every(isNum);
+      inputs.forEach((inp, i) => { inp.className = conv && !isNum(V[i]) ? 'nan' : !conv && !allNum ? 'str' : ''; });
+      const lines = [];
+      if (!conv && !allNum) {
+        lines.push(`df['달걀'].dtype      # dtype('O')  ← object(글자)`, '', `df['달걀'].sum()`, `# '${V.join('')}'`, `#  ↑ 글자끼리 이어 붙였어요`, '', `df['달걀'].mean()`, `# TypeError: 글자로는 평균을 낼 수 없어요`);
+      } else {
+        const nums = V.map((s) => (isNum(s) ? parseFloat(s) : NaN)), ok = nums.filter((x) => !Number.isNaN(x)), sum = ok.reduce((a, b) => a + b, 0);
+        lines.push(`df['달걀'].dtype      # dtype('float64')  ← 숫자`, '', ...nums.map((x, i) => `${i}    ${Number.isNaN(x) ? 'NaN' : x}`), '', `df['달걀'].sum()     # ${+sum.toFixed(2)}`, `df['달걀'].mean()    # ${ok.length ? +(sum / ok.length).toFixed(3) : 'NaN'}   (NaN은 빼고 ${ok.length}개로 계산)`);
+      }
+      $('[data-out]').textContent = lines.join('\n');
+      const bad = V.filter((s) => !isNum(s));
+      $('[data-say]').textContent = !conv && !allNum ? `"${bad[0]}" 같은 글자가 하나라도 섞여 있어서 판다스가 열 전체를 글자(object)로 읽었어요. 100.25도 숫자가 아니라 글자예요. to_numeric을 켜 보세요.`
+        : !conv ? '지금은 모든 값이 숫자 모양이라 처음부터 숫자(float64)로 읽혀요. 한 칸을 "-"나 "1,234"처럼 바꿔 보세요.'
+        : bad.length ? `숫자로 바꿀 수 없는 ${bad.map((b) => `"${b}"`).join(', ')}은(는) errors='coerce' 덕분에 오류 대신 빈 값(NaN)이 됐어요. 평균은 NaN을 빼고 계산해요. 쉼표가 든 "1,234"는 먼저 쉼표를 지워야 숫자가 돼요.`
+        : '모든 값이 숫자로 바뀌어서 합계와 평균을 바로 구할 수 있어요.';
+    }
+    $('[data-conv]').addEventListener('change', update);
+    update();
+  }
+  document.querySelectorAll('[data-typesim]').forEach(setup);
+</script>

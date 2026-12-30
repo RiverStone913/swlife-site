@@ -1,0 +1,66 @@
+---
+// 모스 부호 깜박이 시뮬레이션(Ⅱ-01-2 2차시 도전 앞): 글자를 넣으면 짧게(·)·길게(−) 켜지는 시간 띠와 LED 깜박임을 본다.
+// 짧게 켜기·길게 켜기·사이 쉬기의 delay 값(ms)을 바꿔 알아보기 쉬운 빠르기를 찾는다. 코드는 보여 주지 않는다(도전은 학생이 짠다).
+const { id = 'morse', title = '시뮬레이션: 모스 부호로 깜박이기' } = Astro.props;
+---
+<div class="widget morsesim" data-morse={id}>
+  <p class="widget__q">{title}</p>
+  <div class="morsesim__ctl">
+    <label>보낼 글자 <input type="text" value="SOS" maxlength="8" data-text /></label>
+    <label>짧게 켜기 <input type="number" min="50" max="2000" step="50" value="200" data-dot /> ms</label>
+    <label>길게 켜기 <input type="number" min="50" max="3000" step="50" value="600" data-dash /> ms</label>
+    <label>사이 쉬기 <input type="number" min="50" max="2000" step="50" value="200" data-gap /> ms</label>
+  </div>
+  <div class="morsesim__wrap">
+    <span class="morsesim__led" data-led aria-label="LED"></span>
+    <div><p class="morsesim__code" data-code></p><button type="button" class="btn" data-play>깜박여 보기</button></div>
+  </div>
+  <canvas width="640" height="70" data-cv aria-label="켜짐과 꺼짐의 시간 띠"></canvas>
+  <p class="fb" data-say aria-live="polite"></p>
+</div>
+
+<style is:global>
+  .morsesim__ctl { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-bottom: 8px; font-size: 0.9rem; }
+  .morsesim__ctl input[type=number] { width: 70px; }
+  .morsesim__ctl input[type=text] { width: 90px; text-transform: uppercase; }
+  .morsesim__wrap { display: flex; gap: 14px; align-items: center; margin-bottom: 8px; }
+  .morsesim__led { width: 46px; height: 46px; border-radius: 50%; background: #5a2a2a; border: 3px solid #ccc; }
+  .morsesim__led.on { background: #ff3b30; box-shadow: 0 0 18px #ff3b30; }
+  .morsesim__code { margin: 0 0 6px; font-family: var(--mono, monospace); font-size: 1.2rem; letter-spacing: 2px; }
+  .morsesim canvas { width: 100%; height: auto; display: block; background: #fff; border: 1px solid var(--line); border-radius: 6px; }
+</style>
+
+<script>
+  function setup(root) {
+    const $ = (s) => root.querySelector(s), cv = $('[data-cv]'), g = cv.getContext('2d'), W = cv.width, H = cv.height;
+    const M = { A: '.-', B: '-...', C: '-.-.', D: '-..', E: '.', F: '..-.', G: '--.', H: '....', I: '..', J: '.---', K: '-.-', L: '.-..', M: '--', N: '-.', O: '---', P: '.--.', Q: '--.-', R: '.-.', S: '...', T: '-', U: '..-', V: '...-', W: '.--', X: '-..-', Y: '-.--', Z: '--..' };
+    let timers = [];
+    function plan() {
+      const dot = +$('[data-dot]').value || 200, dash = +$('[data-dash]').value || 600, gap = +$('[data-gap]').value || 200, text = $('[data-text]').value.toUpperCase().replace(/[^A-Z]/g, '');
+      const seg = []; // [켜짐?, ms, 기호]
+      [...text].forEach((ch, ci) => { [...M[ch]].forEach((s, si) => { seg.push([true, s === '.' ? dot : dash, s]); seg.push([false, gap, '']); }); if (ci < text.length - 1) seg[seg.length - 1][1] = gap * 3; });
+      return { seg, text, dot, dash, gap };
+    }
+    function draw(p, upto = -1) {
+      const tot = p.seg.reduce((a, s) => a + s[1], 0) || 1, X = (t) => 10 + (t / tot) * (W - 20); let t = 0;
+      g.clearRect(0, 0, W, H); g.font = '11px sans-serif';
+      p.seg.forEach(([on, ms], i) => { if (on) { g.fillStyle = i <= upto ? '#ff3b30' : '#f5b7b1'; g.fillRect(X(t), 14, X(t + ms) - X(t), 24); } t += ms; });
+      g.fillStyle = '#555'; g.fillText(`모두 ${(tot / 1000).toFixed(1)}초, 켜기 ${p.seg.filter((s) => s[0]).length}번`, 10, 58);
+      $('[data-code]').textContent = [...p.text].map((c) => M[c].replace(/\./g, '·').replace(/-/g, '−')).join('   ') || '(글자를 넣어요)';
+    }
+    function say(p) {
+      $('[data-say]').textContent = p.dash <= p.dot ? '길게 켜는 시간이 짧게 켜는 시간보다 길지 않으면 ·와 −를 구별할 수 없어요. 보통 길게는 짧게의 3배쯤으로 해요.'
+        : p.dot < 120 ? '너무 빨라서 눈으로 세기 어려워요. 짧게 켜는 시간을 조금 늘려 보세요.'
+        : `${p.text}을(를) 보내려면 켜기가 ${p.seg.filter((s) => s[0]).length}번 필요해요. digitalWrite와 delay를 한 줄씩 다 쓰면 몇 줄이 될지, 되풀이(for)로 줄일 수 있을지 생각해 보세요.`;
+    }
+    function update() { timers.forEach(clearTimeout); timers = []; $('[data-led]').classList.remove('on'); const p = plan(); draw(p); say(p); }
+    $('[data-play]').addEventListener('click', () => {
+      timers.forEach(clearTimeout); timers = []; const p = plan(); let t = 0;
+      p.seg.forEach(([on], i) => { timers.push(setTimeout(() => { $('[data-led]').classList.toggle('on', on); draw(p, i); }, t)); t += p.seg[i][1]; });
+      timers.push(setTimeout(() => { $('[data-led]').classList.remove('on'); draw(p, p.seg.length); }, t));
+    });
+    root.querySelectorAll('input').forEach((i) => i.addEventListener('input', update));
+    update();
+  }
+  document.querySelectorAll('[data-morse]').forEach(setup);
+</script>

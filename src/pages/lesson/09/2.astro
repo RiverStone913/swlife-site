@@ -45,6 +45,7 @@ digitalWrite(LED, HIGH);
 delay(600);
 digitalWrite(LED, LOW);
 delay(200);`;
+import MorseSim from '../../../components/MorseSim.astro';
 ---
 <Lesson day={9} period={2} goals={goals}>
   <h2 id="speed">깜박이는 빠르기 바꾸기</h2>
@@ -93,7 +94,9 @@ delay(200);`;
     <p>틴커캐드(tinkercad.com)의 Circuits에서는 화면 속 가상 아두이노와 LED로 같은 회로를 만들고 같은 코드를 실행해 볼 수 있어요.</p>
   </Callout>
 
-  <h2 id="sos">도전: LED로 SOS 보내기</h2>
+  <MorseSim id="l09p2-morse" />
+
+<h2 id="sos">도전: LED로 SOS 보내기</h2>
   <p>구조 신호 SOS는 모스 부호로 <strong>짧게 세 번(···) – 길게 세 번(−−−) – 짧게 세 번(···)</strong>이에요. 아래 조각을 이어 붙여 loop() 안에 SOS를 만들고, 한 번 보낸 뒤 2초 쉬게 해 봐요.</p>
   <CodeBox lang="c" code={sos} title="SOS 조각" />
   <Memo id="d09p2-sos" label="SOS를 만들면서 몇 줄이 필요했는지, 더 짧게 쓸 방법이 있을지 생각한 것을 적어요." rows={2} />

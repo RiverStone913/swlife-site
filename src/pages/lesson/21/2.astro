@@ -39,6 +39,7 @@ fig.show()`;
 const c5 = `items = ['총지수', '라면', '자장면', '떡볶이', '시내버스료']
 fig = px.line(df, x='시기', y=«items», title='여러 품목 견주기(연습용)')
 fig.show()`;
+import TypeSim from '../../../components/TypeSim.astro';
 ---
 <Lesson day={21} period={2} goals={goals}>
   <h2 id="open">생각 열기: 숫자처럼 보이는 글자</h2>
@@ -56,7 +57,9 @@ fig.show()`;
     <p slot="explain">143이에요. 연습용 데이터에서는 떡볶이를 2015년부터 조사했다고 정해서, 앞의 60개월이 '-' → 빈 값이 되었어요. describe() 는 빈 값을 빼고 계산해요.</p>
   </Short>
 
-  <h2 id="viz">3단계: 데이터 시각화</h2>
+  <TypeSim id="l21p2-type" />
+
+<h2 id="viz">3단계: 데이터 시각화</h2>
   <p>이번에는 <strong>plotly</strong>라는 시각화 라이브러리를 써요. 그래프에 마우스를 올리면 그 시점의 값이 나오고, 범례를 눌러 선을 끄고 켤 수 있으며, 드래그로 확대할 수 있어요. 코랩에 이미 설치되어 있어요.</p>
   <CodeBox blanks title="쌀과 달걀 견주기" code={c3} />
   <Quiz q="연습용 데이터의 그래프에서 달걀 지수가 몇 달 사이에 확 치솟았다가 내려오는 때가 두 번 있어요. 이런 모양에 가장 어울리는 까닭은?" options={['달걀의 품질이 좋아져서', '조류 인플루엔자로 닭이 줄어 달걀 공급이 갑자기 부족해져서', '달걀을 조사하지 않아서']} answer={1}>

@@ -44,6 +44,7 @@ const c5 = `top = df1[df1['모기지수(수변부)'] «>=» 75]   # 평균이 �
 print(top['월-일'].iloc[0], '~', top['월-일'].iloc[-1], len(top), '일')`;
 
 const c6 = `print(df[cols].mean().round(1))   # 세 장소의 전체 평균 견주기`;
+import DayMeanSim from '../../../components/DayMeanSim.astro';
 ---
 <Lesson day={20} period={3} goals={goals}>
   <h2 id="open">생각 열기: 해마다 되풀이되는 모양 찾기</h2>
@@ -67,7 +68,9 @@ const c6 = `print(df[cols].mean().round(1))   # 세 장소의 전체 평균 견�
   <p><strong>피벗 테이블</strong>은 같은 값(여기서는 같은 월-일)끼리 묶어 평균 같은 값을 계산한 요약 표예요. 2016~2026년의 '08-01'이 11개 있으면, 그 평균이 한 줄이 돼요.</p>
   <CodeBox blanks title="㉢ 월-일별 평균 그래프" code={c4} />
 
-  <h2 id="interpret">결과 해석</h2>
+  <DayMeanSim id="l20p3-daymean" />
+
+<h2 id="interpret">결과 해석</h2>
   <CodeBox blanks title="불쾌 단계 기간 찾기" code={c5} />
   <Short q="연습용 데이터에서 수변부 평균 모기 지수가 불쾌 단계(75 이상)인 기간은 며칠인가요? 숫자만 적어요." answer="30" hints={['출력의 마지막 숫자예요.']}>
     <p slot="explain">7월 28일부터 8월 27일 무렵까지 30일이에요. 연습용 데이터에서는 6월 말부터 가파르게 늘어 8월 중순에 가장 높고, 9월 중순부터 빠르게 줄어요.</p>

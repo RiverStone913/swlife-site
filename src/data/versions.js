@@ -13,6 +13,14 @@ export const REPO = 'https://github.com/RiverStone913/swlife-site';
 
 export const versions = [
   {
+    v: '0.9.1',
+    date: '2026-12-30',
+    title: '네오픽셀 링 시뮬레이션: 코드 글자 색',
+    changes: [
+      ['고침', 'Ⅱ-04-1(17차시) 네오픽셀 링 시뮬레이션: 코드 상자 글자가 어두운 바탕과 같은 색이라 드래그해야 보이던 것을 고침'],
+    ],
+  },
+  {
     v: '0.9',
     date: '2026-12-30',
     title: '웹 시뮬레이션 3개(가로등 기준값·네오픽셀 링·세로축 착시)',

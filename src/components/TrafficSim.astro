@@ -85,6 +85,8 @@ const { id = 'traffic', title = '시뮬레이션: delay 값과 신호등 시간�
       stop(); const L = lines(); let t = 0; step = 0;
       const next = () => {
         if (step >= L.length) step = 1, t = 0;
+        while (step < L.length && !L[step][0]) step++;
+        if (step >= L.length) step = 1, t = 0;
         const [, c, wait] = L[step]; showCode(step); lamp(c); band(t);
         const ms = wait / 4; t += wait; step++;
         if (wait > 0) {

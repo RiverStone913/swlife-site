@@ -32,7 +32,7 @@ const { id = 'rate', title = '시뮬레이션: rate × dt 와 실제 시간' } =
 <script>
   function setup(root) {
     const $ = (s) => root.querySelector(s), cv = $('[data-cv]'), g = cv.getContext('2d'), W = cv.width, H = cv.height;
-    const sides = [...root.querySelectorAll('[data-side]')], G = -9.8, TOP = 4, FLOOR = -4.5, Y = (y) => 20 + ((TOP + 0.5 - y) / (TOP + 0.5 - FLOOR + 0.3)) * (H - 40);
+    const sides = [...root.querySelectorAll('[data-side]')], G = -9.8, TOP = 4, FLOOR = -4.5, Y = (y) => 46 + ((TOP + 0.5 - y) / (TOP + 0.5 - FLOOR + 0.3)) * (H - 96);
     let balls = [], t0 = 0, raf = 0;
     const cfg = (el) => ({ r: +el.querySelector('[data-r]').value, d: +el.querySelector('[data-d]').value });
     function info() { sides.forEach((el) => { const { r, d } = cfg(el), k = r * d; el.querySelector('[data-info]').textContent = `실제 1초 동안 반복 ${r}번 × ${d}초 = 시뮬레이션 ${+k.toFixed(3)}초 ${k === 1 ? '(실제와 같은 빠르기)' : k < 1 ? `(실제보다 ${(1 / k).toFixed(1)}배 느리게)` : `(실제보다 ${k.toFixed(1)}배 빠르게)`}`; }); }
